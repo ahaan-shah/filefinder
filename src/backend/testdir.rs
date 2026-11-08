@@ -10,9 +10,9 @@ mod init;
 use init::UnmarkedDir;
 
 // The one name that makes a directory deletable by this module; a directory without it is never touched.
-const MARKER: &str = ".flea-test-sandbox";
+const MARKER: &str = ".filefinder-test-sandbox";
 // Every sandbox this process makes shares it, so a stray path outside the pattern is refused on the name alone.
-const PREFIX: &str = "flea-test-";
+const PREFIX: &str = "filefinder-test-";
 // A sandbox lives under the temp root, which is at least two components deep, so a shallower path is a bug and not a root.
 const MIN_COMPONENTS: usize = 3;
 
@@ -67,7 +67,7 @@ impl TestDir {
             }
         }).expect("hold the newly created test sandbox");
         let mut marker = rollback.marker().expect("test sandbox marker");
-        marker.write_all(b"flea test sandbox\n").expect("test sandbox marker");
+        marker.write_all(b"filefinder test sandbox\n").expect("test sandbox marker");
         rollback.disarm();
         TestDir { path, root }
     }
@@ -169,7 +169,7 @@ impl Drop for TestDir {
             owner_can_write(&self.path);
             // Loud: a sandbox outliving its test is the state that left eleven roots on this box.
             if let Err(e) = std::fs::remove_dir_all(&self.path) {
-                eprintln!("flea test sandbox left behind: {}: {}", self.path.display(), e);
+                eprintln!("filefinder test sandbox left behind: {}: {}", self.path.display(), e);
             }
         }
     }

@@ -533,7 +533,7 @@ impl Reviewed {
             return Err(Refusal::new(Outcome::ConfirmAgain, "Trash item changed; confirm again."));
         }
         let quarantine_name = format!(
-            ".flea-delete-{}-{}",
+            ".filefinder-delete-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         );
@@ -651,7 +651,7 @@ impl PathReview {
         if identity(&fd_path(&parent, name)).changed("Item unreadable")? != self.payload {
             return Err(Refusal::new(Outcome::ItemChanged, "Item changed; confirm again."));
         }
-        let quarantine_name = format!(".flea-delete-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        let quarantine_name = format!(".filefinder-delete-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
         let quarantine_path = fd_path(&parent, OsStr::new(&quarantine_name));
         std::fs::DirBuilder::new().mode(0o700).create(&quarantine_path)
             .map_err(|e| Refusal::os(Outcome::Prepare(op), "Could not create deletion quarantine", &e))?;

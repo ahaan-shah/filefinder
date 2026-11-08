@@ -201,7 +201,7 @@ mod tests {
         if meta.uid() != 0 {
             assert!(!trusted(&meta, meta.uid().wrapping_add(1)), "another user's file");
         }
-        // Root's half needs a file root owns: in a user namespace (cargo-west's PID namespace) root's files read as the overflow uid, and flea-ci's unwrapped run judges it.
+        // Root's half needs a file root owns: in a user namespace (cargo-west's PID namespace) root's files read as the overflow uid, and filefinder-ci's unwrapped run judges it.
         let sh = std::fs::metadata("/usr/bin/sh").unwrap();
         if sh.uid() == 0 {
             assert!(trusted(&sh, 4_000_000), "root's file is trusted whoever asks");
@@ -246,16 +246,16 @@ mod tests {
 
     impl RelativeDir {
         fn new() -> RelativeDir {
-            let path = std::env::current_dir().unwrap().join(".superpowers/tmp").join(format!("flea-test-thumbbind-relative-{}", std::process::id()));
+            let path = std::env::current_dir().unwrap().join(".superpowers/tmp").join(format!("filefinder-test-thumbbind-relative-{}", std::process::id()));
             std::fs::create_dir_all(&path).unwrap();
-            std::fs::write(path.join(".flea-test-sandbox"), b"flea test sandbox\n").unwrap();
+            std::fs::write(path.join(".filefinder-test-sandbox"), b"filefinder test sandbox\n").unwrap();
             RelativeDir(path)
         }
     }
 
     impl Drop for RelativeDir {
         fn drop(&mut self) {
-            if self.0.is_absolute() && self.0.join(".flea-test-sandbox").is_file() && self.0.file_name().is_some_and(|n| n.to_string_lossy().starts_with("flea-test-")) {
+            if self.0.is_absolute() && self.0.join(".filefinder-test-sandbox").is_file() && self.0.file_name().is_some_and(|n| n.to_string_lossy().starts_with("filefinder-test-")) {
                 let _ = std::fs::remove_dir_all(&self.0);
             }
         }

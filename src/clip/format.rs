@@ -1,5 +1,5 @@
 // The clipboard formats, one place: every offered type is built and parsed here.
-use flea::plugin_runtime::protocol::place_path;
+use filefinder::plugin_runtime::protocol::place_path;
 use std::collections::HashSet;
 
 pub const GNOME: &str = "x-special/gnome-copied-files";
@@ -12,7 +12,7 @@ pub const UTF8_STRING: &str = "UTF8_STRING";
 pub(crate) const TOKEN_BYTES: usize = 16;
 pub(crate) const TOKEN_HEX_LEN: usize = TOKEN_BYTES * 2;
 
-pub const FLEA: &str = "application/x-flea-clip";
+pub const FILEFINDER: &str = "application/x-filefinder-clip";
 
 // Every type an owner offers with its bytes, in the order they are served; KDE only on a cut.
 pub fn payloads(op: &str, paths: &[String], token: &str) -> Vec<(&'static str, Vec<u8>)> {
@@ -24,7 +24,7 @@ pub fn payloads(op: &str, paths: &[String], token: &str) -> Vec<(&'static str, V
             .collect();
     }
     let mut out = vec![
-        (FLEA, build_flea(op, token)),
+        (FILEFINDER, build_filefinder(op, token)),
         (GNOME, build_gnome(op, paths)),
         (URILIST, build_urilist(paths)),
         (PLAIN_UTF8, build_plain(paths)),
@@ -108,7 +108,7 @@ fn decode_uri(uri: &[u8]) -> Option<String> {
             i += 1;
         }
     }
-    // Flea's listing is lossy for these, so it cannot act on them; see AGENTS.md corners.
+    // Filefinder's listing is lossy for these, so it cannot act on them; see AGENTS.md corners.
     if raw.contains(&0) {
         return None;
     }
@@ -183,7 +183,7 @@ pub fn parse_kde_cut(bytes: &[u8]) -> bool {
     trim_payload(&s) == "1"
 }
 
-pub fn build_flea(op: &str, token: &str) -> Vec<u8> {
+pub fn build_filefinder(op: &str, token: &str) -> Vec<u8> {
     format!("{} {} {}", op, token, std::process::id()).into_bytes()
 }
 
@@ -193,7 +193,7 @@ fn trim_payload(s: &str) -> &str {
 
 // The token is 32 hex chars; anything else is another owner's bytes, not a refusal.
 // Sample inputs "copy ab12cd34ab12cd34ab12cd34ab12cd34" and "copy ab12cd34ab12cd34ab12cd34ab12cd34 1234" yield the same operation and token.
-pub fn parse_flea(bytes: &[u8]) -> Option<(String, String, Option<u32>)> {
+pub fn parse_filefinder(bytes: &[u8]) -> Option<(String, String, Option<u32>)> {
     let s = std::str::from_utf8(bytes).ok()?;
     let s = trim_payload(s);
     let (op, rest) = s.split_once(' ')?;

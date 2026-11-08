@@ -266,7 +266,7 @@ pub fn finish<W: Write>(out: &mut W, st: &mut State, tb: &Tables, pool: &Pool, w
             watch.commit(listed.listing.outline_watches.clone());
             // Said once per listing, because a folder nobody can watch goes stale in silence.
             if watch.refused() {
-                eprintln!("flea: {} will not follow outside changes, inotify refused a watch on it", path);
+                eprintln!("filefinder: {} will not follow outside changes, inotify refused a watch on it", path);
             }
             adopt_listed(out, st, pool, tb, &path, listed, want_changed);
             out.flush().ok();

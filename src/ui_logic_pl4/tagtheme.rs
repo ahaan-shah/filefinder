@@ -136,6 +136,16 @@ pub fn is_grey(rgb: [f64; 3]) -> bool {
 pub fn tag_theme(role: impl Fn(&str) -> Option<String>, bg: &str, surface: &str) -> TagTheme {
     let mut theme = TagTheme::default();
     let mut seen: Vec<String> = Vec::new();
+    // pywal palettes carry no orange; derive it halfway between red and yellow.
+    let role = |name: &str| {
+        role(name).or_else(|| {
+            (name == "orange").then(|| {
+                let red = role("red").and_then(|h| parse(&h))?;
+                let yellow = role("yellow").and_then(|h| parse(&h))?;
+                Some(hex_of([0, 1, 2].map(|i| (red[i] + yellow[i]) / 2.0)))
+            })?
+        })
+    };
     for (at, name) in NAMES.iter().enumerate() {
         let hex = role(ROLES[at]).filter(|hex| parse(hex).is_some());
         let Some(hex) = hex else {

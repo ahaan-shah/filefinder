@@ -1,12 +1,12 @@
-// Generated from keys.toml by tools/flea-keymap-gen. Do not edit.
+// Generated from keys.toml by tools/filefinder-keymap-gen. Do not edit.
 use super::{Binding, Digit, PointerBinding, SequenceBinding, SheetBinding, SheetGroup};
 
 #[rustfmt::skip]
 pub static PRESET_KEYS: &[Binding] = &[
     Binding::new("all", "text", "X", "X", "carry", "listing", "gui", 0, 1, "keys.action.carry", true),
     Binding::new("default", "ctrl", "1", "ctrl-1", "viewList", "listing", "all", 1, 1, "keys.action.viewList", true),
-    Binding::new("default", "ctrl", "2", "ctrl-2", "viewColumns", "listing", "all", 1, 1, "keys.action.viewColumns", true),
-    Binding::new("default", "ctrl", "3", "ctrl-3", "viewGrid", "listing", "all", 1, 1, "keys.action.viewGrid", true),
+    Binding::new("default", "ctrl", "2", "ctrl-2", "viewGrid", "listing", "all", 1, 1, "keys.action.viewGrid", true),
+    Binding::new("default", "ctrl", "3", "ctrl-3", "viewColumns", "listing", "all", 1, 1, "keys.action.viewColumns", true),
     Binding::new("default", "ctrl", "4", "ctrl-4", "viewDual", "listing", "all", 1, 1, "keys.action.viewDual", true),
     Binding::new("vim", "ctrl", "1", "ctrl-1", "viewList", "listing", "all", 1, 1, "keys.action.viewList", true),
     Binding::new("vim", "ctrl", "2", "ctrl-2", "viewColumns", "listing", "all", 1, 1, "keys.action.viewColumns", true),
@@ -62,6 +62,19 @@ pub static PRESET_KEYS: &[Binding] = &[
     Binding::new("mac", "superalt", "V", "superalt-v", "movePaste", "listing", "all", 12, 1, "keys.action.movePaste", true),
     Binding::new("mac", "super", "D", "super-d", "duplicate", "listing", "all", 8, 1, "keys.action.duplicate", true),
     Binding::new("mac", "super", "Z", "super-z", "undo", "listing", "all", 8, 1, "keys.action.undo", true),
+    Binding::new("default", "ctrl", "H", "ctrl-h", "toggleHidden", "listing", "all", 1, 1, "keys.action.toggleHidden", true),
+    Binding::new("default", "ctrl", "T", "ctrl-t", "tabNew", "listing", "all", 1, 1, "keys.action.tabNew", true),
+    Binding::new("default", "ctrlshift", "T", "ctrl-shift-t", "openTerminal", "listing", "all", 3, 1, "keys.action.openTerminal", true),
+    Binding::new("default", "ctrl", "O", "ctrl-o", "open", "listing", "all", 1, 1, "keys.action.open", true),
+    Binding::new("default", "ctrl", "I", "ctrl-i", "properties", "listing", "all", 1, 1, "keys.action.properties", true),
+    Binding::new("default", "alt", "Return", "alt-return", "properties", "listing", "all", 4, 1, "keys.action.properties", true),
+    Binding::new("default", "alt", "Enter", "alt-enter", "properties", "listing", "all", 4, 1, "keys.action.properties", true),
+    Binding::new("default", "ctrlshift", "I", "ctrl-shift-i", "invertSelection", "listing", "all", 3, 1, "keys.action.invertSelection", true),
+    Binding::new("default", "alt", "Left", "alt-left", "historyBack", "listing", "all", 4, 1, "keys.action.historyBack", true),
+    Binding::new("default", "alt", "Right", "alt-right", "historyForward", "listing", "all", 4, 1, "keys.action.historyForward", true),
+    Binding::new("default", "alt", "Up", "alt-up", "parent", "listing", "all", 4, 1, "keys.action.parent", true),
+    Binding::new("default", "alt", "Down", "alt-down", "open", "listing", "all", 4, 1, "keys.action.open", true),
+    Binding::new("default", "none", "F9", "f9", "sidebar", "listing", "all", 0, 1, "keys.action.sidebar", true),
     Binding::new("default", "ctrlshift", "Z", "ctrl-shift-z", "redo", "listing", "all", 3, 1, "keys.action.redo", true),
     Binding::new("mac", "supershift", "Z", "supershift-z", "redo", "listing", "all", 10, 1, "keys.action.redo", true),
     Binding::new("mac", "super", "A", "super-a", "selectAll", "listing", "all", 8, 1, "keys.action.selectAll", true),

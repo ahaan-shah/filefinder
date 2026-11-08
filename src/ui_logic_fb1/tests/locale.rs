@@ -17,7 +17,7 @@ fn feedback_follows_a_live_language_change_with_per_string_fallback() {
     );
     std::fs::create_dir_all(root.join("catalog/de")).unwrap();
     root.file(
-        "catalog/de/flea.json",
+        "catalog/de/filefinder.json",
         r#"{"feedback.error.unread_named":"%1 konnte nicht gelesen werden.","feedback.reload":{"one":"Neu geladen · %1 Element geändert","other":"Neu geladen · %1 Elemente geändert"},"feedback.hint.undo":"%1 macht rückgängig","pane.empty.initial":"NOCH NICHTS HIER"}"#,
     );
     root.file("language", "de");

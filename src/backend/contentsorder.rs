@@ -41,7 +41,7 @@ pub fn sort(
         result => {
             let error = match result {
                 Err(error) => error,
-                Ok(Err(msg)) => FleaError {
+                Ok(Err(msg)) => FilefinderError {
                     where_: "sort".into(),
                     path: by,
                     msg,

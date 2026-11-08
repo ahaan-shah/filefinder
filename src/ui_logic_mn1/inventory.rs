@@ -259,8 +259,8 @@ pub const INVENTORY: &[Spec] = &[
     ),
     spec("settings", "menu.row.settings", "sliders", "B", "settings"),
     spec(
-        "updateFlea",
-        "menu.row.update_flea",
+        "updateFilefinder",
+        "menu.row.update_filefinder",
         "download",
         "B",
         "settings",

@@ -20,13 +20,13 @@ fn gone_owner(reaped: bool) -> Reaped {
 
 fn fresh_selection(conn: &mut Conn, token: &str, pid: u32) {
     let callback = read_start(conn);
-    offer(conn, INITIAL_OFFER, &[format::FLEA, format::GNOME]);
+    offer(conn, INITIAL_OFFER, &[format::FILEFINDER, format::GNOME]);
     conn.send(callback, CALLBACK_DONE, &[], &[]).unwrap();
     let answers = HashMap::from([
-        (format::FLEA.into(), format!("cut {} {}", token, pid).into_bytes()),
+        (format::FILEFINDER.into(), format!("cut {} {}", token, pid).into_bytes()),
         (format::GNOME.into(), format::build_gnome("cut", &["/tmp/a".into()])),
     ]);
-    serve_n(conn, &answers, FLEA_RECEIVES);
+    serve_n(conn, &answers, FILEFINDER_RECEIVES);
 }
 
 fn no_more_reads(watching: &mut Watching) {
@@ -106,8 +106,8 @@ fn a_delayed_offer_cannot_restore_an_ended_token() {
     let mut watching = Watching::new();
     watching.report(INITIAL_OFFER, TOKEN, Some(owner.0.as_ref().unwrap().id()));
     let conn = watching.conn.as_mut().unwrap();
-    offer(conn, DELAYED_OFFER, &[format::FLEA, format::GNOME]);
-    let answers = HashMap::from([(format::FLEA.into(), format!("cut {} {}", TOKEN, owner.0.as_ref().unwrap().id()).into_bytes())]);
+    offer(conn, DELAYED_OFFER, &[format::FILEFINDER, format::GNOME]);
+    let answers = HashMap::from([(format::FILEFINDER.into(), format!("cut {} {}", TOKEN, owner.0.as_ref().unwrap().id()).into_bytes())]);
     serve_n(conn, &answers, ONE_RECEIVE);
     let request = conn.next_raw(WATCHDOG_MS).unwrap().expect("the delayed GNOME receive");
     assert_eq!((request.sender, request.opcode), (DELAYED_OFFER, OFFER_RECEIVE));

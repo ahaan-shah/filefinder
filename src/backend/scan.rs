@@ -1,5 +1,5 @@
 use crate::backend::listing::Listing;
-use crate::error::{from_io, FleaError};
+use crate::error::{from_io, FilefinderError};
 use std::ffi::{c_char, c_int, CString};
 use std::fs;
 use std::os::unix::fs::MetadataExt;
@@ -7,7 +7,7 @@ use std::time::Instant;
 
 // Phase 1 stats only typeless entries: d_type is free, see AGENTS.md "Two-phase listing".
 // hidden:false is the shell's own dotfile convention, matched here rather than left to the client.
-pub fn scan(path: &str, hidden: bool) -> Result<(Listing, f64), FleaError> {
+pub fn scan(path: &str, hidden: bool) -> Result<(Listing, f64), FilefinderError> {
     #[cfg(test)]
     super::scanhold::held(path, super::scanhold::Stage::Read);
     // The gvfs check first, so a local listing never reads the prefetch environment or the gio name.
@@ -23,7 +23,7 @@ pub fn scan_with(
     hidden: bool,
     prefetch: Option<crate::gvfsprefetch::Prefetch>,
     gio: &str,
-) -> Result<(Listing, f64), FleaError> {
+) -> Result<(Listing, f64), FilefinderError> {
     scan_in(path, hidden, prefetch, gio, &crate::gvfsprefetch::runtime_dir)
 }
 
@@ -34,7 +34,7 @@ pub(crate) fn scan_in(
     prefetch: Option<crate::gvfsprefetch::Prefetch>,
     gio: &str,
     runtime: &dyn Fn() -> Option<std::path::PathBuf>,
-) -> Result<(Listing, f64), FleaError> {
+) -> Result<(Listing, f64), FilefinderError> {
     // One prefix check: local and USB paths take exactly today's code past it.
     if super::gvfslist::is_gvfs(std::path::Path::new(path)) {
         // The launcher's head start on this exact path; anything else takes today's gio path.
@@ -94,7 +94,7 @@ fn dir_from_dtype_resolved(dtype: u8, mode: Option<u32>) -> (bool, bool) {
 }
 
 // Sample input: code 5 answers Err, code 0 answers Ok; scan_raw returns exactly this.
-fn finish_raw(code: c_int, path: &str) -> Result<(), FleaError> {
+fn finish_raw(code: c_int, path: &str) -> Result<(), FilefinderError> {
     if code != 0 {
         return Err(from_io("scan", path, &std::io::Error::from_raw_os_error(code)));
     }
@@ -134,7 +134,7 @@ fn stat_mode_at(fd: c_int, raw: &[u8]) -> Option<u32> {
 }
 
 // Raw getdents with an fstatat fallback for typeless entries only, so xfs ftype=0 resolves before any order.
-fn scan_raw(path: &str, hidden: bool, l: &mut Listing) -> Result<(), FleaError> {
+fn scan_raw(path: &str, hidden: bool, l: &mut Listing) -> Result<(), FilefinderError> {
     let c = match CString::new(path) {
         Ok(c) => c,
         Err(_) => return Err(from_io("scan", path, &std::io::Error::new(std::io::ErrorKind::InvalidInput, "invalid input"))),

@@ -1,5 +1,5 @@
 // The Settings sections and the rows each pane draws, from ui/js/Settings.js; the panel only paints what these return.
-use super::rows::{Kind, Row};
+use super::rows::{Kind, Role, Row};
 use super::Text;
 use crate::jsondoc::Json;
 
@@ -37,7 +37,7 @@ pub fn section_index(id: &str) -> usize {
     SECTIONS.iter().position(|section| section.id == id).unwrap_or(0)
 }
 
-// What the panel passes in: ui.json as read, and the facts Flea reads but never writes.
+// What the panel passes in: ui.json as read, and the facts Filefinder reads but never writes.
 pub struct State<'a> {
     pub data: &'a Json,
     pub home: &'a str,
@@ -87,8 +87,21 @@ pub fn number(data: &Json, path: &[&str], fallback: f64) -> f64 {
 
 // The section's rows; Plugins pages are the plugin unit's, so the caller hands them in.
 pub fn rows(section: &str, state: &State<'_>, plugins: Vec<Row>, about: impl FnOnce() -> Vec<Row>) -> Vec<Row> {
+    // No explanatory subtext: hints and captions go, except a hint that reports an error.
+    section_rows(section, state, plugins, about)
+        .into_iter()
+        .filter(|row| row.kind != Kind::Hint || row.role == Role::Error)
+        .map(|row| {
+            let value = if row.kind == Kind::Check { Text::Empty } else { row.value };
+            Row { caption: Text::Empty, value, ..row }
+        })
+        .collect()
+}
+
+fn section_rows(section: &str, state: &State<'_>, plugins: Vec<Row>, about: impl FnOnce() -> Vec<Row>) -> Vec<Row> {
     match section {
         "columns" => column_rows(state.data),
+        "fonts" => super::fonts::rows(state.data),
         "places" => places_rows(state),
         "plugins" | "shelf" => plugins,
         "view" => view_rows(state),

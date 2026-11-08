@@ -1,10 +1,10 @@
-//@ pragma ShellId flea-raildrop-test
+//@ pragma ShellId filefinder-raildrop-test
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "flea" as Flea
-import "flea/js/Drag.js" as Drag
-import "flea/js/DragOut.js" as DragOut
+import "filefinder" as Filefinder
+import "filefinder/js/Drag.js" as Drag
+import "filefinder/js/DragOut.js" as DragOut
 
 // The real receiver, cue, collision host and backend run against marked fixture folders.
 ShellRoot {
@@ -74,7 +74,7 @@ ShellRoot {
         }
     }
 
-    Flea.Backend {
+    Filefinder.Backend {
         id: backend
         onRows: function (start, items) { root.rowsLanded(items) }
         onTransferDone: function (id, ok, failed) {
@@ -157,25 +157,25 @@ ShellRoot {
                 { label: "Favorite", group: "favourite", kind: "favourite", path: root.fixture + "/favorite", glyph: "folder" },
                 { label: "USB", group: "device", kind: "volume", path: root.fixture + "/usb", mounted: true, size: 128000000000, glyph: "usb" },
                 { label: "Pixel", group: "device", kind: "phone", path: "", mounted: true, size: null, glyph: "smartphone" },
-                { label: "Recent", group: "recent", kind: "recent", path: "flea:recent", glyph: "history" }
+                { label: "Recent", group: "recent", kind: "recent", path: "filefinder:recent", glyph: "history" }
             ]
             function railItemFor(index) { return rows.itemAt(index) }
-            Flea.RailDrop { id: receiver; sidebar: rail; viewport: scroller }
+            Filefinder.RailDrop { id: receiver; sidebar: rail; viewport: scroller }
             Flickable {
                 id: scroller
                 anchors.fill: parent
                 clip: true
                 contentWidth: width
-                contentHeight: height + rows.count * Flea.Theme.railRowHeight
+                contentHeight: height + rows.count * Filefinder.Theme.railRowHeight
                 onContentYChanged: receiver.reaim()
                 Repeater {
                     id: rows
                     model: rail.entries
-                    delegate: Flea.SidebarRow { y: index * height }
+                    delegate: Filefinder.SidebarRow { y: index * height }
                 }
             }
         }
-        Flea.CollideHost { id: collide; pane: paneStub; source: Qt.resolvedUrl("flea/CollideConfirm.qml") }
+        Filefinder.CollideHost { id: collide; pane: paneStub; source: Qt.resolvedUrl("filefinder/CollideConfirm.qml") }
     }
     Timer {
         interval: 30

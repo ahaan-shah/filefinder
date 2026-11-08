@@ -15,13 +15,13 @@ fn inbox_open_errors_name_the_descriptor_that_failed() {
         .unwrap()
         .success());
     for descriptor in ["eventfd", "timerfd"] {
-        let output = Command::new(env!("CARGO_BIN_EXE_flea"))
+        let output = Command::new(env!("CARGO_BIN_EXE_filefinder"))
             .arg("--backend")
             .env_clear()
             .env("HOME", d.path())
             .env("XDG_CACHE_HOME", d.path())
             .env("LD_PRELOAD", &library)
-            .env("FLEA_TEST_FAIL_OPEN", descriptor)
+            .env("FILEFINDER_TEST_FAIL_OPEN", descriptor)
             .stdin(Stdio::null())
             .output()
             .unwrap();

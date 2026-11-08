@@ -5,31 +5,31 @@ provided by `vulkan-swrast`), and then GL (provided by `mesa`). Each adapter mus
 create a device and configure the actual window surface before it is accepted.
 The pinned GPUI fork implements this device and surface check and the GL retry.
 
-The launcher clears Qt renderer settings and drops a legacy `FLEA_VK_PIN` and its
+The launcher clears Qt renderer settings and drops a legacy `FILEFINDER_VK_PIN` and its
 `VK_DRIVER_FILES` and `VK_ICD_FILENAMES` list inherited from an older window.
 It applies the absent-vendor ICD filter, but adds no display GPU pin, Lavapipe pin
 or Vulkan probe cache; GPUI selects adapters using compositor feedback and the real window surface.
 A nonempty operator ICD override remains authoritative.
 
-`QSG_RHI_BACKEND`, `FLEA_RENDERER_AUTOMATIC` and `QT_VK_PHYSICAL_DEVICE_INDEX` are removed
+`QSG_RHI_BACKEND`, `FILEFINDER_RENDERER_AUTOMATIC` and `QT_VK_PHYSICAL_DEVICE_INDEX` are removed
 from the GPUI child's environment.
-Direct `flea-gui` launches enter the GPUI application without the launcher's environment cleanup.
+Direct `filefinder-gui` launches enter the GPUI application without the launcher's environment cleanup.
 
-When no renderer can open the window, `flea-gui` exits with status 1 and reports
+When no renderer can open the window, `filefinder-gui` exits with status 1 and reports
 this sentence followed by the underlying error to stderr and the system journal:
 
 ```text
-flea: no graphics driver could open a window; install or repair vulkan-swrast and mesa, or run flea --tui
+filefinder: no graphics driver could open a window; install or repair vulkan-swrast and mesa, or run filefinder --tui
 ```
 
-The launcher execs `flea-gui`, so it preserves status 1 on renderer failure. Journal delivery uses
+The launcher execs `filefinder-gui`, so it preserves status 1 on renderer failure. Journal delivery uses
 the local syslog socket, with the native journal socket as a fallback. A system
 without either socket still receives both messages on stderr and status 1.
 The failure branch reports, flushes stdout and stderr, and exits directly from
 the startup callback, so termination never depends on the event loop starting.
 
 `tests/gui-render-fallback.sh` builds the real GUI and runs five isolated driver
-cases through both direct `flea-gui` (the unchanged fork renderer) and the launcher
+cases through both direct `filefinder-gui` (the unchanged fork renderer) and the launcher
 under Hyprland on a headless output, through the existing `start-hyprland`
 launcher used by the CI visual lane: Lavapipe, no Vulkan ICD,
 a real Mesa ICD whose device creation is forced to fail, GL only, and neither.
@@ -42,4 +42,4 @@ as the launcher; it is a renderer baseline, not a copy of the old GUI executable
 override variables alone do not hide ICDs; the no-ICD case points both loader
 variables at a marked directory containing no ICD manifests. Missing Hyprland,
 its existing starter, Mesa or build prerequisites fail the suite explicitly.
-`FLEA_GUI_RENDER_DIAGNOSTICS=1` prints the selected device and driver to stderr.
+`FILEFINDER_GUI_RENDER_DIAGNOSTICS=1` prints the selected device and driver to stderr.

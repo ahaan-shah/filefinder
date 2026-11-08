@@ -1,4 +1,4 @@
-//@ pragma ShellId flea-mount-listing-test
+//@ pragma ShellId filefinder-mount-listing-test
 
 import QtQuick
 import Quickshell

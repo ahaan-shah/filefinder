@@ -95,7 +95,7 @@ impl Pdf {
                 "pipefail".into(),
                 "-c".into(),
                 script,
-                "flea-pdf".into(),
+                "filefinder-pdf".into(),
                 self.page.to_string(),
                 width.max(height).saturating_mul(3).min(4096).to_string(),
                 format!("{}x{}", width, height),

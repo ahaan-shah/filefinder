@@ -70,7 +70,7 @@ impl OwnerEnd {
             let raw = unsafe { eventfd(0, CLOEXEC_NONBLOCK) };
             if raw < 0 {
                 if !self.eventfd_failed {
-                    eprintln!("flea: clipboard owner-end eventfd failed: {}", std::io::Error::last_os_error());
+                    eprintln!("filefinder: clipboard owner-end eventfd failed: {}", std::io::Error::last_os_error());
                     self.eventfd_failed = true;
                 }
                 return;
@@ -79,13 +79,13 @@ impl OwnerEnd {
             let wake = Arc::new(unsafe { OwnedFd::from_raw_fd(raw) });
             let (mail, signal, replies, state, socket) =
                 (self.mail.clone(), wake.clone(), self.replies.clone(), self.state.clone(), self.socket.clone());
-            let worker = std::thread::Builder::new().name("flea-clip-end".into())
+            let worker = std::thread::Builder::new().name("filefinder-clip-end".into())
                 .spawn(move || wait(mail, signal, replies, state, socket));
             let worker = match worker {
                 Ok(worker) => worker,
                 Err(error) => {
                     if !self.spawn_failed {
-                        eprintln!("flea: clipboard owner-end thread spawn failed: {}", error);
+                        eprintln!("filefinder: clipboard owner-end thread spawn failed: {}", error);
                         self.spawn_failed = true;
                     }
                     return;
@@ -155,7 +155,7 @@ fn wait(mail: Arc<Mutex<Mail>>, wake: Arc<OwnedFd>, replies: Sender<OpMsg>, stat
         if unsafe { poll(fds.as_mut_ptr(), fds.len(), timeout) } < 0 {
             let error = std::io::Error::last_os_error();
             if error.kind() == std::io::ErrorKind::Interrupted { continue; }
-            eprintln!("flea: clipboard owner-end poll failed: {}", error);
+            eprintln!("filefinder: clipboard owner-end poll failed: {}", error);
             return;
         }
         if fds[0].revents != 0 {
@@ -214,7 +214,7 @@ fn is_owner(pid: u32) -> bool {
     let Ok(other) = std::fs::metadata(format!("/proc/{}/exe", pid)) else { return false; };
     if (own.dev(), own.ino()) != (other.dev(), other.ino()) { return false; }
     let Ok(command) = std::fs::read(format!("/proc/{}/cmdline", pid)) else { return false; };
-    // Sample input: /usr/bin/flea\0--clip-own\0.
+    // Sample input: /usr/bin/filefinder\0--clip-own\0.
     let Some(command) = command.strip_suffix(&[0]) else { return false; };
     let args: Vec<_> = command.split(|byte| *byte == 0).collect();
     owner_args(&args)

@@ -52,7 +52,7 @@ impl Picker {
         }
         if let Err(error) = self.requests.try_send(line) {
             let (line, message) = match error {
-                TrySendError::Full(line) => (line, "Flea is still checking this item; try again."),
+                TrySendError::Full(line) => (line, "Filefinder is still checking this item; try again."),
                 TrySendError::Disconnected(line) => (line, "The check stopped; open the file chooser again."),
             };
             let _ = self.replies.send(OpMsg::Meta { line: response(&line, Err(message.into())) });

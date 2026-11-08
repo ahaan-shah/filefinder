@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-pane-states-test
+//@ pragma ShellId filefinder-pane-states-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // tests/pane-states.sh's harness: at most one pane-state overlay draws per listing state.
 ShellRoot {
@@ -76,7 +76,7 @@ ShellRoot {
         implicitHeight: 520
         color: "#303030"
 
-        Flea.PaneStates {
+        Filefinder.PaneStates {
             id: states
             pane: stubPane
         }

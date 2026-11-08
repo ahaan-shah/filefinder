@@ -135,11 +135,11 @@ fn l_nvidia_render_node_only_nvidia_is_not_excluded() {
 
 #[test]
 fn l_nvidia_gpui_removes_qt_renderer_choices_and_retry_markers() {
-    let mut command = Command::new("flea-gui");
+    let mut command = Command::new("filefinder-gui");
     clear_qt_renderer(&mut command);
     for key in [
         "QSG_RHI_BACKEND",
-        "FLEA_RENDERER_AUTOMATIC",
+        "FILEFINDER_RENDERER_AUTOMATIC",
         "QT_VK_PHYSICAL_DEVICE_INDEX",
     ] {
         assert!(command
@@ -163,7 +163,7 @@ fn configured_pin(root: &TestDir, operator: bool) -> String {
         .env("XDG_DATA_HOME", root.path().join("data"))
         .env("XDG_CACHE_HOME", root.dir("cache"))
         .env("TMPDIR", root.dir("tmp"))
-        .env("FLEA_NVIDIA_CHILD", "1");
+        .env("FILEFINDER_NVIDIA_CHILD", "1");
     if operator {
         child.env("VK_DRIVER_FILES", "/operator/driver.json");
     }
@@ -186,17 +186,17 @@ fn configured_pin(root: &TestDir, operator: bool) -> String {
     );
     stdout
         .lines()
-        .find_map(|line| line.strip_prefix("FLEA_NVIDIA_PIN="))
+        .find_map(|line| line.strip_prefix("FILEFINDER_NVIDIA_PIN="))
         .expect("configured pin")
         .to_owned()
 }
 
 #[test]
 fn l_nvidia_configure_child() {
-    if std::env::var("FLEA_NVIDIA_CHILD").as_deref() != Ok("1") {
+    if std::env::var("FILEFINDER_NVIDIA_CHILD").as_deref() != Ok("1") {
         return;
     }
-    let mut cmd = Command::new("flea-gui");
+    let mut cmd = Command::new("filefinder-gui");
     configure(&mut cmd);
     let pin = cmd
         .get_envs()
@@ -204,7 +204,7 @@ fn l_nvidia_configure_child() {
         .map(|(_, value)| value.map(OsStr::to_os_string))
         .unwrap_or_else(|| std::env::var_os("VK_DRIVER_FILES"));
     println!(
-        "FLEA_NVIDIA_PIN={}",
+        "FILEFINDER_NVIDIA_PIN={}",
         pin.unwrap_or_default().to_string_lossy()
     );
 }
@@ -217,9 +217,9 @@ fn l_nvidia_operator_driver_selection_survives() {
 }
 
 #[test]
-fn l_nvidia_inherited_flea_pin_is_reconsidered() {
+fn l_nvidia_inherited_filefinder_pin_is_reconsidered() {
     let root = TestDir::new("nvidia-inherited");
     manifests(&root);
-    root.file("inherit", "inherited Flea pin fixture");
+    root.file("inherit", "inherited Filefinder pin fixture");
     assert!(configured_pin(&root, false).is_empty());
 }

@@ -6,7 +6,7 @@ fn publisher_keeps_its_history_after_a_diagnostic_write_failure() {
     use std::io::{Read, Write};
     use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Stdio};
-    const CHILD: &str = "FLEA_JOURNAL_DIAGNOSTIC_CHILD";
+    const CHILD: &str = "FILEFINDER_JOURNAL_DIAGNOSTIC_CHILD";
     const TEST: &str =
         "backend::renamework::tests::publisher_keeps_its_history_after_a_diagnostic_write_failure";
     if std::env::var_os(CHILD).is_none() {
@@ -42,7 +42,7 @@ fn publisher_keeps_its_history_after_a_diagnostic_write_failure() {
             if !broken {
                 let stderr = String::from_utf8_lossy(&output.stderr);
                 assert!(
-                    stderr.contains("flea: the shared undo lock could not be opened"),
+                    stderr.contains("filefinder: the shared undo lock could not be opened"),
                     "the intact run must write the diagnostic the broken run cannot: {stderr}"
                 );
             }

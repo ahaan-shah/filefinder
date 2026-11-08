@@ -3,10 +3,10 @@ use super::events::Event;
 use super::state::{Held, State, Tables};
 use super::thumbs::Pool;
 use crate::backend::events::Sender;
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use crate::json::{escape, field_str, field_usize, field_usize_array};
 use crate::jsondoc::Json;
-use flea::ui_logic_sr1::ContentsMatches;
+use filefinder::ui_logic_sr1::ContentsMatches;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 #[path = "contentsguard.rs"]
@@ -85,7 +85,7 @@ pub fn intercept(
 }
 
 pub fn error(out: &mut impl Write, ask: Option<&Ask>, reason: &str) {
-    let error = FleaError {
+    let error = FilefinderError {
         where_: "searchcontents".into(),
         path: ask.map_or("", |ask| &ask.path).into(),
         msg: contents::message("search.contents.failed", reason),
@@ -331,7 +331,7 @@ pub fn refusal(line: &str, st: &State) -> Option<String> {
 }
 
 fn identity_error(command: &str) -> String {
-    super::proto::error_line(&FleaError {
+    super::proto::error_line(&FilefinderError {
         where_: "contentsidentity".into(),
         path: command.into(),
         msg: contents::message("search.contents.identity", ""),

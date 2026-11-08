@@ -118,10 +118,10 @@ fn settle(result: io::Result<()>, cleanup: io::Result<()>) -> io::Result<()> {
 struct NamesFile { root: PathBuf, path: PathBuf, identity: (u64, u64, u32), cleaned: bool }
 impl NamesFile {
     fn new(document: &str) -> io::Result<Self> {
-        let output = crate::backend::locale::command("mktemp").args(["-d", "/tmp/flea-rename-XXXXXX"]).output()?;
+        let output = crate::backend::locale::command("mktemp").args(["-d", "/tmp/filefinder-rename-XXXXXX"]).output()?;
         if !output.status.success() { return Err(failure(PREPARE_FAILED)); }
         let root = PathBuf::from(String::from_utf8(output.stdout).map_err(|_| failure(PREPARE_FAILED))?.trim());
-        if !root.is_absolute() || root.parent() != Some(Path::new("/tmp")) || !root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("flea-rename-")) {
+        if !root.is_absolute() || root.parent() != Some(Path::new("/tmp")) || !root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("filefinder-rename-")) {
             return Err(failure(PREPARE_FAILED));
         }
         let meta = root.symlink_metadata()?;
@@ -153,7 +153,7 @@ impl NamesFile {
 }
 impl Drop for NamesFile {
     fn drop(&mut self) {
-        if !self.cleaned { if let Err(error) = self.cleanup() { eprintln!("flea: {}", error); } }
+        if !self.cleaned { if let Err(error) = self.cleanup() { eprintln!("filefinder: {}", error); } }
     }
 }
 

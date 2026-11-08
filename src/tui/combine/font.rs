@@ -50,7 +50,7 @@ mod tests {
     fn tui_combine_fontconfig_failure_omits_font() {
         let root = TestDir::new("tui-combine-font-fallback");
         for query in [
-            vec!["/nonexistent-flea-fc-match".into()],
+            vec!["/nonexistent-filefinder-fc-match".into()],
             vec![
                 "/bin/sh".into(),
                 "-c".into(),

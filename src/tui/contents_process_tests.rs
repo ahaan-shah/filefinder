@@ -31,7 +31,7 @@ impl Root {
         let path = PathBuf::from(String::from_utf8(made.stdout).unwrap().trim_end());
         assert!(path.is_absolute() && path.starts_with(parent));
         std::fs::write(
-            path.join(".flea-test-sandbox"),
+            path.join(".filefinder-test-sandbox"),
             "TUI contents process fixture\n",
         )
         .unwrap();
@@ -70,7 +70,7 @@ impl Root {
             .arg(std::env::current_exe().unwrap())
             .args(["--exact", test, "--ignored", "--nocapture"])
             .env_clear()
-            .env("FLEA_TUI_CONTENTS_CHILD", "1")
+            .env("FILEFINDER_TUI_CONTENTS_CHILD", "1")
             .env("LANG", "C.UTF-8")
             .env("LC_ALL", "C.UTF-8")
             .env(
@@ -109,14 +109,14 @@ impl Drop for Root {
                 .unwrap()
                 .join(".superpowers/m9-tui-08")
         ));
-        assert!(self.0.join(".flea-test-sandbox").is_file());
+        assert!(self.0.join(".filefinder-test-sandbox").is_file());
         std::fs::remove_dir_all(&self.0).unwrap();
     }
 }
 #[test]
 #[ignore = "private backend process entry point"]
 fn tui_contents_backend_child() {
-    if std::env::var_os("FLEA_TUI_CONTENTS_CHILD").is_some() {
+    if std::env::var_os("FILEFINDER_TUI_CONTENTS_CHILD").is_some() {
         std::process::exit(crate::backend::run::run());
     }
 }

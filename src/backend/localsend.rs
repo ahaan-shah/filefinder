@@ -1,5 +1,5 @@
 // LocalSend ships a CLI, and it is a full-screen program: it draws what it discovered in a panel and
-// takes arrow keys and Enter. Directive 71 is that Flea drives that CLI rather than opening the app,
+// takes arrow keys and Enter. Directive 71 is that Filefinder drives that CLI rather than opening the app,
 // so this opens a pty of its own and drives it there. No shell is involved at any point, which is
 // what keeps a file name with a quote or a space in it an argument rather than somebody else's word.
 use super::localsendtext::{parse_peers, refusal, strip_ansi, Peer};
@@ -55,7 +55,7 @@ extern "C" {
 }
 
 // The person reads the cause; the log names the step that met it, since several calls can refuse in the same way.
-fn setup_fault(step: &str, cause: &std::io::Error) -> String { eprintln!("flea: LocalSend terminal setup, {}: {}", step, cause); format!("LocalSend could not start: {}.", crate::error::io_message(cause)) }
+fn setup_fault(step: &str, cause: &std::io::Error) -> String { eprintln!("filefinder: LocalSend terminal setup, {}: {}", step, cause); format!("LocalSend could not start: {}.", crate::error::io_message(cause)) }
 
 fn open_pty() -> Result<(OwnedFd, std::fs::File), String> {
     // O_RDWR | O_NOCTTY | O_CLOEXEC: the terminal belongs to the child, and the master must not ride into it.
@@ -98,7 +98,7 @@ fn spawn(program: &str, args: &[String], slave: &std::fs::File) -> Result<Child,
     let parent = std::process::id();
     unsafe {
         // A session of its own, then this pty as its controlling terminal: without one the CLI reads
-        // no keys at all, and with Flea's own session it would take Flea's.
+        // no keys at all, and with Filefinder's own session it would take Filefinder's.
         command.pre_exec(move || {
             if prctl(PR_SET_PDEATHSIG, SIGKILL as c_ulong, 0 as c_ulong, 0 as c_ulong, 0 as c_ulong) < 0 { return Err(std::io::Error::last_os_error()) }
             if getppid() != parent as i32 { return Err(std::io::Error::from_raw_os_error(ESRCH)) }
@@ -378,7 +378,7 @@ mod tests {
         drop(master);
         assert!(inherited.is_empty(), "the CLI holds the terminal master at {:?}", inherited);
     }
-    const LIFECYCLE_MARKER: &str = "FLEA_LOCALSEND_LIFECYCLE_PROBE";
+    const LIFECYCLE_MARKER: &str = "FILEFINDER_LOCALSEND_LIFECYCLE_PROBE";
     const LIFECYCLE_TEST: &str = "backend::localsend::tests::a_child_cli_does_not_outlive_its_parent";
 
     // Field 3 (state) and field 22 (start time) of /proc/pid/stat, split after the last ')' so a comm cannot shift them.

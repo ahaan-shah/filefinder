@@ -26,7 +26,7 @@ fn config() -> PathBuf {
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config")
         })
-        .join("flea")
+        .join("filefinder")
 }
 
 pub(crate) fn load() -> (Vec<Action>, Vec<(String, String)>) {

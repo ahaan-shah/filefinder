@@ -37,9 +37,9 @@ def cases(root):
         ("open-folder", ["--open", path], {}),
         ("open-file", ["--open", file], {}),
         ("terminal", ["--terminal", path], {}),
-        ("pick", ["--pick", str(root / "reply.json")], {"WAYLAND_DISPLAY": "contract", "FLEA_PICKER": '{"kind":"open","multiple":false}'}),
+        ("pick", ["--pick", str(root / "reply.json")], {"WAYLAND_DISPLAY": "contract", "FILEFINDER_PICKER": '{"kind":"open","multiple":false}'}),
         ("pick-no-request", ["--pick", str(root / "reply.json")], {}),
-        ("pick-no-display", ["--pick", str(root / "reply.json")], {"FLEA_PICKER": "{}"}),
+        ("pick-no-display", ["--pick", str(root / "reply.json")], {"FILEFINDER_PICKER": "{}"}),
         ("unlock", ["--unlock", "/dev/contract"], {"WAYLAND_DISPLAY": "contract"}),
         ("ui-state", ["--ui-state"], {}),
         ("ui-state-write", ["--ui-state", '{"view":"grid"}'], {}),
@@ -89,33 +89,33 @@ def main():
     root = sandbox.make("cli-")
     for name in ("home", "config", "state", "data", "cache", "runtime", "bin", "files"):
         (root / name).mkdir(mode=0o700)
-    shutil.copy2(BINARY, root / "bin/flea")
-    BINARY = root / "bin/flea"
+    shutil.copy2(BINARY, root / "bin/filefinder")
+    BINARY = root / "bin/filefinder"
     (root / "files/a b.txt").write_text("contract\n")
     recorder = '''#!/usr/bin/python3
 import json, os
-print(json.dumps(dict({k: os.environ.get(k) for k in ("FLEA_PATH", "FLEA_SELECT", "FLEA_PICKER", "FLEA_PICKER_REPLY", "FLEA_UNLOCK")}, frontend="qml"), sort_keys=True, separators=(",", ":")))
+print(json.dumps(dict({k: os.environ.get(k) for k in ("FILEFINDER_PATH", "FILEFINDER_SELECT", "FILEFINDER_PICKER", "FILEFINDER_PICKER_REPLY", "FILEFINDER_UNLOCK")}, frontend="qml"), sort_keys=True, separators=(",", ":")))
 '''
-    # flea-gui takes its start and selection only as arguments, so its record maps them onto the same fields.
+    # filefinder-gui takes its start and selection only as arguments, so its record maps them onto the same fields.
     gui_recorder = recorder.replace('frontend="qml"', 'frontend="gpui"').replace("import json, os\n", """import json, os, sys
 args = sys.argv[1:]
-assert os.environ.get("FLEA_PATH") is None and os.environ.get("FLEA_SELECT") is None, "start or selection leaked through the environment"
-os.environ.update({k: args[args.index(f) + 1] for k, f in (("FLEA_PATH", "--"), ("FLEA_SELECT", "--select"), ("FLEA_PICKER_REPLY", "--pick")) if f in args})
+assert os.environ.get("FILEFINDER_PATH") is None and os.environ.get("FILEFINDER_SELECT") is None, "start or selection leaked through the environment"
+os.environ.update({k: args[args.index(f) + 1] for k, f in (("FILEFINDER_PATH", "--"), ("FILEFINDER_SELECT", "--select"), ("FILEFINDER_PICKER_REPLY", "--pick")) if f in args})
 """)
-    for name, script in {"qs": recorder, "flea-gui": gui_recorder, "gio": "#!/bin/sh\nexit 0\n", "xdg-terminal-exec": "#!/bin/sh\nexit 0\n", "xdg-mime": "#!/bin/sh\nexit 0\n", "hyprctl": "#!/bin/sh\nexit 0\n", "zoxide": "#!/bin/sh\nexit 0\n", "pacman": "#!/bin/sh\nexit 1\n", "omarchy-launch-floating-terminal-with-presentation": "#!/bin/sh\nexit 0\n"}.items():
+    for name, script in {"qs": recorder, "filefinder-gui": gui_recorder, "gio": "#!/bin/sh\nexit 0\n", "xdg-terminal-exec": "#!/bin/sh\nexit 0\n", "xdg-mime": "#!/bin/sh\nexit 0\n", "hyprctl": "#!/bin/sh\nexit 0\n", "zoxide": "#!/bin/sh\nexit 0\n", "pacman": "#!/bin/sh\nexit 1\n", "omarchy-launch-floating-terminal-with-presentation": "#!/bin/sh\nexit 0\n"}.items():
         p = root / "bin" / name
         p.write_text(script)
         p.chmod(0o700)
-    env = {"PATH": str(root / "bin") + ":/usr/bin:/bin", "HOME": str(root / "home"), "XDG_CONFIG_HOME": str(root / "config"), "XDG_STATE_HOME": str(root / "state"), "XDG_DATA_HOME": str(root / "data"), "XDG_CACHE_HOME": str(root / "cache"), "XDG_RUNTIME_DIR": str(root / "runtime"), "XDG_DATA_DIRS": str(root / "missing"), "XDG_CONFIG_DIRS": str(root / "missing"), "FLEA_UI": str(REPO / "ui"), "FLEA_BIN": str(BINARY), "QSG_RHI_BACKEND": "opengl", "VK_LOADER_DRIVERS_DISABLE": "contract", "LC_ALL": "C", "TERM": "xterm"}
+    env = {"PATH": str(root / "bin") + ":/usr/bin:/bin", "HOME": str(root / "home"), "XDG_CONFIG_HOME": str(root / "config"), "XDG_STATE_HOME": str(root / "state"), "XDG_DATA_HOME": str(root / "data"), "XDG_CACHE_HOME": str(root / "cache"), "XDG_RUNTIME_DIR": str(root / "runtime"), "XDG_DATA_DIRS": str(root / "missing"), "XDG_CONFIG_DIRS": str(root / "missing"), "FILEFINDER_UI": str(REPO / "ui"), "FILEFINDER_BIN": str(BINARY), "QSG_RHI_BACKEND": "opengl", "VK_LOADER_DRIVERS_DISABLE": "contract", "LC_ALL": "C", "TERM": "xterm"}
     if "--gpui" in sys.argv:
-        env["FLEA_FRONTEND"] = "gpui"
+        env["FILEFINDER_FRONTEND"] = "gpui"
     result = {}
     expected = {} if CAPTURE else json.loads(GOLDEN.read_text())
     for name, changes in ({} if CAPTURE else deltas.load("cli")).items():
         expected[name] = dict(expected[name], stdout=deltas.apply(name, expected[name]["stdout"], changes))
     usage_changes = [] if CAPTURE else deltas.load("cli-usage").get("actions", [])
     for name, record in expected.items():
-        if b"usage: flea " in base64.b64decode(record["stderr"]):
+        if b"usage: filefinder " in base64.b64decode(record["stderr"]):
             record["stderr"] = deltas.apply(name, record["stderr"], usage_changes)
     chosen = sys.argv[sys.argv.index("--case") + 1] if "--case" in sys.argv else None
     mismatched = []

@@ -1,4 +1,4 @@
-//@ pragma ShellId flea-preview-swap-test
+//@ pragma ShellId filefinder-preview-swap-test
 
 import Quickshell
 import QtQuick

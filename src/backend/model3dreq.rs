@@ -11,7 +11,7 @@ const DEADLINE: Duration = Duration::from_secs(20);
 const STDERR_MAX: usize = 8192;
 const STDERR_CHUNK: usize = 4096;
 const REASON_MAX_CHARS: usize = 1024;
-pub(super) const THUMB_TABLE: &str = "flea-3d-v2";
+pub(super) const THUMB_TABLE: &str = "filefinder-3d-v2";
 static PARSING: super::model3dadmit::Gate = super::model3dadmit::Gate::new();
 
 pub struct Ask { token: usize, slot: String, path: String, plate: Option<usize>, cancel: bool }
@@ -129,11 +129,11 @@ pub(super) fn worker_entry() -> Option<i32> {
         let model = model3d::parse(&args[3],&bytes)?;
         model3d::wire::write(&model,std::io::BufWriter::new(std::io::stdout()))
     })();
-    Some(match result { Ok(()) => 0, Err(reason) => { eprintln!("flea: {reason}"); 1 } })
+    Some(match result { Ok(()) => 0, Err(reason) => { eprintln!("filefinder: {reason}"); 1 } })
 }
 
 pub(super) fn thumbnail(tables: &thumbs::Tables, job: &thumbs::Job) -> thumbs::Outcome {
-    let root = tables.cache.large_dir().parent().unwrap_or(Path::new("/")).join("flea-3d");
+    let root = tables.cache.large_dir().parent().unwrap_or(Path::new("/")).join("filefinder-3d");
     let ticket = codereq::begin(&format!("model3d-thumb:{}",thumbcache::uri_for(&job.path)));
     let answer = ensure_until(&job.path,&root,None,&ticket,Instant::now()+DEADLINE,true);
     ticket.discard();

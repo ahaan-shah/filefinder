@@ -86,11 +86,28 @@ pub fn activate(section: &str, row: &Row, data: &Json, base: u32) -> Edit {
     match row.id.as_str() {
         "columns" => return Edit::Open("columns"),
         "backView" => return Edit::Open("view"),
-        "startFolder" | "keyboardSheet" | "updateFlea" | "makeDefault" | "language" => return Edit::Host(row.id.clone()),
+        "font" => return Edit::Open("fonts"),
+        "backDisplay" => return Edit::Open("display"),
+        "startFolder" | "keyboardSheet" | "updateFilefinder" | "makeDefault" | "language" => return Edit::Host(row.id.clone()),
         _ => {}
     }
     if !row.url.is_empty() {
         return Edit::Host(row.url.to_owned());
+    }
+    if let Some(path) = row.id.strip_prefix("place:") {
+        let mut hidden = crate::ui_logic_pl4::sections::hidden_places(data);
+        if row.on {
+            if !hidden.iter().any(|p| p == path) { hidden.push(path.to_owned()); }
+        } else {
+            hidden.retain(|p| p != path);
+        }
+        return Edit::Patch(crate::ui_logic_pl4::sections::hidden_patch(&hidden));
+    }
+    if row.id.starts_with("renameSection:") || row.id.starts_with("deleteSection:") {
+        return Edit::Host(row.id.clone());
+    }
+    if let Some(font) = row.id.strip_prefix("font:") {
+        return Edit::Patch(object(vec![("display", object(vec![("font", Json::Str(font.to_owned()))]))]));
     }
     if let Some(column) = row.id.strip_prefix("column:") {
         let mut shown = columns(data);

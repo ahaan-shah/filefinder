@@ -1,4 +1,4 @@
-//@ pragma ShellId flearetryprobe
+//@ pragma ShellId filefinderretryprobe
 
 import Quickshell
 import QtQuick

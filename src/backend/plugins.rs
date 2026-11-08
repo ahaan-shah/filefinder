@@ -1,9 +1,9 @@
 // The plugins request: list, enable, disable, set, add, update, remove and validate; see docs/protocol.md "plugins".
 use super::{pluginfs, plugingit, pluginops};
-use flea::jsondoc::{self, Json};
-use flea::ui_logic_st2::manifest::{self, Invalid, Manifest};
-use flea::ui_logic_st2::wire::{self, Listing, Outcome, Plugin, Source};
-use flea::ui_logic_st2::{builtin, schema, shelf, store};
+use filefinder::jsondoc::{self, Json};
+use filefinder::ui_logic_st2::manifest::{self, Invalid, Manifest};
+use filefinder::ui_logic_st2::wire::{self, Listing, Outcome, Plugin, Source};
+use filefinder::ui_logic_st2::{builtin, schema, shelf, store};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -26,7 +26,7 @@ pub struct Env {
 impl Env {
     pub fn user() -> Result<Env, String> {
         Ok(Env {
-            dir: crate::userfile::config_home()?.join("flea/plugins"),
+            dir: crate::userfile::config_home()?.join("filefinder/plugins"),
             store: crate::uistore::Store::user()?,
             pile: crate::shelf::Shelf::user()?.pile_file().to_path_buf(),
             shelf_sync: crate::shelfplugin::sync,
@@ -231,15 +231,15 @@ pub fn installed(env: &Env) -> Vec<Installed> {
 }
 
 pub(super) fn hello(env: &Env, m: &Manifest) -> String {
-    let i18n = flea::i18n::I18n::default();
+    let i18n = filefinder::i18n::I18n::default();
     let settings = schema::settings(&m.schema, store::stored_settings(&state(env), &m.id));
     wire::compact(&Json::Obj(vec![
         ("op".into(), Json::Str("hello".into())),
         (
             "protocolVersion".into(),
-            Json::Num(flea::plugin_runtime::protocol::VERSION.to_string()),
+            Json::Num(filefinder::plugin_runtime::protocol::VERSION.to_string()),
         ),
-        ("flea".into(), Json::Str(env!("CARGO_PKG_VERSION").into())),
+        ("filefinder".into(), Json::Str(env!("CARGO_PKG_VERSION").into())),
         ("language".into(), Json::Str(i18n.language().into())),
         ("decimal".into(), Json::Str(i18n.locale().decimal.clone())),
         (
@@ -258,7 +258,7 @@ pub(super) fn hello(env: &Env, m: &Manifest) -> String {
     ]))
 }
 
-// Built-ins run inside Flea, so only a plugin with a folder is asked to start.
+// Built-ins run inside Filefinder, so only a plugin with a folder is asked to start.
 pub fn check_start(env: &Env, found: &Installed) {
     if found.folder.is_some() {
         let m = &found.plugin.manifest;

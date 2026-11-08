@@ -8,7 +8,7 @@ use super::{
     render::frame_tests::model,
     wire::{self, count, text, Wire},
 };
-use flea::ui_logic_sr1::{ContentsMatch, ContentsMatches};
+use filefinder::ui_logic_sr1::{ContentsMatch, ContentsMatches};
 
 fn press(m: &mut Model, w: &mut Wire, key: Key) {
     actions::key(m, &key, &Map::load(), w).unwrap();
@@ -92,7 +92,7 @@ fn tui_print_held_find_refuses_every_entry_without_dispatching() {
     let root = crate::backend::testdir::TestDir::new("print-find-busy");
     root.dir("catalog/en");
     root.file(
-        "catalog/en/flea.json",
+        "catalog/en/filefinder.json",
         r#"{"tui.operation.search_busy":"Wait for search to settle before a file operation"}"#,
     );
     for in_contents in [false, true] {

@@ -76,6 +76,8 @@ pub struct Row {
     pub error: Text,
     pub display: String,
     pub favourite: Option<usize>,
+    // One of a set where exactly one is chosen: drawn as a tick, never a switch.
+    pub radio: bool,
 }
 
 impl Default for Row {
@@ -85,7 +87,7 @@ impl Default for Row {
             value: Text::Empty, caption: Text::Empty, role: Role::None, on: false, available: true,
             master: false, state: Master::Absent, ids: Vec::new(), values: Vec::new(), labels: Vec::new(),
             selected: String::new(), stops: Vec::new(), index: 0, items: Vec::new(), footer: false, url: "",
-            elide_head: false, elide_right: false, inert: false, action: "", error: Text::Empty, display: String::new(), favourite: None,
+            elide_head: false, elide_right: false, inert: false, action: "", error: Text::Empty, display: String::new(), favourite: None, radio: false,
         }
     }
 }

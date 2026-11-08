@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-lockedmenu-test
+//@ pragma ShellId filefinder-lockedmenu-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // tests/lockedmenu.sh's harness: the real ui/ContextMenu.qml over stub owners, proving openLocked refuses empty and closes a stale frame.
 ShellRoot {
@@ -32,7 +32,7 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 640
         implicitHeight: 480
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
 
         TextInput {
             id: probe
@@ -40,7 +40,7 @@ ShellRoot {
             height: 30
             focus: true
         }
-        Flea.ContextMenu {
+        Filefinder.ContextMenu {
             id: menu
             focusOwner: probe
         }
@@ -60,7 +60,7 @@ ShellRoot {
 
     // All steps run synchronously: openLocked and openForRail build entries and move focus at once.
     function run() {
-        Flea.ViewState.state = {}
+        Filefinder.ViewState.state = {}
         probe.forceActiveFocus()
         check("probe holds keyboard at start", probe.activeFocus, true)
         menu.openLocked("/locked", 0o040000, Qt.point(60, 60))
@@ -72,7 +72,7 @@ ShellRoot {
         check("fresh refusal shows no frame", menu.visible, false)
         check("fresh refusal takes no focus", menu.keyboardFocused, false)
         check("fresh refusal keeps probe focus", probe.activeFocus, true)
-        Flea.ViewState.state = ({ menu: ({ hidden: ["openTerminal", "permissions"] }) })
+        Filefinder.ViewState.state = ({ menu: ({ hidden: ["openTerminal", "permissions"] }) })
         menu.openLocked("/locked", 0o040000, Qt.point(60, 60))
         check("one row opens", menu.opened, true)
         check("one row targets folder", menu.lockedPath, "/locked")
@@ -83,20 +83,20 @@ ShellRoot {
         check("open adds no refusal", root.refused.length, 1)
         menu.close()
         // Q13: the Locked tile's Permissions row says why it is red in the hint slot the row already has.
-        Flea.ViewState.state = ({ menu: ({ hidden: ["openTerminal"] }) })
+        Filefinder.ViewState.state = ({ menu: ({ hidden: ["openTerminal"] }) })
         menu.openLocked("/locked", 0o040755, Qt.point(60, 60))
         var stranger = menu.entries.filter(function (row) { return row.action === "permissions" })[0] || {}
         check("a locked folder owned by somebody else is red", stranger.errored, true)
         check("and its entry says not yours", stranger.hint, "not yours")
         var strangerRow = menu.itemFor(menu.entries.indexOf(stranger))
         check("and the row draws that word in its hint slot", strangerRow ? strangerRow.hint : "", "not yours")
-        check("and the word wants no more than a default menu is wide", strangerRow ? strangerRow.wantedWidth <= Flea.Theme.menuWidth : false, true)
+        check("and the word wants no more than a default menu is wide", strangerRow ? strangerRow.wantedWidth <= Filefinder.Theme.menuWidth : false, true)
         menu.close()
         menu.openLocked("/locked", 0o040000, Qt.point(60, 60))
         var owner = menu.entries.filter(function (row) { return row.action === "permissions" })[0] || {}
         check("the way back in stays plain, with no word", String(owner.errored) + "|" + String(owner.hint), "undefined|undefined")
         menu.close()
-        Flea.ViewState.state = {}
+        Filefinder.ViewState.state = {}
         probe.forceActiveFocus()
         menu.openForRail("k1", [{ action: "open", label: "Open" }], Qt.point(10, 10))
         check("rail menu opens", menu.opened, true)

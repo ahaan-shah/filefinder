@@ -8,6 +8,7 @@ pub mod rail;
 pub mod railkeys;
 pub mod recent;
 pub mod recentmode;
+pub mod sections;
 pub mod shelfpile;
 pub mod tags;
 pub mod tagtheme;

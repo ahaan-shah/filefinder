@@ -1,4 +1,4 @@
-# Source after the shared flea-ci-visual lane cases to register the plugin SOURCE regression.
+# Source after the shared filefinder-ci-visual lane cases to register the plugin SOURCE regression.
 CASES+=("settings-plugin-source-row 1100x700 surface:SettingsPanel")
 
 case_settings_plugin_source_row() (
@@ -8,12 +8,12 @@ case_settings_plugin_source_row() (
     # Under the case fixture like the gh315 cases, so reset_fixture removes it before the next case.
     root=$C/plugin-source
     mkdir -p "$root" || return 1
-    : > "$root/.flea-test-sandbox" || return 1
+    : > "$root/.filefinder-test-sandbox" || return 1
     origin="$root/a long local plugin parent/another long parent/keep the final folder/checksums"
     mkdir -p "$origin" "$root/data" || return 1
     cp -a /src/examples/plugins/checksums/. "$origin/" || return 1
     export XDG_DATA_HOME="$root/data" XDG_STATE_HOME="/tmp/vstate/$case_name"
-    "$flea_bin" plugin add "$origin" >> "$case_notes" 2>&1 || return 1
+    "$filefinder_bin" plugin add "$origin" >> "$case_notes" 2>&1 || return 1
     launch list "$W" || return 1
     key ,
     wait_ipc settingsOpen true || return 1

@@ -1,7 +1,7 @@
 // The shipped ui.json shape and the rule each key is measured against; src/uistate.rs applies them.
 use crate::jsondoc::{self, Json};
 
-// docs/flea-0.1.4-build-handoff.md section 1's shape and defaults, but density compact (0.3.2), showUnmounted on (0.3.3).
+// docs/filefinder-0.1.4-build-handoff.md section 1's shape and defaults, but density compact (0.3.2), showUnmounted on (0.3.3).
 pub const DEFAULTS: &str = r#"{
   "view": "list",
   "pickerView": "list",
@@ -54,7 +54,7 @@ pub const DEFAULTS: &str = r#"{
   },
   "previewFacts": "compact",
   "keys": "default",
-  "display": { "textSize": { "mode": "system" }, "hyprlandIcons": false },
+  "display": { "textSize": { "mode": "system" }, "hyprlandIcons": false, "font": "Inter" },
   "menu": { "hidden": ["delete", "openTerminal", "placeMenu", "runScript",
             "moveto", "copyto", "properties", "permissions", "copyAs", "pasteAs",
             "invertSelection", "extThumbs", "run", "openAsText", "openAgent"] },
@@ -85,15 +85,17 @@ pub enum Rule {
     SidebarWidth,
     // dual.paths is the pair handoff 5a specifies, or the empty array that means nothing remembered.
     Pair,
-    // menu.hidden is deliberately open: a closed list would make this Flea drop an id a newer one hid.
+    // menu.hidden is deliberately open: a closed list would make this Filefinder drop an id a newer one hid.
     Ids,
+    // filefinder: a list of plain strings (paths, section names), each visible text without control characters.
+    Texts,
     Count(f64, f64),
     TextSize,
     // ListColumns040: a dragged edge per column, clamped to the rails ui/js/Columns.js draws.
     ColumnWidths,
     // Columns hairlines: each column's share left of the preview in ten-thousandths, as dual.split, at most four.
     Tracks,
-    // Any whole number, so a newer Flea's higher stamp survives this one's write; no patch may set it.
+    // Any whole number, so a newer Filefinder's higher stamp survives this one's write; no patch may set it.
     Version,
     // A folder path to its own sort order, at most MAX_FOLDER_SORTS entries; see folderSorts above.
     FolderSorts,
@@ -140,6 +142,9 @@ pub const PLACES: &[(&str, Rule)] = &[
     ("rail", Rule::Word(&["shown", "hidden"])),
     ("autoHide", Rule::Bool),
     ("sidebarWidth", Rule::SidebarWidth),
+    // filefinder: custom sidebar sections, in order, and built-in Places rows the user hid.
+    ("sections", Rule::Texts),
+    ("hiddenPlaces", Rule::Texts),
 ];
 
 // The shelf's own six. SettingsRest rule 3: the panel offers 1, 2, 3 or 5 and both kinds off is what
@@ -174,9 +179,18 @@ pub const PREVIEW: &[(&str, Rule)] = &[
 // mode is "system" or one stop, so there is nowhere to put a free number; see the handoff's Display row.
 pub const TEXT_SIZE: &[(&str, Rule)] = &[("mode", Rule::TextSize)];
 
-// textSize alone. Window opacity, icon theme and shadows are the compositor's, and Flea mirrors it
+// textSize alone. Window opacity, icon theme and shadows are the compositor's, and Filefinder mirrors it
 // rather than carrying a second writable copy of a setting Hyprland already owns.
-pub const DISPLAY: &[(&str, Rule)] = &[("textSize", Rule::Group(TEXT_SIZE)), ("hyprlandIcons", Rule::Bool)];
+pub const DISPLAY: &[(&str, Rule)] = &[
+    ("textSize", Rule::Group(TEXT_SIZE)),
+    ("hyprlandIcons", Rule::Bool),
+    ("font", Rule::Word(FONT_VALUES)),
+];
+
+// display.font: the families the GUI bundles, plus fontconfig's monospace (src/ui_logic_st1/fonts.rs).
+pub const FONT_VALUES: &[&str] = &[
+    "Inter", "Geist", "Onest", "Plus Jakarta Sans", "DM Sans", "Figtree", "Outfit", "IBM Plex Sans", "system-mono",
+];
 
 // hidden is the whole of the Menus section's state: the master row SettingsMenus draws over the six
 // basic actions derives from it by masterState in ui/js/Settings.js, and cannot disagree with it.

@@ -5,7 +5,7 @@ use std::path::Path;
 
 fn write(home: &Path, name: &str, body: &[u8]) -> PathBuf {
     let path = home.join(name);
-    assert!(home.is_absolute() && home.join(".flea-test-sandbox").is_file());
+    assert!(home.is_absolute() && home.join(".filefinder-test-sandbox").is_file());
     assert!(
         path.is_absolute() && path.starts_with(home) && !name.split('/').any(|part| part == "..")
     );
@@ -94,7 +94,7 @@ fn fixture(home: &Path) -> (Vec<PathBuf>, Vec<Vec<PathBuf>>, Vec<PathBuf>) {
 }
 
 fn run_case(case: &str, test: &str) {
-    if std::env::var("FLEA_TRASH_PURGE_CASE").ok().as_deref() != Some(case) {
+    if std::env::var("FILEFINDER_TRASH_PURGE_CASE").ok().as_deref() != Some(case) {
         let d = TestDir::new("trashthumb-purge-home");
         let made = std::process::Command::new("mktemp")
             .arg("-d")
@@ -104,12 +104,12 @@ fn run_case(case: &str, test: &str) {
         assert!(made.status.success());
         let home = PathBuf::from(String::from_utf8(made.stdout).unwrap().trim());
         d.assert_contains(&home);
-        std::fs::write(home.join(".flea-test-sandbox"), b"private test HOME\n").unwrap();
+        std::fs::write(home.join(".filefinder-test-sandbox"), b"private test HOME\n").unwrap();
         let mut child = std::process::Command::new(std::env::current_exe().unwrap());
         let test = test.split_once("::").unwrap().1;
         child
             .args(["--exact", test, "--nocapture"])
-            .env("FLEA_TRASH_PURGE_CASE", case)
+            .env("FILEFINDER_TRASH_PURGE_CASE", case)
             .env("HOME", &home)
             // Checked in, not written into HOME: package check() keeps TMPDIR on noexec /dev/shm.
             .env(
@@ -149,7 +149,7 @@ fn run_case(case: &str, test: &str) {
         return;
     }
     let home = PathBuf::from(std::env::var_os("HOME").unwrap());
-    assert!(home.is_absolute() && home.join(".flea-test-sandbox").is_file());
+    assert!(home.is_absolute() && home.join(".filefinder-test-sandbox").is_file());
     let (payloads, owned, keep) = fixture(&home);
     let scratch = home.join("scratch");
     std::fs::create_dir_all(&scratch).unwrap();
@@ -219,7 +219,7 @@ fn run_case(case: &str, test: &str) {
         } else if case == "partial-delete" {
             let kept = home.join("reviewed-payload");
             for path in [&payloads[0], &kept] {
-                assert!(home.is_absolute() && home.join(".flea-test-sandbox").is_file());
+                assert!(home.is_absolute() && home.join(".filefinder-test-sandbox").is_file());
                 assert!(path.is_absolute() && path.starts_with(&home));
             }
             std::fs::rename(&payloads[0], &kept).unwrap();
@@ -295,7 +295,7 @@ fn run_case(case: &str, test: &str) {
         assert_eq!(
             crate::backend::trashthumbcache::DIRECTORY_READS.with(|reads| reads.get()),
             [1, 1],
-            "one request must read large and fail/flea exactly once"
+            "one request must read large and fail/filefinder exactly once"
         );
     }
 }

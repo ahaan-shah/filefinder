@@ -479,7 +479,7 @@ pub(super) fn act(m: &mut Model, action: &str, w: &mut Wire) -> io::Result<()> {
         "search" | "searchContents" => {
             m.find.mode = action == "searchContents";
             if m.find.mode {
-                m.find.session.scope = flea::ui_logic_sr1::Scope::Folder;
+                m.find.session.scope = filefinder::ui_logic_sr1::Scope::Folder;
             }
             let folder = m.search_from.clone().unwrap_or_else(|| m.path.clone());
             m.editor = Some(Editor::new("search", String::new(), folder));
@@ -633,7 +633,7 @@ pub(super) fn act(m: &mut Model, action: &str, w: &mut Wire) -> io::Result<()> {
             let child = super::terminal::launch(&m.path, action == "windowNew")?;
             m.launched(
                 if action == "windowNew" {
-                    "tui.actions.new_flea_window"
+                    "tui.actions.new_filefinder_window"
                 } else {
                     "keys.action.openTerminal"
                 },
@@ -901,7 +901,7 @@ pub(super) fn send_find(
     count: usize,
     wire: &mut Wire,
 ) -> io::Result<()> {
-    use flea::ui_logic_sr1::Request;
+    use filefinder::ui_logic_sr1::Request;
     if ask.contents {
         super::contents::send(
             wire,

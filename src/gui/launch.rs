@@ -15,8 +15,8 @@ mod legacy_command;
 mod legacy_identity;
 
 pub(crate) fn reject_legacy_frontend() -> bool {
-    if std::env::var_os("FLEA_FRONTEND").as_deref() == Some(OsStr::new("qml")) {
-        eprintln!("flea: the QML frontend is no longer available; unset FLEA_FRONTEND to open the GPUI window");
+    if std::env::var_os("FILEFINDER_FRONTEND").as_deref() == Some(OsStr::new("qml")) {
+        eprintln!("filefinder: the QML frontend is no longer available; unset FILEFINDER_FRONTEND to open the GPUI window");
         true
     } else {
         false
@@ -25,17 +25,17 @@ pub(crate) fn reject_legacy_frontend() -> bool {
 
 fn gpui_binary(executable: Option<&Path>, is_file: impl Fn(&Path) -> bool) -> PathBuf {
     if let Some(parent) = executable.and_then(Path::parent) {
-        let sibling = parent.join("flea-gui");
+        let sibling = parent.join("filefinder-gui");
         if is_file(&sibling) {
             return sibling;
         }
     }
-    PathBuf::from("flea-gui")
+    PathBuf::from("filefinder-gui")
 }
 
 fn gpui_argv(binary: &Path, start: Option<&str>, select: Option<&str>) -> Command {
     let mut cmd = Command::new(binary);
-    cmd.env_remove("FLEA_PATH").env_remove("FLEA_SELECT");
+    cmd.env_remove("FILEFINDER_PATH").env_remove("FILEFINDER_SELECT");
     if let Some(target) = select {
         cmd.arg("--select").arg(target);
     }
@@ -49,12 +49,12 @@ pub(crate) fn settle_state() {
     // Settle state before the first paint; a refusal still opens on the original file.
     match uistore::Store::user().and_then(|store| store.settle()) {
         Ok(()) => {}
-        Err(e) => eprintln!("flea: the view state was not settled ({})", e),
+        Err(e) => eprintln!("filefinder: the view state was not settled ({})", e),
     }
     // Refresh an enabled shelf's installed plugin before the window opens.
     if let Ok(store) = uistore::Store::user() {
         if let Err(e) = shelfplugin::refresh(uistatecli::shelf_enabled(&store.read())) {
-            eprintln!("flea: the shelf plugin was not refreshed ({})", e);
+            eprintln!("filefinder: the shelf plugin was not refreshed ({})", e);
         }
     }
 }
@@ -103,7 +103,7 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
     let binary = gpui_binary(executable.as_deref(), |path| path.is_file());
     if let Err(error) = binary_usable(&binary) {
         eprintln!(
-            "flea: the window could not start: {}: {error}",
+            "filefinder: the window could not start: {}: {error}",
             binary.display()
         );
         return 1;
@@ -112,7 +112,7 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
     let carry = match special.map_or_else(legacy::replace, |_| Ok(Default::default())) {
         Ok(carry) => carry,
         Err(reason) => {
-            eprintln!("flea: {reason}");
+            eprintln!("filefinder: {reason}");
             return 2;
         }
     };
@@ -137,9 +137,9 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
             .map(crate::jsondoc::Json::Str)
             .collect(),
     );
-    cmd.env("FLEA_UPGRADE_SELECTION", crate::jsondoc::render(&selection));
+    cmd.env("FILEFINDER_UPGRADE_SELECTION", crate::jsondoc::render(&selection));
     cmd.env(
-        "FLEA_UPGRADE_WINDOWS",
+        "FILEFINDER_UPGRADE_WINDOWS",
         crate::jsondoc::render(&crate::jsondoc::Json::Arr(carry.windows)),
     );
     configure_gpui(&mut cmd);
@@ -150,7 +150,7 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
     thp::disable();
     let error = cmd.exec();
     eprintln!(
-        "flea: the window could not start: {}: {error}",
+        "filefinder: the window could not start: {}: {error}",
         binary.display()
     );
     1
@@ -200,11 +200,11 @@ fn gpui_pick_argv(binary: &Path, reply: &str) -> Command {
     cmd
 }
 
-// flea --pick under the GPUI frontend: FLEA_PICKER rides the environment, the reply path the argument.
+// filefinder --pick under the GPUI frontend: FILEFINDER_PICKER rides the environment, the reply path the argument.
 pub(super) fn exec_gpui_pick(reply: &str) -> i32 {
     if reject_legacy_frontend() { return 2; }
     if !crate::paths::has_display() {
-        eprintln!("flea: there is no graphical session to open a file chooser in");
+        eprintln!("filefinder: there is no graphical session to open a file chooser in");
         return 2;
     }
     let executable = std::env::current_exe().ok();
@@ -213,7 +213,7 @@ pub(super) fn exec_gpui_pick(reply: &str) -> i32 {
     configure_gpui(&mut cmd);
     thp::disable();
     let error = cmd.exec();
-    eprintln!("flea: the file chooser could not start: {}: {error}", binary.display());
+    eprintln!("filefinder: the file chooser could not start: {}: {error}", binary.display());
     1
 }
 
@@ -224,8 +224,8 @@ fn configure_gpui(cmd: &mut Command) {
 }
 
 fn configure_child(cmd: &mut Command) {
-    flea::qscrash::restore(cmd);
-    // Only the main window records a prefetch list; a chooser started from a Flea terminal must not overwrite it.
+    filefinder::qscrash::restore(cmd);
+    // Only the main window records a prefetch list; a chooser started from a Filefinder terminal must not overwrite it.
     cmd.env_remove(prefetch::LIST_ENV);
     cmd.env_remove(prefetch::SHELL_ENV);
     // The gvfs head start belongs to the window that was opened on its path, never to a chooser.
@@ -238,9 +238,9 @@ fn configure_child(cmd: &mut Command) {
 
 fn set_backend_binary(cmd: &mut Command) {
     // An explicit choice is the operator's; map_or because is_none_or needs Rust 1.82 over the 1.77 floor.
-    if std::env::var_os("FLEA_BIN").map_or(true, |value| value.is_empty()) {
+    if std::env::var_os("FILEFINDER_BIN").map_or(true, |value| value.is_empty()) {
         if let Ok(binary) = std::env::current_exe() {
-            cmd.env("FLEA_BIN", binary);
+            cmd.env("FILEFINDER_BIN", binary);
         }
     }
 }
@@ -251,32 +251,32 @@ mod tests {
 
     #[test]
     fn a_gpui_pick_hands_the_reply_path_as_its_one_argument() {
-        let cmd = gpui_pick_argv(Path::new("/usr/bin/flea-gui"), "/run/user/1/flea-picker-x/reply.json");
-        assert_eq!(cmd.get_program(), "/usr/bin/flea-gui");
+        let cmd = gpui_pick_argv(Path::new("/usr/bin/filefinder-gui"), "/run/user/1/filefinder-picker-x/reply.json");
+        assert_eq!(cmd.get_program(), "/usr/bin/filefinder-gui");
         let args: Vec<_> = cmd.get_args().collect();
-        assert_eq!(args, ["--pick", "/run/user/1/flea-picker-x/reply.json"]);
+        assert_eq!(args, ["--pick", "/run/user/1/filefinder-picker-x/reply.json"]);
     }
 
     #[test]
     fn gpui_prefers_the_sibling_binary_then_path() {
-        let executable = Some(Path::new("/opt/flea/bin/flea"));
+        let executable = Some(Path::new("/opt/filefinder/bin/filefinder"));
         assert_eq!(
             gpui_binary(executable, |path| path
-                == Path::new("/opt/flea/bin/flea-gui")),
-            Path::new("/opt/flea/bin/flea-gui")
+                == Path::new("/opt/filefinder/bin/filefinder-gui")),
+            Path::new("/opt/filefinder/bin/filefinder-gui")
         );
-        assert_eq!(gpui_binary(executable, |_| false), Path::new("flea-gui"));
-        assert_eq!(gpui_binary(None, |_| true), Path::new("flea-gui"));
+        assert_eq!(gpui_binary(executable, |_| false), Path::new("filefinder-gui"));
+        assert_eq!(gpui_binary(None, |_| true), Path::new("filefinder-gui"));
     }
 
     #[test]
     fn gpui_launch_environment_does_not_choose_a_qt_renderer() {
-        let mut cmd = Command::new("flea-gui");
+        let mut cmd = Command::new("filefinder-gui");
         configure_child(&mut cmd);
         set_backend_binary(&mut cmd);
         for key in [
             "QSG_RHI_BACKEND",
-            "FLEA_RENDERER_AUTOMATIC",
+            "FILEFINDER_RENDERER_AUTOMATIC",
             "QT_QPA_PLATFORMTHEME",
         ] {
             assert!(!cmd.get_envs().any(|(name, _)| name == key));
@@ -286,21 +286,21 @@ mod tests {
     #[test]
     fn gpui_carries_start_and_select_only_as_literal_arguments() {
         let cmd = gpui_argv(
-            Path::new("/opt/flea-gui"),
+            Path::new("/opt/filefinder-gui"),
             Some("/files/a b"),
             Some("/files/a b/\"selected\""),
         );
-        assert_eq!(cmd.get_program(), OsStr::new("/opt/flea-gui"));
+        assert_eq!(cmd.get_program(), OsStr::new("/opt/filefinder-gui"));
         assert_eq!(
             argv_of(&cmd),
             ["--select", "/files/a b/\"selected\"", "--", "/files/a b"]
         );
-        for key in ["FLEA_PATH", "FLEA_SELECT"] {
+        for key in ["FILEFINDER_PATH", "FILEFINDER_SELECT"] {
             assert!(cmd
                 .get_envs()
                 .any(|(name, value)| name == OsStr::new(key) && value.is_none()));
         }
-        let bare = gpui_argv(Path::new("flea-gui"), None, None);
+        let bare = gpui_argv(Path::new("filefinder-gui"), None, None);
         assert_eq!(bare.get_args().count(), 0);
     }
 

@@ -1,9 +1,9 @@
-//@ pragma ShellId flea-langtoggle-test
+//@ pragma ShellId filefinder-langtoggle-test
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "flea" as Flea
-import "flea/js/Icons.js" as Icons
+import "filefinder" as Filefinder
+import "filefinder/js/Icons.js" as Icons
 import "langmark-count.js" as LangCost
 
 // Real WindowBody windows and a second process sharing the same state file.
@@ -65,7 +65,7 @@ ShellRoot {
         return true
     }
     function steady() {
-        return Flea.ViewState.saveStatus === "Saved" && JSON.stringify(Flea.ViewState.unsaved) === "{}" && Date.now() - since >= 700
+        return Filefinder.ViewState.saveStatus === "Saved" && JSON.stringify(Filefinder.ViewState.unsaved) === "{}" && Date.now() - since >= 700
     }
     function snapshot() {
         listingCounts = panes.map(function (pane) { return pane.backend.listRequests })
@@ -84,7 +84,7 @@ ShellRoot {
             check(LangCost.state(plain[j].row).labelX === plain[j].labelX, "toggle moves the filename column")
     }
     function slots(on, label) {
-        check(Flea.ViewState.langMarks === on, label + " setting")
+        check(Filefinder.ViewState.langMarks === on, label + " setting")
         var rows = codeRows(), types = {}
         check(rows.length > 0, label + " has no code-row control")
         for (var i = 0; i < rows.length; i++) {
@@ -205,14 +205,14 @@ ShellRoot {
                     + (retained.types.GridTile || 0) + " codeRows=" + codeRows().length)
             }
             slots(!savedOff, savedOff ? "saved-off" : again ? "relaunch-on" : "default-on")
-            console.log("LANGTOGGLE " + (again ? "RELAUNCH" : "DEFAULT") + " on=" + Flea.ViewState.langMarks)
+            console.log("LANGTOGGLE " + (again ? "RELAUNCH" : "DEFAULT") + " on=" + Filefinder.ViewState.langMarks)
             snapshot()
             if (savedOff) { menu(false, false, false); finish(); return }
             if (peer) { panes[0].contextMenu().openBackground(Qt.point(100, 100)); sharedMenu(true) }
             else menu(true)
             next()
         } else if (peer) {
-            var now = Flea.ViewState.langMarks
+            var now = Filefinder.ViewState.langMarks
             if (now === peerState) return
             peerState = now
             peerFlips++
@@ -267,24 +267,24 @@ ShellRoot {
             Loader {
                 id: body
                 anchors.fill: parent
-                source: "flea/WindowBody.qml"
+                source: "filefinder/WindowBody.qml"
                 onLoaded: item.host = window
                 onStatusChanged: if (status === Loader.Error) { root.check(false, "WindowBody failed to load"); root.finish() }
             }
         }
     }
     Component.onCompleted: {
-        var held = Flea.ViewState.state
-        Flea.ViewState.state = ({})
-        root.check(Flea.ViewState.langMarks, "absent QML preference defaults on")
+        var held = Filefinder.ViewState.state
+        Filefinder.ViewState.state = ({})
+        root.check(Filefinder.ViewState.langMarks, "absent QML preference defaults on")
         var invalid = [null, "false", 1, [], {}]
         for (var v = 0; v < invalid.length; v++) {
-            Flea.ViewState.state = ({langMarks: invalid[v]})
-            root.check(Flea.ViewState.langMarks, "invalid QML preference heals on " + v)
+            Filefinder.ViewState.state = ({langMarks: invalid[v]})
+            root.check(Filefinder.ViewState.langMarks, "invalid QML preference heals on " + v)
         }
-        Flea.ViewState.state = ({langMarks: false})
-        root.check(!Flea.ViewState.langMarks, "saved QML false stays off")
-        Flea.ViewState.state = held
+        Filefinder.ViewState.state = ({langMarks: false})
+        root.check(!Filefinder.ViewState.langMarks, "saved QML false stays off")
+        Filefinder.ViewState.state = held
         var made = []
         for (var i = 0; i < (peer ? 1 : 3); i++) made.push(windowFactory.createObject(root))
         windows = made

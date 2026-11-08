@@ -127,7 +127,7 @@ fn failed_write(_: &mut Child, _: &str) -> std::io::Result<()> {
 }
 
 // A shell stub through the production jail path, its stdin write failing as a child that left early makes it.
-fn run_stub_unread(shell: &str) -> Result<Option<SevenFailure>, FleaError> {
+fn run_stub_unread(shell: &str) -> Result<Option<SevenFailure>, FilefinderError> {
     let d = TestDir::new("archpwunread");
     let mut work = Work::new(d.path(), "arc").expect("work dir");
     let inner = vec!["/usr/bin/sh".to_string(), "-c".to_string(), shell.to_string()];

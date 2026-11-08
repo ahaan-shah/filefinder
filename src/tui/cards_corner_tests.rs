@@ -16,7 +16,7 @@ impl Fixture {
         assert!(output.status.success());
         let path = PathBuf::from(String::from_utf8(output.stdout).unwrap().trim());
         assert!(path.is_absolute() && path.starts_with(parent));
-        std::fs::write(path.join(".flea-test-sandbox"), "TUI rounding controls\n").unwrap();
+        std::fs::write(path.join(".filefinder-test-sandbox"), "TUI rounding controls\n").unwrap();
         Self(path)
     }
 }
@@ -28,7 +28,7 @@ impl Drop for Fixture {
         assert!(
             self.0.is_absolute()
                 && self.0.starts_with(parent)
-                && self.0.join(".flea-test-sandbox").is_file()
+                && self.0.join(".filefinder-test-sandbox").is_file()
         );
         std::fs::remove_dir_all(&self.0).unwrap();
     }

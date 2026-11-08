@@ -1,4 +1,4 @@
-//@ pragma ShellId flea-pdf-first-test
+//@ pragma ShellId filefinder-pdf-first-test
 
 import Quickshell
 import QtQuick

@@ -1,9 +1,9 @@
-//@ pragma ShellId flea-columnspeekorder-test
+//@ pragma ShellId filefinder-columnspeekorder-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
-import "flea/js/FolderSorts.js" as FolderSorts
+import "filefinder" as Filefinder
+import "filefinder/js/FolderSorts.js" as FolderSorts
 
 // A shown column re-asks when its folder's remembered order changes with the path unchanged, and drops a reply sorted under the order it had before.
 ShellRoot {
@@ -17,7 +17,7 @@ ShellRoot {
             property var peekLog: []
             // The order the real Backend.peek sends, read from the same state at the same moment.
             function peek(path, first, hidden, hiddenLast, keep) {
-                var order = FolderSorts.peekOrder(Flea.ViewState.state.folderSorts, path, Flea.ViewState.state.rememberSort, keep)
+                var order = FolderSorts.peekOrder(Filefinder.ViewState.state.folderSorts, path, Filefinder.ViewState.state.rememberSort, keep)
                 peekLog.push({ path: String(path), by: order.by || "", desc: order.desc === true })
             }
             function askMeta(index, wantLines, wantMedia, wantArchive) { return 0 }
@@ -77,9 +77,9 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 1200
         implicitHeight: 600
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
 
-        Flea.ColumnsArea {
+        Filefinder.ColumnsArea {
             id: area
             width: 1100
             height: 600
@@ -109,10 +109,10 @@ ShellRoot {
     // Each write is what another window's sort, or the Settings switch, leaves in the shared state.
     function writeState(change) {
         var next = {}
-        var now = Flea.ViewState.state || {}
+        var now = Filefinder.ViewState.state || {}
         for (var k in now) next[k] = now[k]
         for (var c in change) next[c] = change[c]
-        Flea.ViewState.state = next
+        Filefinder.ViewState.state = next
     }
 
     Timer {

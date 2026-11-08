@@ -1,4 +1,4 @@
-"""Measure Mesa renderer fallbacks using real Flea binaries and Wayland buffers."""
+"""Measure Mesa renderer fallbacks using real Filefinder binaries and Wayland buffers."""
 
 import json
 import os
@@ -11,17 +11,17 @@ import sys
 import threading
 import time
 
-MESSAGE = "flea: no graphics driver could open a window; install or repair vulkan-swrast and mesa, or run flea --tui"
+MESSAGE = "filefinder: no graphics driver could open a window; install or repair vulkan-swrast and mesa, or run filefinder --tui"
 CASES = ("vulkan", "no-vulkan-icd", "device-create-failure", "gl-only", "neither")
 ROOT = Path(sys.argv[1])
-assert ROOT.is_absolute() and (ROOT / ".flea-test-sandbox").is_file()
+assert ROOT.is_absolute() and (ROOT / ".filefinder-test-sandbox").is_file()
 REPO = Path.cwd()
-# Sample input: pub const APP_ID: &str = "com.thisisgm.flea";
+# Sample input: pub const APP_ID: &str = "com.thisisgm.filefinder";
 APP_IDS = re.findall(r'(?m)^pub const APP_ID: &str = "([^"\n]+)";$',
-                     (REPO / "crates/flea-gui/src/window/mod.rs").read_text())
+                     (REPO / "crates/filefinder-gui/src/window/mod.rs").read_text())
 assert len(APP_IDS) == 1, "window source must define exactly one APP_ID"
 APP_ID = APP_IDS[0]
-RUNS = int(os.environ.get("FLEA_RENDER_RUNS", "3"))
+RUNS = int(os.environ.get("FILEFINDER_RENDER_RUNS", "3"))
 assert 2 <= RUNS <= 10
 SESSION = {}
 ACTIVE_CASE = None
@@ -49,9 +49,9 @@ def stop(process):
 def environment(home):
     env = dict(os.environ)
     for key in list(env):
-        if key.startswith(("VK_", "FLEA_VK_", "QSG_", "QT_")) or key in (
-            "DISPLAY", "WAYLAND_DISPLAY", "FLEA_RENDERER_AUTOMATIC", "FLEA_SELECT",
-            "FLEA_PREFETCH", "FLEA_PREFETCH_SHELL", "LD_PRELOAD", "LIBGL_DRIVERS_PATH",
+        if key.startswith(("VK_", "FILEFINDER_VK_", "QSG_", "QT_")) or key in (
+            "DISPLAY", "WAYLAND_DISPLAY", "FILEFINDER_RENDERER_AUTOMATIC", "FILEFINDER_SELECT",
+            "FILEFINDER_PREFETCH", "FILEFINDER_PREFETCH_SHELL", "LD_PRELOAD", "LIBGL_DRIVERS_PATH",
             "__EGL_VENDOR_LIBRARY_FILENAMES", "MESA_LOADER_DRIVER_OVERRIDE", "GALLIUM_DRIVER",
         ):
             env.pop(key)
@@ -136,9 +136,9 @@ def run_case(case, run, document, journal, entry, lavapipe, egl_vendor):
     directory.mkdir()
     ACTIVE_CASE = directory
     env = environment(directory)
-    env.update(WAYLAND_DISPLAY=SESSION["WAYLAND_DISPLAY"], WAYLAND_DEBUG="client", FLEA_FRONTEND="gpui",
-               FLEA_BIN=str(REPO / "target/debug/flea"), FLEA_GUI_RENDER_DIAGNOSTICS="1",
-               QSG_RHI_BACKEND="opengl", FLEA_RENDERER_AUTOMATIC="1",
+    env.update(WAYLAND_DISPLAY=SESSION["WAYLAND_DISPLAY"], WAYLAND_DEBUG="client", FILEFINDER_FRONTEND="gpui",
+               FILEFINDER_BIN=str(REPO / "target/debug/filefinder"), FILEFINDER_GUI_RENDER_DIAGNOSTICS="1",
+               QSG_RHI_BACKEND="opengl", FILEFINDER_RENDERER_AUTOMATIC="1",
                __EGL_VENDOR_LIBRARY_FILENAMES=str(egl_vendor))
     # Window IPC requires the real owner-only directory; only the compositor needs the short descriptor path.
     env["XDG_RUNTIME_DIR"] = str(ROOT / "runtime")
@@ -162,9 +162,9 @@ def run_case(case, run, document, journal, entry, lavapipe, egl_vendor):
                "--bind", str(ROOT / "tmp"), "/tmp", "--dev", "/dev",
                "--bind", str(ROOT / "journal.socket"), "/dev/log"]
     if entry == "fork":
-        command += [str(REPO / "target/debug/flea-gui"), "--", str(directory)]
+        command += [str(REPO / "target/debug/filefinder-gui"), "--", str(directory)]
     else:
-        command += [str(REPO / "target/debug/flea"), "--gui", str(directory)]
+        command += [str(REPO / "target/debug/filefinder"), "--gui", str(directory)]
     rows = []
     frame = threading.Event()
     timing = []
@@ -211,7 +211,7 @@ def run_case(case, run, document, journal, entry, lavapipe, egl_vendor):
         text = "".join(rows)
     server = (ROOT / "compositor.log").read_bytes()[server_start:].decode(errors="replace")
     mapped = mapped_surface(server, surface_id[0])
-    adapter = next((row.strip() for row in rows if row.startswith("flea-render:")), "none")
+    adapter = next((row.strip() for row in rows if row.startswith("filefinder-render:")), "none")
     if "so the shell starts on OpenGL" in text:
         fail(f"{case}: Qt downgrade ran on the GPUI path")
     if case == "neither":
@@ -239,7 +239,7 @@ def main():
     mapped_surface_controls()
     for directory in ("empty", "runtime", "tmp"):
         (ROOT / directory).mkdir(mode=0o700)
-    (ROOT / "empty/.flea-test-sandbox").touch()
+    (ROOT / "empty/.filefinder-test-sandbox").touch()
     document, library, lavapipe = manifest()
     egl_vendor = Path("/usr/share/glvnd/egl_vendor.d/50_mesa.json")
     if not egl_vendor.is_file():
@@ -277,7 +277,7 @@ def main():
                     fail("Hyprland did not create its private Wayland and control sockets within 10 seconds")
                 time.sleep(0.02)
             ready = environment(ROOT / "control")
-            subprocess.run(["hyprctl", "output", "create", "headless", "FLEA"], env=ready,
+            subprocess.run(["hyprctl", "output", "create", "headless", "FILEFINDER"], env=ready,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=10)
             for entry in ("fork", "launcher"):
                 for case in CASES:

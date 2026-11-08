@@ -1,0 +1,75 @@
+# Local build of filefinder from this working tree: makepkg -si in packaging/local.
+pkgname=filefinder
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='Fast, keyboard-first file manager'
+arch=('x86_64' 'aarch64')
+url='https://github.com/thisisgm/flea'
+license=('Apache-2.0' 'BSD-2-Clause' 'BSD-3-Clause' 'CC0-1.0' 'ISC' 'MIT' 'MPL-2.0' 'Unicode-3.0' 'Zlib')
+depends=(
+  'bat'                # colours code previews
+  'bubblewrap'         # sandboxes thumbnailers, archive tools and previews
+  'expect'             # runs tools/filefinder-gio-auth, which answers one GIO mount password prompt
+  'fontconfig'         # libfontconfig, linked by filefinder-gui
+  'gcc-libs'           # libgcc_s, linked by both binaries
+  'gdk-pixbuf2'        # libgdk_pixbuf, linked by filefinder-gui for photo previews
+  'glib2'              # gio, and the libglib and libgobject filefinder-gui links
+  'glibc'              # libc and libm, linked by both binaries
+  'gvfs'               # trash://, network and device locations through gio
+  'gvfs-afc'           # iPhone files, through usbmuxd
+  'gvfs-dnssd'         # network service discovery
+  'gvfs-gphoto2'       # camera and phone photos over PTP
+  'gvfs-mtp'           # Android phones
+  'gvfs-nfs'           # NFS shares
+  'gvfs-smb'           # SMB shares
+  'hicolor-icon-theme' # owns the directory the desktop icon is installed into
+  'jq'                 # formats JSON previews
+  'libglvnd'           # libEGL, which filefinder-gui loads for its OpenGL renderer fallback
+  'libheif'            # GPUI HEIC and AVIF photo decoding
+  'libxcb'             # linked by filefinder-gui for X11 windows
+  'libxkbcommon'       # keyboard maps, linked by filefinder-gui
+  'libxkbcommon-x11'   # X11 keyboard maps, linked by filefinder-gui
+  'mpv'                # libmpv.so.2 for the jailed GPUI audio/video decoder
+  'poppler-glib'       # PDF previews, which filefinder-gui loads at runtime
+  'python'             # runs tools/filefinder-portal and tools/filefinder-filemanager1, which D-Bus activates
+  'python-gobject'     # the D-Bus binding those two services answer with
+  'quickjs-ng'         # qjs, which filefinder --figure-helper runs for Markdown maths and diagrams
+  'qt6-declarative'    # HTML preview helper (src/backend/htmlreq.rs) until filefinder-html lands
+  'qt6-webengine'      # HTML preview helper (src/backend/htmlreq.rs) until filefinder-html lands
+  'ripgrep'            # searches file contents through the jailed rg worker
+  'shared-mime-info'   # the MIME database Filefinder reads file types from
+  'udisks2'            # udisksctl, for unlocking and the relock after unmount
+  'usbmuxd'            # the iPhone connection gvfs-afc talks to
+  'util-linux'         # prlimit, which the sandboxes need beside bubblewrap
+  'vulkan-driver'      # a usable Vulkan ICD for the renderer
+  'vulkan-icd-loader'  # libvulkan, which the renderer loads at runtime
+  'wayland'            # libwayland-client and libwayland-egl, which filefinder-gui loads at runtime
+  'wl-clipboard'       # wl-copy, for Copy Path
+  'xdg-terminal-exec'  # what filefinder --terminal runs
+  'xdg-utils'          # xdg-mime, which filefinder --default sets the folder handler with
+)
+makedepends=('cargo' 'git' 'pkgconf')
+optdepends=(
+  '7zip: 7z archive support'
+  'dropbox-cli: Dropbox browsing and share links'
+  'ffmpeg: media metadata previews'
+  'ffmpegthumbnailer: video thumbnails'
+  'imagemagick: image conversion'
+  'libarchive: archive listing and extraction'
+  'libreoffice: office document previews'
+  'tailscale: Taildrop sharing'
+  'zoxide: frecent folders in the folder jump of the path bar'
+)
+options=('!debug' '!lto')
+_repo="$(cd "$startdir/../.." && pwd)"
+
+build() {
+  cd "$_repo"
+  export CARGO_TARGET_DIR="$_repo/target"
+  cargo build --locked --release --workspace --bins
+}
+
+package() {
+  cd "$_repo"
+  make DESTDIR="$pkgdir" VERSION="$pkgver-$pkgrel" install
+}

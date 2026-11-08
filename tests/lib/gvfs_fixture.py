@@ -45,7 +45,7 @@ def isolated(root):
     require(root.is_absolute() and not root.is_symlink(), "fixture root must be absolute and real")
     require(root.stat().st_uid == account.pw_uid and stat.S_IMODE(root.stat().st_mode) == 0o700,
             "fixture root must be owned by the current uid with mode 0700")
-    require((root / ".flea-test-sandbox").is_file(), "fixture root has no ownership marker")
+    require((root / ".filefinder-test-sandbox").is_file(), "fixture root has no ownership marker")
     home = Path(account.pw_dir)
     require(not root.is_relative_to(home), "fixture root must be outside the caller's home")
     for name in ("home", "tmp", "runtime", "config", "cache", "data", "state", "bin"):
@@ -146,7 +146,7 @@ def unsupported(result, uri):
 
 
 def archive(root):
-    fixture = REPO / "tools/flea-gvfs-fixture"
+    fixture = REPO / "tools/filefinder-gvfs-fixture"
     environment = dict(os.environ, DIR=str(root / "archive"))
     uri = run([str(fixture), "make"], environment=environment).stdout.strip()
     with zipfile.ZipFile(root / "archive/share.zip") as package:
@@ -171,7 +171,7 @@ def archive(root):
     missing = "archive://file%253A%252F%252F%252Fctl2-missing-archive.zip/"
     require(unsupported(run([GIO, "mount", missing], check=False), missing),
             "archive absence control did not refuse a nonexistent archive")
-    unknown = "flea-unsupported:///"
+    unknown = "filefinder-unsupported:///"
     require(unsupported(run([GIO, "mount", unknown], check=False), unknown),
             "unknown-backend refusal control failed")
     require(uri not in mount_lines(), "unsupported archive unexpectedly registered a mount")

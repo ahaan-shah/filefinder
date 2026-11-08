@@ -32,8 +32,17 @@ impl TagTheme {
             swatch_size: 14,
         };
         let mut seen = BTreeSet::new();
+        // pywal palettes carry no orange; derive it halfway between red and yellow.
+        let orange = match (found.get("red"), found.get("yellow")) {
+            (Some(&r), Some(&y)) => Some(r.mix(y, 0.5)),
+            _ => None,
+        };
         for (i, key) in TAG_ROLES.iter().enumerate() {
-            if let Some(&c) = found.get(*key) {
+            let role = found
+                .get(*key)
+                .copied()
+                .or(if *key == "orange" { orange } else { None });
+            if let Some(c) = role {
                 if !seen.insert(c.hex()) || (i != 6 && c.saturation() < 0.12) {
                     out.fallback = true;
                 }
@@ -97,7 +106,7 @@ fn hex(s: &str) -> Color {
 }
 
 impl Theme {
-    // Pass None to follow Commons, or Some(12)/Some(14) to pin a Flea size stop.
+    // Pass None to follow Commons, or Some(12)/Some(14) to pin a Filefinder size stop.
     pub fn resolve(
         colors: &str,
         shell: &str,

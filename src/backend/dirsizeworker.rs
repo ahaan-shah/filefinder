@@ -42,7 +42,7 @@ pub struct Worker {
 fn spawn_thread<F>(rx: Receiver<Job>, current_gen: Arc<AtomicU64>, events: crate::backend::events::Sender<Event>, walk: F, current: Arc<std::sync::Mutex<Option<PathBuf>>>)
 where F: Fn(&Path, &dyn Fn() -> bool) -> dirsize::DirSize + Send + 'static {
     // The recursive walker previously used the main thread; retain stack headroom for deep trees.
-    std::thread::Builder::new().name("flea-dirsize".into()).stack_size(16 * 1024 * 1024).spawn(move || {
+    std::thread::Builder::new().name("filefinder-dirsize".into()).stack_size(16 * 1024 * 1024).spawn(move || {
         for job in rx {
             for (row, path) in job.rows {
                 // Account for queued rows after cancellation without entering their paths.

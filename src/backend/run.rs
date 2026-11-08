@@ -40,7 +40,7 @@ use crate::backend::thumbs::Done;
 use crate::backend::thumbwrite::sweep_own_temps;
 use crate::backend::unmount::leave_mount;
 use crate::backend::watch::{changed_line, Watch};
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use crate::heap;
 use std::collections::VecDeque;
 use std::io::{self, BufWriter, Write};
@@ -452,7 +452,7 @@ fn handle_line(
             }
             match super::outline::request(st, row, open, enabled, first) {
                 Ok(line) => return handle_line(&line, out, st, tb, pool, cache, ops, flash, watch, peeks, fsinfo, poller, loop_tx, gate),
-                Err(msg) => say(out, &error_line(&FleaError { where_: "outline".into(), path: st.base.to_string_lossy().into_owned(), msg })),
+                Err(msg) => say(out, &error_line(&FilefinderError { where_: "outline".into(), path: st.base.to_string_lossy().into_owned(), msg })),
             }
         }
         // A local list lands inline here, a remote one as Event::List; both land through finish.
@@ -627,7 +627,7 @@ fn handle_line(
                     writeln!(out, "{}", error_line(&e)).ok();
                 }
                 Ok(Err(msg)) => {
-                    let e = FleaError { where_: "sort".to_string(), path: by.clone(), msg };
+                    let e = FilefinderError { where_: "sort".to_string(), path: by.clone(), msg };
                     writeln!(out, "{}", error_line(&e)).ok();
                 }
                 Ok(Ok((l, pass_ms, sort_ms, sized, dev, writable))) => {
@@ -741,7 +741,7 @@ fn handle_line(
             let order = match super::peek::Order::wire(hidden_last, by.as_deref(), desc) {
                 Ok(order) => order,
                 // A key this wire never defined answers the sort's own error, never a name-order column.
-                Err(msg) => { say(out, &error_line(&FleaError { where_: "sort".to_string(), path: by.unwrap_or_default(), msg: msg.to_string() })); return Control::Continue }
+                Err(msg) => { say(out, &error_line(&FilefinderError { where_: "sort".to_string(), path: by.unwrap_or_default(), msg: msg.to_string() })); return Control::Continue }
             };
             let line = super::peek::answer(&path, (first, details), hidden, order, focus, watch.then(|| (peeks.raw_fd(), loop_tx.clone())), tb);
             say(out, &line)
@@ -1019,7 +1019,7 @@ pub(crate) fn drain(
 }
 
 // The walk root's figures, statted through the bound so a dead server answers instead of hanging.
-pub(crate) fn search_root_info(base: &Path) -> Result<(u64, bool), FleaError> {
+pub(crate) fn search_root_info(base: &Path) -> Result<(u64, bool), FilefinderError> {
     let body = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
     let owned = base.to_path_buf();
     let key = owned.clone();
@@ -1044,13 +1044,13 @@ mod tests {
 
     #[test]
     fn a_remote_window_error_names_window_and_the_exact_listed_path() {
-        const REMOTE_PATH: &str = "/run/user/flea-window-test/gvfs/smb-share:server=test,share=wire/folder \"café\"\\name/../";
+        const REMOTE_PATH: &str = "/run/user/filefinder-window-test/gvfs/smb-share:server=test,share=wire/folder \"café\"\\name/../";
         const NO_WATCH: i32 = -1;
         let tb = Tables::load();
         let (events, _events_rx) = crate::backend::events::channel();
         let mut st = State::new(super::super::dirsizeworker::Worker::new(events.clone()));
         let (results, _done) = channel();
-        let cache_root = std::env::temp_dir().join("flea-window-error-cache");
+        let cache_root = std::env::temp_dir().join("filefinder-window-error-cache");
         let pool = Pool::new(THUMB_TEST_WORKERS, results, cache_root.clone(), Arc::clone(&tb.aliases), Arc::clone(&tb.thumbs));
         let cache = Cache::at(cache_root);
         let (tx, _rx) = channel();

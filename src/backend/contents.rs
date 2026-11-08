@@ -5,7 +5,7 @@ pub(super) mod parse;
 mod worker;
 use super::events::{Event, Sender};
 use crate::jsondoc::{self, Json};
-use flea::ui_logic_sr1::ContentsMatch;
+use filefinder::ui_logic_sr1::ContentsMatch;
 #[cfg(test)]
 use std::path::PathBuf;
 use std::sync::{
@@ -160,7 +160,7 @@ impl Slot {
         #[cfg(test)]
         let program = self.program.clone();
         let join = std::thread::Builder::new()
-            .name("flea-contents".into())
+            .name("filefinder-contents".into())
             .spawn(move || {
                 let result = worker::run(
                     &work,

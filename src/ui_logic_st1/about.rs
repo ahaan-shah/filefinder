@@ -1,13 +1,10 @@
 // The Settings About pane's rows: what is installed, the one updater and where help lives, from v0.3.12's ui/js/SettingsAbout.js.
 use super::rows::{Kind, Row};
-use super::update::{self, Status};
+use super::update::Status;
 use super::Text;
 
-pub const ISSUES_URL: &str = "https://github.com/thisisgm/flea/issues";
-pub const SPONSORS_URL: &str = "https://github.com/sponsors/thisisgm";
-
 // The signed repository package, src/update.rs's OPR_PACKAGE.
-pub const OPR_PACKAGE: &str = "flea";
+pub const OPR_PACKAGE: &str = "filefinder";
 
 // Each kind word src/update.rs prints, with the key of the sentence About shows for it.
 pub const SOURCES: [(&str, &str); 3] = [
@@ -36,19 +33,16 @@ pub struct PackageFacts {
 }
 
 // The pane's rows in order. The caller supplies the make-default rows, which another unit owns.
-pub fn rows(facts: &Facts, data_auto_check: bool, language_name: &str, make_default: Vec<Row>) -> Vec<Row> {
+// Stripped: no language row (it ran omarchy-menu), no update check, no issue tracker or sponsor links.
+pub fn rows(facts: &Facts, _data_auto_check: bool, _language_name: &str, make_default: Vec<Row>) -> Vec<Row> {
     let mut out = vec![
-        Row { value: Text::Key("settings.about.tagline"), ..Row::new(Kind::Hero, Text::data("Flea")) },
+        Row { value: Text::Key("settings.about.tagline"), ..Row::new(Kind::Hero, Text::data("Filefinder")) },
         Row::fact("settings.about.version", or_key(&facts.version, "settings.about.not_reported")),
         Row::fact("settings.about.built", or_key(&facts.built, "settings.about.not_recorded")),
         Row::fact("settings.about.installed_from", text_or(&facts.source, "settings.about.not_reported")),
         Row::fact("settings.about.package", package_text(facts.package.as_deref())),
         Row::fact("settings.about.license", Text::Key("settings.about.license_text")),
-        Row::group("settings.about.group_language"),
-        Row::action("language", "settings.about.language", "globe", Text::data(language_name)),
-        Row::group("settings.about.group_updates"),
     ];
-    out.extend(update_rows(&facts.update, data_auto_check));
     out.push(Row::group("settings.about.group_this_computer"));
     out.push(Row {
         glyph: "folder",
@@ -57,37 +51,6 @@ pub fn rows(facts: &Facts, data_auto_check: bool, language_name: &str, make_defa
     });
     out.extend(make_default);
     out.push(Row::action("keyboardSheet", "settings.about.keyboard_sheet", "keyboard", Text::data("?")));
-    out.push(Row {
-        url: ISSUES_URL,
-        ..Row::action("reportIssue", "settings.about.report_issue", "network", Text::Key("settings.about.open"))
-    });
-    out.push(Row {
-        url: SPONSORS_URL,
-        ..Row::action("support", "settings.about.support", "", Text::data("GitHub Sponsors"))
-    });
-    out
-}
-
-// Update Flea and the switch that governs automatic checks, then the note when the state needs one.
-fn update_rows(update: &Status, data_auto_check: bool) -> Vec<Row> {
-    let kind = if update::is_fact(update) { Kind::Fact } else { Kind::Action };
-    let mut out = vec![
-        Row {
-            id: "updateFlea".to_owned(),
-            glyph: "download",
-            value: update::value(update),
-            role: update::role(update),
-            inert: !update::acts(update),
-            ..Row::new(kind, Text::Key("settings.about.update_flea"))
-        },
-        Row {
-            caption: Text::Key("settings.about.check_automatically_caption"),
-            ..Row::check("updates.autoCheck", "settings.about.check_automatically", "", data_auto_check)
-        },
-    ];
-    if let Some((text, role)) = update::note(update) {
-        out.push(Row { role, ..Row::hint(text) });
-    }
     out
 }
 
@@ -112,7 +75,7 @@ fn package_text(package: Option<&str>) -> Text {
     }
 }
 
-// src/update.rs kind_for over pacman -Qqo's owner, "" when no package owns Flea.
+// src/update.rs kind_for over pacman -Qqo's owner, "" when no package owns Filefinder.
 pub fn install_kind(owner: &str, signed: bool) -> &'static str {
     if owner.is_empty() {
         "unowned"
@@ -123,7 +86,7 @@ pub fn install_kind(owner: &str, signed: bool) -> &'static str {
     }
 }
 
-// The sentence for the kind install_kind derives, so this row and the Update Flea row name one source.
+// The sentence for the kind install_kind derives, so this row and the Update Filefinder row name one source.
 pub fn installed_from(owner: &str, signed: bool) -> Text {
     let kind = install_kind(owner, signed);
     SOURCES

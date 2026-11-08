@@ -54,62 +54,62 @@
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:bare-directory": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:bare-file": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:bare-relative": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:select-path": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:select-uri": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:pick": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli:unlock": [
     {
       "from": "}\n",
       "to": ",\"frontend\":\"gpui\"}\n",
-      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch flea-gui; the recorder names the actual child."
+      "reason": "CTL2 ruling 141: the default and explicit GPUI routes launch filefinder-gui; the recorder names the actual child."
     }
   ],
   "cli-usage:actions": [
     {
-      "from": "       flea ipc [--pid N|--any] call",
-      "to": "       flea --action <id> [--window <pid>] | --actions [--window <pid>]\n       flea ipc [--pid N|--any] call",
+      "from": "       filefinder ipc [--pid N|--any] call",
+      "to": "       filefinder --action <id> [--window <pid>] | --actions [--window <pid>]\n       filefinder ipc [--pid N|--any] call",
       "reason": "The existing 0.4.0 action CLI adds this usage row while preserving every 0.3.12 invocation."
     }
   ]

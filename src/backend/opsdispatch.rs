@@ -9,7 +9,7 @@ use crate::backend::opsreq::{
 use crate::backend::listing::Listing;
 use crate::backend::proto::error_line;
 use crate::backend::undo::{Entry, ItemIdentity, Journal, Step};
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -294,7 +294,7 @@ pub(crate) fn do_rename(out: &mut impl Write, ops: &mut Ops, path: &str, to: &st
 }
 
 pub(crate) fn do_rename_with<F>(out: &mut impl Write, ops: &mut Ops, path: &str, deadline: Duration, work: F) -> Vec<PathBuf>
-where F: FnOnce() -> Result<(PathBuf, Vec<Step>), FleaError> + Send + 'static,
+where F: FnOnce() -> Result<(PathBuf, Vec<Step>), FilefinderError> + Send + 'static,
 {
     let parent = Path::new(path).parent().unwrap_or(Path::new("/")).to_path_buf();
     if pending_busy_for(out, ops, "rename", &[PathBuf::from(path)], &[parent]) { return Vec::new(); }
@@ -326,12 +326,12 @@ pub(crate) fn do_mkdir_requested(out: &mut impl Write, ops: &mut Ops, parent: &s
 // The work is a parameter so tests hold it on a channel while production runs the real mkdir.
 pub(crate) fn do_mkdir_with<F>(out: &mut impl Write, ops: &mut Ops, parent: &str, deadline: Duration, work: F) -> Vec<PathBuf>
 where
-    F: FnOnce() -> Result<(PathBuf, Vec<Step>), FleaError> + Send + 'static,
+    F: FnOnce() -> Result<(PathBuf, Vec<Step>), FilefinderError> + Send + 'static,
 {
     created_request::mkdir_with(out, ops, parent, 0, deadline, work)
 }
 // One journal entry per request, so one undo reverses the in-time answer and the late one alike.
-fn land_mkdir(out: &mut impl Write, ops: &mut Ops, result: Result<(PathBuf, Vec<Step>), FleaError>) -> Vec<PathBuf> {
+fn land_mkdir(out: &mut impl Write, ops: &mut Ops, result: Result<(PathBuf, Vec<Step>), FilefinderError>) -> Vec<PathBuf> {
     let touched = match &result {
         Ok((_, steps)) => Journal::touched_paths(steps),
         Err(_) => Vec::new(),
@@ -388,7 +388,7 @@ fn remove_made_link(to: &Path) -> std::io::Result<()> {
 }
 
 // The identity read beside that cleanup, failing together on a flaky mount.
-fn inspect_made_link(to: &Path) -> Result<ItemIdentity, crate::error::FleaError> {
+fn inspect_made_link(to: &Path) -> Result<ItemIdentity, crate::error::FilefinderError> {
     if fail_link_verify() {
         let stale = std::io::Error::from_raw_os_error(super::movebatch::ESTALE);
         return Err(crate::error::from_io("journal", &to.to_string_lossy(), &stale));
@@ -954,7 +954,7 @@ mod tests {
         super::super::renamework::test_request(out, ops, |out, ops| super::do_menu_rename(out, ops, path, to, id))
     }
     fn do_rename_with<F>(out: &mut Vec<u8>, ops: &mut Ops, path: &str, deadline: Duration, work: F) -> Vec<PathBuf>
-    where F: FnOnce() -> Result<(PathBuf, Vec<Step>), FleaError> + Send + 'static {
+    where F: FnOnce() -> Result<(PathBuf, Vec<Step>), FilefinderError> + Send + 'static {
         super::super::renamework::test_request(out, ops, |out, ops| super::do_rename_with(out, ops, path, deadline, work))
     }
     fn report_op(out: &mut Vec<u8>, ops: &mut Ops, message: OpMsg) {

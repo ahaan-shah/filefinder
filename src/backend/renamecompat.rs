@@ -1,7 +1,7 @@
 // Linux's atomic no-clobber rename, plus the measured mounts that need a safe caller-owned copy fallback.
 use crate::backend::copyfile::{copy_any, remove_any, Progress};
 use crate::backend::mountinfo::mount_type_in;
-use crate::error::{from_io, FleaError};
+use crate::error::{from_io, FilefinderError};
 use std::ffi::{c_char, CString};
 use std::io;
 use std::path::Path;
@@ -143,7 +143,7 @@ fn take_forced_fallback() -> bool {
 }
 
 // Rename uses the atomic syscall everywhere except a measured fallback, which copies exclusively before removing the source.
-pub(crate) fn rename_path(from: &Path, to: &Path) -> Result<(), FleaError> {
+pub(crate) fn rename_path(from: &Path, to: &Path) -> Result<(), FilefinderError> {
     if is_same_item_for_move(from, to) {
         return case_twin_move(from, to);
     }
@@ -151,12 +151,12 @@ pub(crate) fn rename_path(from: &Path, to: &Path) -> Result<(), FleaError> {
 }
 
 // One rename without the case-twin check, so the twin's own temp steps never recurse.
-fn rename_inner(from: &Path, to: &Path) -> Result<(), FleaError> {
+fn rename_inner(from: &Path, to: &Path) -> Result<(), FilefinderError> {
     rename_cancellable(from, to, &AtomicBool::new(false))
 }
 
 // A job's staged result lands here, so its copy fallback stops on the job's own cancel and removes what it copied.
-pub(crate) fn rename_cancellable(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<(), FleaError> {
+pub(crate) fn rename_cancellable(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<(), FilefinderError> {
     match rename_noreplace(from, to) {
         Ok(()) => Ok(()),
         Err(error) if error.raw_os_error() == Some(EXDEV) || needs_copy_fallback(from, &error) => copy_then_remove_with(from, to, cancel),
@@ -177,10 +177,10 @@ pub(crate) fn is_same_item_for_move(from: &Path, to: &Path) -> bool {
 const CASE_TRIES: usize = 100;
 
 // A case twin moves via a temp sibling, so undo and redo share the path the rename took.
-pub(crate) fn case_twin_move(from: &Path, to: &Path) -> Result<(), FleaError> {
+pub(crate) fn case_twin_move(from: &Path, to: &Path) -> Result<(), FilefinderError> {
     let parent = from.parent().unwrap_or(Path::new("/"));
     for n in 0..CASE_TRIES {
-        let temp = parent.join(format!(".flea-case-{}-{}", std::process::id(), n));
+        let temp = parent.join(format!(".filefinder-case-{}-{}", std::process::id(), n));
         if temp.symlink_metadata().is_ok() {
             continue;
         }
@@ -190,7 +190,7 @@ pub(crate) fn case_twin_move(from: &Path, to: &Path) -> Result<(), FleaError> {
             if let Err(back) = move_back(&temp, from) {
                 return Err(kept_temp(&temp, from, back));
             }
-            return Err(FleaError { where_: "rename".to_string(), path: from.to_string_lossy().to_string(), msg: "an item with that name is already here".to_string() });
+            return Err(FilefinderError { where_: "rename".to_string(), path: from.to_string_lossy().to_string(), msg: "an item with that name is already here".to_string() });
         }
         if let Err(error) = move_forward(&temp, to) {
             if let Err(back) = move_back(&temp, from) {
@@ -200,11 +200,11 @@ pub(crate) fn case_twin_move(from: &Path, to: &Path) -> Result<(), FleaError> {
         }
         return Ok(());
     }
-    Err(FleaError { where_: "rename".to_string(), path: from.to_string_lossy().to_string(), msg: "an item with that name is already here".to_string() })
+    Err(FilefinderError { where_: "rename".to_string(), path: from.to_string_lossy().to_string(), msg: "an item with that name is already here".to_string() })
 }
 
 // The move-back a twin strands on, injectable in tests so a failed restore needs no sick filesystem.
-fn move_back(temp: &Path, from: &Path) -> Result<(), FleaError> {
+fn move_back(temp: &Path, from: &Path) -> Result<(), FilefinderError> {
     #[cfg(test)]
     if FAIL_TWIN_BACK.with(|flag| flag.replace(false)) {
         return Err(from_io("rename", &from.to_string_lossy(), &std::io::Error::from_raw_os_error(EIO)));
@@ -213,7 +213,7 @@ fn move_back(temp: &Path, from: &Path) -> Result<(), FleaError> {
 }
 
 // The forward step a twin strands on, injectable in tests like the move-back beside it.
-fn move_forward(temp: &Path, to: &Path) -> Result<(), FleaError> {
+fn move_forward(temp: &Path, to: &Path) -> Result<(), FilefinderError> {
     #[cfg(test)]
     if FAIL_TWIN_FORWARD.with(|flag| flag.replace(false)) {
         return Err(from_io("rename", &to.to_string_lossy(), &std::io::Error::from_raw_os_error(EIO)));
@@ -234,8 +234,8 @@ fn test_fail_twin_forward() {
 }
 
 // A stranded twin answers its own kind with the source path, so the rename request closes and msg names the temp leaf.
-fn kept_temp(temp: &Path, from: &Path, back: FleaError) -> FleaError {
-    FleaError { where_: STRANDED.to_string(), path: from.to_string_lossy().to_string(), msg: format!("the file was left as {} in this folder: {}", temp.file_name().unwrap_or_default().to_string_lossy(), back.msg) }
+fn kept_temp(temp: &Path, from: &Path, back: FilefinderError) -> FilefinderError {
+    FilefinderError { where_: STRANDED.to_string(), path: from.to_string_lossy().to_string(), msg: format!("the file was left as {} in this folder: {}", temp.file_name().unwrap_or_default().to_string_lossy(), back.msg) }
 }
 
 // WebDAV is decided from the path and errno alone, so a FUSE check never reads mountinfo for it.
@@ -279,12 +279,12 @@ pub(crate) fn needs_fuse_fallback_in(from: &Path, error: &io::Error, mountinfo: 
 
 // The tests drive the copy fallback uncancelled through this name.
 #[cfg(test)]
-pub(crate) fn copy_then_remove(from: &Path, to: &Path) -> Result<(), FleaError> {
+pub(crate) fn copy_then_remove(from: &Path, to: &Path) -> Result<(), FilefinderError> {
     copy_then_remove_with(from, to, &AtomicBool::new(false))
 }
 
 // The target is built through the exclusive copy primitives, so an existing destination is refused, and a cancel makes copy_any remove what it created.
-fn copy_then_remove_with(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<(), FleaError> {
+fn copy_then_remove_with(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<(), FilefinderError> {
     let mut sink = |_: u64, _: u64| {};
     // EXDEV and a GVFS WebDAV rename land here too, and a dav share is a durable destination.
     let mut durability = crate::backend::durable::Durability::begin(to.parent().unwrap_or(from));
@@ -292,7 +292,7 @@ fn copy_then_remove_with(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<
     if let Err(error) = copy_any(from, to, &mut progress) {
         if progress.partial.as_deref() == Some(to) {
             if let Err(cleanup) = take_back(to) {
-                return Err(FleaError {
+                return Err(FilefinderError {
                     where_: "rename".to_string(),
                     path: to.to_string_lossy().to_string(),
                     msg: format!("{}; the partial copy could not be removed: {}", error.msg, cleanup.msg),
@@ -309,7 +309,7 @@ fn copy_then_remove_with(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<
             Ok(()) => RENAME_UNCONFIRMED.to_string(),
             Err(cleanup) => format!("{}; the new copy could not be removed: {}", crate::backend::durable::DIR_UNCONFIRMED, cleanup.msg),
         };
-        return Err(FleaError { where_: "rename".to_string(), path: to.to_string_lossy().to_string(), msg });
+        return Err(FilefinderError { where_: "rename".to_string(), path: to.to_string_lossy().to_string(), msg });
     }
     match remove_any(from) {
         Ok(()) => Ok(()),
@@ -318,7 +318,7 @@ fn copy_then_remove_with(from: &Path, to: &Path, cancel: &AtomicBool) -> Result<
 }
 
 // Only a directory's removal can stop partway, so a source that still stats as any other kind is proof it survived whole.
-fn after_failed_removal(from: &Path, to: &Path, error: FleaError) -> FleaError {
+fn after_failed_removal(from: &Path, to: &Path, error: FilefinderError) -> FilefinderError {
     match from.symlink_metadata() {
         Ok(meta) if !meta.is_dir() => undo_the_copy(to, error),
         _ => kept_error(from, error),
@@ -326,17 +326,17 @@ fn after_failed_removal(from: &Path, to: &Path, error: FleaError) -> FleaError {
 }
 
 // The take-back of an unconfirmed or partial copy; a test fails it on purpose to reach that leftover state.
-fn take_back(to: &Path) -> Result<(), FleaError> {
+fn take_back(to: &Path) -> Result<(), FilefinderError> {
     #[cfg(test)]
     if FAIL_TAKE_BACK.with(|fail| fail.replace(false)) {
-        return Err(FleaError { where_: "rename".to_string(), path: to.to_string_lossy().to_string(), msg: "test refused the take-back".to_string() });
+        return Err(FilefinderError { where_: "rename".to_string(), path: to.to_string_lossy().to_string(), msg: "test refused the take-back".to_string() });
     }
     remove_any(to)
 }
 
 // The source is not provably whole here, so the target may hold the only complete copy and stays under its own kind.
-fn kept_error(from: &Path, error: FleaError) -> FleaError {
-    FleaError {
+fn kept_error(from: &Path, error: FilefinderError) -> FilefinderError {
+    FilefinderError {
         where_: KEPT.to_string(),
         path: from.to_string_lossy().to_string(),
         msg: error.msg,
@@ -344,10 +344,10 @@ fn kept_error(from: &Path, error: FleaError) -> FleaError {
 }
 
 // The source still stats as a kind remove_any unlinks, so it is whole and the copy is a duplicate this operation takes back.
-fn undo_the_copy(to: &Path, error: FleaError) -> FleaError {
+fn undo_the_copy(to: &Path, error: FilefinderError) -> FilefinderError {
     match remove_any(to) {
         Ok(()) => rename_error(error),
-        Err(cleanup) => FleaError {
+        Err(cleanup) => FilefinderError {
             where_: "rename".to_string(),
             path: to.to_string_lossy().to_string(),
             msg: format!("{}; the copy left behind could not be removed: {}", error.msg, cleanup.msg),
@@ -355,7 +355,7 @@ fn undo_the_copy(to: &Path, error: FleaError) -> FleaError {
     }
 }
 
-fn rename_error(mut error: FleaError) -> FleaError {
+fn rename_error(mut error: FilefinderError) -> FilefinderError {
     error.where_ = "rename".to_string();
     error
 }
@@ -700,7 +700,7 @@ mod tests {
         let error = rename_path(&from, &twin).expect_err("a failed move-back strands the file");
         assert_eq!(error.where_, STRANDED, "a stranded twin answers its own kind");
         assert_eq!(error.path, from.to_string_lossy(), "the stranded error names the source");
-        assert!(error.msg.starts_with("the file was left as .flea-case-"), "msg names temp leaf: {}", error.msg);
+        assert!(error.msg.starts_with("the file was left as .filefinder-case-"), "msg names temp leaf: {}", error.msg);
         assert!(error.msg.ends_with("the drive could not read or write the data"), "msg carries move-back cause: {}", error.msg);
         let leaf = error.msg.split(" as ").nth(1).unwrap().split(" in ").next().unwrap();
         assert!(d.path().join(leaf).is_file(), "the temp holds the file");
@@ -718,7 +718,7 @@ mod tests {
         let error = rename_path(&from, &to).expect_err("a failed forward step strands the file");
         assert_eq!(error.where_, STRANDED, "a stranded twin answers its own kind");
         assert_eq!(error.path, from.to_string_lossy(), "the stranded error names the source");
-        assert!(error.msg.starts_with("the file was left as .flea-case-"), "msg names temp leaf: {}", error.msg);
+        assert!(error.msg.starts_with("the file was left as .filefinder-case-"), "msg names temp leaf: {}", error.msg);
         assert!(error.msg.ends_with("the drive could not read or write the data"), "msg carries move-back cause: {}", error.msg);
         let leaf = error.msg.split(" as ").nth(1).unwrap().split(" in ").next().unwrap();
         assert!(d.path().join(leaf).is_file(), "the temp holds the file");

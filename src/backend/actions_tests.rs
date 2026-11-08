@@ -146,7 +146,7 @@ fn unrelated_directory_entries_cannot_hide_manifest_truncation() {
 
 #[test]
 fn terminal_root_selection_answers_with_the_root_working_directory() {
-    const CHILD: &str = "FLEA_TEST_ROOT_TERMINAL";
+    const CHILD: &str = "FILEFINDER_TEST_ROOT_TERMINAL";
     if std::env::var_os(CHILD).is_none() {
         let root = TestDir::new("actions-terminal-root");
         let output = std::process::Command::new(std::env::current_exe().unwrap())
@@ -162,13 +162,13 @@ fn terminal_root_selection_answers_with_the_root_working_directory() {
         return;
     }
     let root = PathBuf::from(std::env::var_os(CHILD).unwrap());
-    assert!(root.is_absolute() && root.join(".flea-test-sandbox").is_file());
+    assert!(root.is_absolute() && root.join(".filefinder-test-sandbox").is_file());
     let bin = root.join("bin");
     std::fs::create_dir(&bin).unwrap();
     let launcher = bin.join("xdg-terminal-exec");
     std::fs::write(
         &launcher,
-        "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$FLEA_TEST_ROOT_TERMINAL/argv\"\n",
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$FILEFINDER_TEST_ROOT_TERMINAL/argv\"\n",
     )
     .unwrap();
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o700)).unwrap();

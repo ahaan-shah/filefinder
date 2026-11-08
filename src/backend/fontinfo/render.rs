@@ -7,7 +7,7 @@ use crate::backend::fontinfo::{self, Facts};
 use crate::backend::iomount;
 use crate::backend::mime::Db;
 use crate::backend::opsreq::{op_err, OpMsg};
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use crate::json::{escape, field_str, field_usize, field_usize_array};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
@@ -116,7 +116,7 @@ pub fn argv(program: &str, font: &Path, ask: &Ask, label: &str, out: &[PathBuf])
 }
 
 // The one runner: the archive jail, the CPU cap, and a wall-clock cancel for a font that never reads.
-fn jail(inner: &[String], font: &Path, work: &mut Work) -> Result<(), FleaError> {
+fn jail(inner: &[String], font: &Path, work: &mut Work) -> Result<(), FilefinderError> {
     if !convert::available() {
         return Err(op_err("font", MAGICK, "ImageMagick is not installed"));
     }
@@ -141,7 +141,7 @@ fn jail(inner: &[String], font: &Path, work: &mut Work) -> Result<(), FleaError>
     result
 }
 
-type Runner<'a> = dyn FnMut(&[String], &Path, &mut Work) -> Result<(), FleaError> + 'a;
+type Runner<'a> = dyn FnMut(&[String], &Path, &mut Work) -> Result<(), FilefinderError> + 'a;
 
 // The reply line for one ask. run draws the three files into the work folder it is given; a hit never calls it.
 pub fn answer(ask: &Ask, mime: &Db, aliases: &Aliases, root: &Path, program: &str, run: &mut Runner) -> String {

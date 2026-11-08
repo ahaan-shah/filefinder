@@ -2,7 +2,7 @@
 use crate::backend::collide::{cancelled, Place, Policy, Skipping, CANCELLED};
 use crate::backend::ops;
 use crate::backend::undo::{Entry, ItemIdentity, Step};
-use crate::error::{from_io, io_message, FleaError};
+use crate::error::{from_io, io_message, FilefinderError};
 use crate::json::escape;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -141,16 +141,16 @@ pub fn undone_line(op: &str, ok: bool) -> String {
     format!(r#"{{"t":"undone","op":"{}","ok":{}}}"#, escape(op), ok)
 }
 
-// A destination Flea will not create as a side effect, checked once before any item is touched.
-pub fn usable_dest(dest: &str) -> Result<PathBuf, FleaError> {
+// A destination Filefinder will not create as a side effect, checked once before any item is touched.
+pub fn usable_dest(dest: &str) -> Result<PathBuf, FilefinderError> {
     checked_dest(dest, true)
 }
 
-pub(crate) fn directory_dest(dest: &str) -> Result<PathBuf, FleaError> {
+pub(crate) fn directory_dest(dest: &str) -> Result<PathBuf, FilefinderError> {
     checked_dest(dest, false)
 }
 
-fn checked_dest(dest: &str, require_writable: bool) -> Result<PathBuf, FleaError> {
+fn checked_dest(dest: &str, require_writable: bool) -> Result<PathBuf, FilefinderError> {
     let p = PathBuf::from(dest);
     if !p.is_absolute() {
         return Err(op_err("transfer", dest, "a destination must be an absolute path"));
@@ -167,8 +167,8 @@ fn checked_dest(dest: &str, require_writable: bool) -> Result<PathBuf, FleaError
     .unwrap_or_else(Err)
 }
 
-pub fn op_err(where_: &str, path: &str, msg: &str) -> FleaError {
-    FleaError { where_: where_.to_string(), path: path.to_string(), msg: msg.to_string() }
+pub fn op_err(where_: &str, path: &str, msg: &str) -> FilefinderError {
+    FilefinderError { where_: where_.to_string(), path: path.to_string(), msg: msg.to_string() }
 }
 
 fn base_name(p: &Path) -> String {
@@ -364,7 +364,7 @@ pub(crate) fn run_transfer_checked(
         let here = super::collide::already_there_in(&src, &name, &dst, &dest_real, &mut parents);
         // A folder landing on a folder folds in, closing any open batch first so earlier items report first; files take the second card's answer.
         let (mut folded_top, mut kept_top) = (false, false);
-        enum Landed { Now(Result<(), FleaError>), Later }
+        enum Landed { Now(Result<(), FilefinderError>), Later }
         let landed = if merging && !here && !src_is_link && metadata.is_dir() && super::merge::is_mergeable(&src, &dst) && policy.covers(&src, &dst) {
             merged_names.push(name.clone());
             if !batch.is_empty() { let closed = close_open(&mut batch, id, &tx, &mut steps, &mut durability, [&mut ok, &mut failed, &mut skipped], &mut retry); close_merged(&closed, merging, &mut merged_total, &mut kept_total); }

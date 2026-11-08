@@ -10,7 +10,7 @@ use crate::{
         wire::{self, Wire},
     },
 };
-use flea::ui_logic_pv2::office::State as Subject;
+use filefinder::ui_logic_pv2::office::State as Subject;
 use std::{
     path::{Path, PathBuf},
     time::{Duration, Instant},
@@ -46,7 +46,7 @@ impl Fixture {
         let path = PathBuf::from(String::from_utf8(output.stdout).unwrap().trim());
         assert!(path.is_absolute() && path.parent() == Some(parent.as_path()));
         std::fs::write(
-            path.join(".flea-test-sandbox"),
+            path.join(".filefinder-test-sandbox"),
             b"owned m9 TUI office tests\n",
         )
         .unwrap();
@@ -61,7 +61,7 @@ impl Drop for Fixture {
         assert!(
             self.0.is_absolute()
                 && !self.0.as_os_str().is_empty()
-                && self.0.join(".flea-test-sandbox").is_file()
+                && self.0.join(".filefinder-test-sandbox").is_file()
         );
         assert!(self
             .0

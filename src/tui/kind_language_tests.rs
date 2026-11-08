@@ -22,14 +22,14 @@ fn run(code: &str, name: &str) {
     );
     root.file("language", code);
     for (language, text) in [
-        ("en", include_str!("../../i18n/en/flea.json")),
-        ("ja", include_str!("../../i18n/ja/flea.json")),
-        ("de", include_str!("../../i18n/de/flea.json")),
-        ("fr", include_str!("../../i18n/fr/flea.json")),
-        ("ar", include_str!("../../i18n/ar/flea.json")),
+        ("en", include_str!("../../i18n/en/filefinder.json")),
+        ("ja", include_str!("../../i18n/ja/filefinder.json")),
+        ("de", include_str!("../../i18n/de/filefinder.json")),
+        ("fr", include_str!("../../i18n/fr/filefinder.json")),
+        ("ar", include_str!("../../i18n/ar/filefinder.json")),
     ] {
         std::fs::create_dir_all(root.join(&format!("catalog/{language}"))).unwrap();
-        root.file(&format!("catalog/{language}/flea.json"), text);
+        root.file(&format!("catalog/{language}/filefinder.json"), text);
     }
     let module = module_path!().split_once("::").unwrap().1;
     let output = Command::new(std::env::current_exe().unwrap())
@@ -37,7 +37,7 @@ fn run(code: &str, name: &str) {
         .env("SOL_KIND_LANG_CHILD", code)
         .env("OMARCHY_PATH", root.join("omarchy"))
         .env("OMARCHY_LANGUAGE_FILE", root.join("language"))
-        .env("FLEA_I18N", root.join("catalog"))
+        .env("FILEFINDER_I18N", root.join("catalog"))
         .output()
         .unwrap();
     assert!(
@@ -111,10 +111,10 @@ fn surfaces(code: &str) {
     let reply = jsondoc::parse(&line).unwrap();
     let dictionary = reply.get("kinds").and_then(Json::as_array).unwrap();
     let rows = reply.get("rows").and_then(Json::as_array).unwrap();
-    let catalog = flea::i18n::I18n::load(flea::i18n::Paths {
+    let catalog = filefinder::i18n::I18n::load(filefinder::i18n::Paths {
         omarchy: std::env::var_os("OMARCHY_PATH").unwrap().into(),
         language_file: std::env::var_os("OMARCHY_LANGUAGE_FILE").unwrap().into(),
-        catalogs: vec![std::env::var_os("FLEA_I18N").unwrap().into()],
+        catalogs: vec![std::env::var_os("FILEFINDER_I18N").unwrap().into()],
     });
     let mut failures = Vec::new();
     for (index, mime) in ["image/png", "text/markdown", "application/pdf"]
@@ -123,7 +123,7 @@ fn surfaces(code: &str) {
     {
         let expected = expected(mime, code);
         let row = crate::tui::model::Row::parse(&rows[index], dictionary);
-        let gui_row = flea::ui_logic_pv1::facts::Row {
+        let gui_row = filefinder::ui_logic_pv1::facts::Row {
             name: row.name.clone(),
             is_dir: false,
             size: 48,
@@ -131,17 +131,17 @@ fn surfaces(code: &str) {
             mode: 0o100644,
             icon: row.icon.clone(),
         };
-        let state = flea::ui_logic_pv1::facts::state(Some(&gui_row), 1, false, "", &row.kind);
-        let extra = flea::ui_logic_pv1::facts::Extra::default();
+        let state = filefinder::ui_logic_pv1::facts::state(Some(&gui_row), 1, false, "", &row.kind);
+        let extra = filefinder::ui_logic_pv1::facts::Extra::default();
         let facts =
-            flea::ui_logic_pv1::facts::facts(state, &gui_row, None, &row.kind, &extra, &catalog);
+            filefinder::ui_logic_pv1::facts::facts(state, &gui_row, None, &row.kind, &extra, &catalog);
         if facts[0].value != expected {
             failures.push(format!(
                 "GUI {code} {mime}: {:?} != {expected:?}",
                 facts[0].value
             ));
         }
-        let compact = flea::ui_logic_pv1::facts::compact_line(
+        let compact = filefinder::ui_logic_pv1::facts::compact_line(
             state,
             Some(&gui_row),
             None,

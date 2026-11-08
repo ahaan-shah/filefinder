@@ -11,7 +11,7 @@ use crate::backend::archivework::{
 };
 use crate::backend::convert;
 use crate::backend::opsreq::op_err;
-use crate::error::{from_io, FleaError};
+use crate::error::{from_io, FilefinderError};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -26,7 +26,7 @@ pub struct Password<'a> {
 
 // One archive out of a selection that all shares a parent, which is what a listing selection is.
 pub fn compress(formats: &Formats, parent: &Path, names: &[String], format: &str,
-                dest: &Path, cancel: &AtomicBool, password: Option<Password>) -> Result<(), FleaError> {
+                dest: &Path, cancel: &AtomicBool, password: Option<Password>) -> Result<(), FilefinderError> {
     if dest.symlink_metadata().is_ok() {
         return Err(op_err("archive", &dest.to_string_lossy(), "that destination already exists"));
     }
@@ -81,7 +81,7 @@ pub fn extract(
     dest: &Path,
     cancel: &AtomicBool,
     password: Option<&str>,
-) -> Result<bool, FleaError> {
+) -> Result<bool, FilefinderError> {
     extract_reporting(formats, archive, dest, cancel, password, None)
 }
 
@@ -92,7 +92,7 @@ pub(crate) fn extract_reporting(
     cancel: &AtomicBool,
     password: Option<&str>,
     report: Option<(usize, &std::sync::mpsc::Sender<super::opsreq::OpMsg>)>,
-) -> Result<bool, FleaError> {
+) -> Result<bool, FilefinderError> {
     if dest.symlink_metadata().is_ok() {
         return Err(op_err("archive", &dest.to_string_lossy(), "that destination already exists"));
     }
@@ -170,7 +170,7 @@ pub(crate) fn extract_reporting(
         }
         return Err(op_err("archive", &leaf, said.unwrap_or(&f.message)));
     }
-    // compress and convert stat a path Flea never creates, so their existence check is a real test.
+    // compress and convert stat a path Filefinder never creates, so their existence check is a real test.
     // This one creates its own staging directory, so the same shape always passes. Two archives
     // legally extract to nothing: an empty one, and one whose only member is the archive root, which
     // is what `tar -c -C <empty dir> .` produces.
@@ -190,7 +190,7 @@ pub(crate) fn extract_reporting(
             // Nothing to extract, so an empty destination is the correct result.
             Some(_) => {}
             // The index could not be read, so this cannot be judged. Refusing would punish the
-            // operator for Flea's own verification failing, including for our own deadline, and an
+            // operator for Filefinder's own verification failing, including for our own deadline, and an
             // unverifiable check is not evidence of failure. It is published and SAID to be
             // unverified, because a success nobody checked must not read as one that was checked.
             // corner: a tool that lies AND an unreadable index at once publishes an empty directory.
@@ -209,11 +209,11 @@ pub(crate) fn extract_reporting(
 }
 
 // Issue 370: fuse.rclone refuses a directory and fuse.megafs any RENAME_NOREPLACE, so those take the exclusive copy, which the cancel stops.
-fn publish(staged: &Path, dest: &Path, cancel: &AtomicBool) -> Result<(), FleaError> {
+fn publish(staged: &Path, dest: &Path, cancel: &AtomicBool) -> Result<(), FilefinderError> {
     crate::backend::renamecompat::rename_cancellable(staged, dest, cancel)
 }
 
-pub fn convert_one(input: &Path, dest: &Path, strip: bool, cancel: &AtomicBool) -> Result<(), FleaError> {
+pub fn convert_one(input: &Path, dest: &Path, strip: bool, cancel: &AtomicBool) -> Result<(), FilefinderError> {
     if dest.symlink_metadata().is_ok() {
         return Err(op_err("convert", &dest.to_string_lossy(), "that destination already exists"));
     }

@@ -4,7 +4,7 @@ use crate::tui::{graphics::Protocol, model::Row, preview, stage, wire};
 
 // Each process test gets a private PATH and no controlling terminal, without changing the test harness environment.
 fn chafa_child(name: &str, body: &str) -> bool {
-    if std::env::var_os("FLEA_TUI04_FIX1_CHAFA").is_some() { return false; }
+    if std::env::var_os("FILEFINDER_TUI04_FIX1_CHAFA").is_some() { return false; }
     let root = Fixture::new();
     for name in ["bin", "home", "runtime", "cache", "config", "state"] { std::fs::create_dir(root.path(name)).unwrap(); }
     use std::os::unix::fs::PermissionsExt;
@@ -18,7 +18,7 @@ fn chafa_child(name: &str, body: &str) -> bool {
     let output = std::process::Command::new("/usr/bin/setsid").arg("-w").arg(std::env::current_exe().unwrap())
         .args(["--exact", &format!("tui::model3d::transport_tests::{name}"), "--nocapture"])
         .env_clear().env("PATH", format!("{}:/usr/bin:/bin", root.path("bin").display()))
-        .env("HOME", root.path("home")).env("LANG", "C.UTF-8").env("FLEA_TUI04_FIX1_CHAFA", script)
+        .env("HOME", root.path("home")).env("LANG", "C.UTF-8").env("FILEFINDER_TUI04_FIX1_CHAFA", script)
         .env("XDG_RUNTIME_DIR", root.path("runtime")).env("XDG_CACHE_HOME", root.path("cache"))
         .env("XDG_CONFIG_HOME", root.path("config")).env("XDG_STATE_HOME", root.path("state"))
         .stdin(std::process::Stdio::null()).output().unwrap();
@@ -131,7 +131,7 @@ fn tui_model3d_fix1_chafa_to_native_cancels_and_reaps() {
     let mut m = model(&root);
     let (mut wire, reader) = wire::echo_wire();
     let (mut graphics, mut shown) = (Graphics::new(), stage::Shown::default());
-    let marker = std::env::var("FLEA_TUI04_FIX1_CHAFA").unwrap();
+    let marker = std::env::var("FILEFINDER_TUI04_FIX1_CHAFA").unwrap();
     let children = || std::fs::read_dir("/proc").unwrap().flatten().filter(|entry| {
         std::fs::read(entry.path().join("cmdline")).is_ok_and(|line| line.split(|b| *b == 0).any(|arg| arg == marker.as_bytes()))
     }).count();
@@ -223,7 +223,7 @@ fn tui_model3d_real_tui_board_specimens_and_stepped_transport() {
     }
     let root = Fixture::new();
     let executable = std::env::current_exe().unwrap();
-    let binary = executable.parent().unwrap().parent().unwrap().join("flea");
+    let binary = executable.parent().unwrap().parent().unwrap().join("filefinder");
     assert!(binary.is_file(), "cargo test must build the real TUI candidate");
     let output = std::process::Command::new("python3").args(["-B", "-c", REAL_TUI])
         .arg(binary).arg(root.path(""))
@@ -238,7 +238,7 @@ import errno, fcntl, os, pty, re, select, signal, struct, subprocess, sys, termi
 from pathlib import Path
 from tui_battery.bundle import models
 binary, root = Path(sys.argv[1]), Path(sys.argv[2])
-assert root.is_absolute() and (root / '.flea-test-sandbox').is_file()
+assert root.is_absolute() and (root / '.filefinder-test-sandbox').is_file()
 for name in ('home', 'config', 'cache', 'state', 'data', 'runtime', 'Prints'):
     (root / name).mkdir()
 os.chmod(root / 'runtime', 0o700)

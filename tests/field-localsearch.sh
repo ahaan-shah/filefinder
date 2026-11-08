@@ -8,14 +8,14 @@ case $scratch in
   /*/*) ;;
   *) echo "FAIL: mktemp -d gave '$scratch', which is not an absolute path two components deep" >&2; exit 1 ;;
 esac
-: > "$scratch/.flea-test-sandbox"
-trap 'pkill -9 -f -- "$scratch/bin/" 2>/dev/null || true; [ -f "$scratch/.flea-test-sandbox" ] && rm -rf "$scratch"' EXIT
+: > "$scratch/.filefinder-test-sandbox"
+trap 'pkill -9 -f -- "$scratch/bin/" 2>/dev/null || true; [ -f "$scratch/.filefinder-test-sandbox" ] && rm -rf "$scratch"' EXIT
 # A PID namespace of its own, so a host indexer can neither fail the suite nor be seen by its pgrep.
 if ! why=$(unshare --user --pid --fork --mount-proc true 2>&1); then
   echo "FAIL field-localsearch: unshare --user --pid --fork --mount-proc is unavailable on this host: ${why:-no message}"
   exit 1
 fi
-unshare --user --pid --fork --mount-proc python3 -B - "$scratch" "${FIELD_LOCALSEARCH_TOOL:-tools/flea-field-search}" <<'PY'
+unshare --user --pid --fork --mount-proc python3 -B - "$scratch" "${FIELD_LOCALSEARCH_TOOL:-tools/filefinder-field-search}" <<'PY'
 import json
 import os
 import signal

@@ -8,7 +8,7 @@ use crate::backend::{
     proto::{error_line, slow_line},
     undo::Step,
 };
-use crate::{error::FleaError, json::escape};
+use crate::{error::FilefinderError, json::escape};
 use std::{
     io::Write,
     path::{Path, PathBuf},
@@ -116,7 +116,7 @@ pub(super) fn mkdir_with<F>(
     work: F,
 ) -> Vec<PathBuf>
 where
-    F: FnOnce() -> Result<(PathBuf, Vec<Step>), FleaError> + Send + 'static,
+    F: FnOnce() -> Result<(PathBuf, Vec<Step>), FilefinderError> + Send + 'static,
 {
     let key = PathBuf::from(parent);
     let mut legacy = Vec::new();

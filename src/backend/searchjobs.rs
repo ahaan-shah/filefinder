@@ -4,7 +4,7 @@ use super::searchreq::{Answer, Cancelled};
 use super::searchsession::Session;
 use super::state::{State, Tables};
 use super::thumbs::Pool;
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::collections::VecDeque;
 use std::io::Write;
 use crate::backend::events::Sender;
@@ -30,7 +30,7 @@ struct Done {
     answer: Option<Answer>,
     cancelled: Option<Cancelled>,
     empty: Option<(usize, usize, usize, f64)>,
-    failed: Option<FleaError>,
+    failed: Option<FilefinderError>,
 }
 
 struct Worker {

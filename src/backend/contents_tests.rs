@@ -27,7 +27,7 @@ impl Fixture {
         assert!(made.status.success());
         let root = PathBuf::from(String::from_utf8(made.stdout).unwrap().trim_end());
         assert!(root.is_absolute() && root.starts_with(&parent));
-        std::fs::write(root.join(".flea-test-sandbox"), b"contents test\n").unwrap();
+        std::fs::write(root.join(".filefinder-test-sandbox"), b"contents test\n").unwrap();
         let (tx, rx) = crate::backend::events::channel();
         Self {
             st: State::new(super::super::dirsizeworker::Worker::new(tx.clone())),
@@ -158,14 +158,14 @@ fn m9_g2rows_01_cancel_reaps_and_stale_generation_is_ignored() {
     if crate::backend::sandboxprobe::skipped() {
         return;
     }
-    if std::env::var_os("FLEA_CONTENTS_CI_ENV").is_some() {
+    if std::env::var_os("FILEFINDER_CONTENTS_CI_ENV").is_some() {
         use std::io::IsTerminal;
         assert!(!std::io::stdin().is_terminal());
         assert!(std::env::vars().all(|(key, _)| [
             "PATH",
             "HOME",
             "TMPDIR",
-            "FLEA_CONTENTS_CI_ENV"
+            "FILEFINDER_CONTENTS_CI_ENV"
         ]
         .contains(&key.as_str())));
     }

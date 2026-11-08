@@ -65,7 +65,7 @@ noblank_step() {
 # for its whole wait, and one past it, which must fall back to the loading state and is the control
 # that proves the counter sees frames at all, since the loading frames it counts are drawn empty too.
 case_noblank() {
-    local dir="$fixture_root/noblank" bin="$fixture_root/noblank-bin" real_bin="$flea_bin" i
+    local dir="$fixture_root/noblank" bin="$fixture_root/noblank-bin" real_bin="$filefinder_bin" i
     local before after
     sandbox_scratch "$dir"
     mkdir -p "$dir/inner" "$dir/held" "$dir/slow" "$dir/zbrief"
@@ -75,7 +75,7 @@ case_noblank() {
 
     # A relay to the real binary that holds back the two late directories' list requests and ends on quit.
     sandbox_scratch "$bin"
-    cat > "$bin/flea" <<'SH'
+    cat > "$bin/filefinder" <<'SH'
 #!/usr/bin/env bash
 set -u
 [[ "${1:-}" == --backend ]] || exec "$NOBLANK_REAL_BIN" "$@"
@@ -89,14 +89,14 @@ while IFS= read -r line; do
     [[ "$line" == *'"c":"quit"'* ]] && break
 done | "$NOBLANK_REAL_BIN" --backend
 SH
-    chmod +x "$bin/flea"
+    chmod +x "$bin/filefinder"
 
     seed_ui_state "$fixture_root/noblank-state" '{"keys":"default","view":"list"}'
     local -x NOBLANK_REAL_BIN="$real_bin" NOBLANK_HELD="$dir/held" NOBLANK_SLOW="$dir/slow" NOBLANK_BRIEF="$dir/zbrief"
     local -x NOBLANK_HELD_DELAY="$noblank_held_delay_s" NOBLANK_SLOW_DELAY="$noblank_slow_delay_s" NOBLANK_BRIEF_DELAY="$noblank_brief_delay_s"
-    flea_bin="$bin/flea"
+    filefinder_bin="$bin/filefinder"
     launch "$dir"
-    flea_bin="$real_bin"
+    filefinder_bin="$real_bin"
     # held, inner, slow, zbrief, then outer-01 to outer-40.
     wait_listing 44
     settle
@@ -165,7 +165,7 @@ SH
     switch_view list
 
     printf 'NOBLANK enter=ok doubleclick=ok backspace=ok held=ok slow=ok brief=ok grid=ok columns=ok %s\n' "$(noblank_state)"
-    kill_flea
+    kill_filefinder
 }
 
 # The session's own stopwatch: the gen whose settled line has landed, so the rows on screen are that query's.
@@ -211,7 +211,7 @@ searchnoblank_filter_key() {
 
 # Search and "/" change the rows in one frame in all three views, with PaneSwap's blank-frame count still across every key, while the relay holds each searchquery 0.8 s past Swap.HOLD_MS.
 case_searchnoblank() {
-    local dir="$fixture_root/searchnoblank" bin="$fixture_root/searchnoblank-bin" real_bin="$flea_bin"
+    local dir="$fixture_root/searchnoblank" bin="$fixture_root/searchnoblank-bin" real_bin="$filefinder_bin"
     local before mid after i base
     sandbox_scratch "$dir"
     for i in $(seq -w 1 120); do printf 'x\n' > "$dir/notes-$i.md"; done
@@ -222,7 +222,7 @@ case_searchnoblank() {
 
     # A relay to the real binary that holds back every searchquery answer past the hold cap and ends on quit.
     sandbox_scratch "$bin"
-    cat > "$bin/flea" <<'SH'
+    cat > "$bin/filefinder" <<'SH'
 #!/usr/bin/env bash
 set -u
 [[ "${1:-}" == --backend ]] || exec "$SEARCHNOBLANK_REAL_BIN" "$@"
@@ -234,13 +234,13 @@ while IFS= read -r line; do
     [[ "$line" == *'"c":"quit"'* ]] && break
 done | "$SEARCHNOBLANK_REAL_BIN" --backend
 SH
-    chmod +x "$bin/flea"
+    chmod +x "$bin/filefinder"
 
     seed_ui_state "$fixture_root/searchnoblank-state" '{"keys":"default","view":"list"}'
     local -x SEARCHNOBLANK_REAL_BIN="$real_bin" SEARCHNOBLANK_QUERY_DELAY="$searchnoblank_query_delay_s"
-    flea_bin="$bin/flea"
+    filefinder_bin="$bin/filefinder"
     launch "$dir"
-    flea_bin="$real_bin"
+    filefinder_bin="$real_bin"
     # 280 files plus the sub folder itself.
     wait_listing 281
     settle
@@ -329,7 +329,7 @@ SH
     done
 
     printf 'SEARCHNOBLANK list=ok columns=ok grid=ok %s\n' "$(noblank_state)"
-    kill_flea
+    kill_filefinder
 }
 
 # The preview swap, AGENTS.md "The preview swap". Before it, a cursor move drew the
@@ -346,7 +346,7 @@ case_previewswap() {
     ffmpeg -y -f lavfi -i "testsrc=size=64x64" -frames:v 1 "$dir/a-image.jpg" >/dev/null 2>&1 || fail "previewswap: ffmpeg could not make a-image.jpg"
     ffmpeg -y -f lavfi -i "testsrc=duration=1:size=64x64:rate=10" "$dir/b-video.mp4" >/dev/null 2>&1 || fail "previewswap: ffmpeg could not make b-video.mp4"
     : > "$dir/c-doc.pdf"
-    printf 'hello from flea\n' > "$dir/d-notes.txt"
+    printf 'hello from filefinder\n' > "$dir/d-notes.txt"
     printf 'fn main() {}\n' > "$dir/e-main.rs"
     : > "$dir/f-report.odt"
     : > "$dir/g-font.ttf"
@@ -463,10 +463,10 @@ case_previewswap() {
         || fail "previewswap: the 64x64 image draws at $pw x $ph, not its own size"
 
     printf 'PREVIEWSWAP column=ok look=ok %s\n' "$(ipc previewSwapState)"
-    kill_flea
+    kill_filefinder
 }
 
-# One launch on the lookopen fixture in a view, from its own state seeded with patch; launch() stops any running Flea first.
+# One launch on the lookopen fixture in a view, from its own state seeded with patch; launch() stops any running Filefinder first.
 lookopen_launch() {
     local dir="$1" view="$2" label="$3" patch="$4"
     seed_ui_state "$fixture_root/lookopen-state-$view-$label" "$patch"
@@ -570,11 +570,11 @@ lookopen_reopen() {
 case_lookopen() {
     local dir="$fixture_root/lookopen" view name want wait
     sandbox_scratch "$dir"
-    magick \( -size 440x354 xc:white -fill black "${flea_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGEONE \) \
-           \( -size 440x354 xc:white -fill black "${flea_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGETWO \) "$dir/a-doc.pdf" \
+    magick \( -size 440x354 xc:white -fill black "${filefinder_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGEONE \) \
+           \( -size 440x354 xc:white -fill black "${filefinder_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGETWO \) "$dir/a-doc.pdf" \
         || fail "lookopen: magick could not make a-doc.pdf"
     ffmpeg -y -f lavfi -i "testsrc=size=320x240" -frames:v 1 "$dir/b-image.jpg" >/dev/null 2>&1 || fail "lookopen: ffmpeg could not make b-image.jpg"
-    printf 'hello from flea\n' > "$dir/c-notes.txt"
+    printf 'hello from filefinder\n' > "$dir/c-notes.txt"
     ffmpeg -y -f lavfi -i "testsrc=size=8000x8000" -frames:v 1 "$dir/d-large.png" >/dev/null 2>&1 || fail "lookopen: ffmpeg could not make d-large.png"
     for view in list columns; do
         lookopen_launch "$dir" "$view" default "{\"keys\":\"default\",\"view\":\"$view\"}"
@@ -583,7 +583,7 @@ case_lookopen() {
         if [[ "$view" == columns ]]; then want=0; wait=1; else want=1; wait=0; fi
         lookopen_step "$view" d-large.png "$want" "$wait"
         lookopen_reopen "$view" d-large.png "$want"
-        kill_flea
+        kill_filefinder
     done
 }
 
@@ -593,7 +593,7 @@ relstart_look() {
     seek_row_named "$name"
     settle
     key -k space >/dev/null
-    flea_ipc_wait -p "$flea_ui/boot" flea previewState "$kind" --timeout 10 >/dev/null \
+    filefinder_ipc_wait -p "$filefinder_ui/boot" filefinder previewState "$kind" --timeout 10 >/dev/null \
         || fail "relstart: Quick Look on $name draws '$(ipc previewState)', not its $kind"
     [[ "$(ipc previewOpen)" == true && "$(ipc previewKind)" == "$kind" ]] \
         || fail "relstart: Quick Look on $name is $(ipc previewKind), open=$(ipc previewOpen), not a $kind"
@@ -609,7 +609,7 @@ case_relstart() {
     mkdir -p "$dir/sub"
     real=$(cd "$dir" && pwd -P)
     magick -size 320x240 xc:'#3070c0' "$dir/a-photo.png" || fail "relstart: magick could not make a-photo.png"
-    magick -size 440x354 xc:white -fill black "${flea_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGEONE "$dir/b-doc.pdf" \
+    magick -size 440x354 xc:white -fill black "${filefinder_magick_font_args[@]}" -pointsize 24 -annotate +30+45 PAGEONE "$dir/b-doc.pdf" \
         || fail "relstart: magick could not make b-doc.pdf"
     magick -size 240x320 xc:'#c07030' "$dir/sub/c-photo.png" || fail "relstart: magick could not make c-photo.png"
     (cd "$dir" && launch .)
@@ -625,5 +625,5 @@ case_relstart() {
     settle
     relstart_look c-photo.png image
     printf 'RELSTART path=%s\n' "$real"
-    kill_flea
+    kill_filefinder
 }

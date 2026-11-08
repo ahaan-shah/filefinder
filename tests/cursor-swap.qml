@@ -1,15 +1,15 @@
-//@ pragma ShellId flea-cursor-swap-test
+//@ pragma ShellId filefinder-cursor-swap-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
-import "flea/js/Anchor.js" as Anchor
-import "flea/js/BackReturn.js" as BackReturn
-import "flea/js/Errors.js" as Errors
-import "flea/js/Nav.js" as Nav
-import "flea/js/Ops.js" as Ops
-import "flea/js/Startup.js" as Startup
-import "flea/js/Swap.js" as Swap
+import "filefinder" as Filefinder
+import "filefinder/js/Anchor.js" as Anchor
+import "filefinder/js/BackReturn.js" as BackReturn
+import "filefinder/js/Errors.js" as Errors
+import "filefinder/js/Nav.js" as Nav
+import "filefinder/js/Ops.js" as Ops
+import "filefinder/js/Startup.js" as Startup
+import "filefinder/js/Swap.js" as Swap
 
 // tests/cursor-swap.sh's harness: Back and Forward land through the real ui/PaneSwap.qml and ui/PaneWire.qml's real onLocated and onFailed.
 ShellRoot {
@@ -84,7 +84,7 @@ ShellRoot {
     }
     function compileWire() {
         var request = new XMLHttpRequest()
-        request.open("GET", Qt.resolvedUrl("flea/PaneWire.qml"), false)
+        request.open("GET", Qt.resolvedUrl("filefinder/PaneWire.qml"), false)
         request.send()
         shell.located = shell.handler(request.responseText, "onLocated", "root,pane,Anchor,Theme,Ops,message,Tabs,BackReturn")
         shell.failed = shell.handler(request.responseText, "onFailed", "root,pane,Anchor,Theme,Ops,Swap,Errors,Nav,where,input,message,mode")
@@ -194,7 +194,7 @@ ShellRoot {
         implicitHeight: 480
         color: "#303030"
 
-        Flea.PaneSwap {
+        Filefinder.PaneSwap {
             id: swap
             pane: stubPane
             wire: stubWire

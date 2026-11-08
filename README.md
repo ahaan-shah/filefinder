@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/icon.svg" width="72" height="72" alt="Flea">
+  <img src="docs/images/icon.svg" width="72" height="72" alt="Filefinder">
 </p>
 
-<h1 align="center">Flea</h1>
+<h1 align="center">Filefinder</h1>
 
 <p align="center">
   <strong>The fastest GUI file manager on Omarchy.</strong>
@@ -17,11 +17,11 @@
   <a href="#views">Views</a> ·
   <a href="#performance">Performance</a> ·
   <a href="#keyboard">Keyboard</a> ·
-  <a href="https://github.com/thisisgm/flea/releases">Releases</a>
+  <a href="https://github.com/thisisgm/filefinder/releases">Releases</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/release-0.4.0-themes.gif" alt="Flea 0.4.0 cycling through eight dark Omarchy themes at different transparencies, with a photo in the preview column">
+  <img src="docs/images/release-0.4.0-themes.gif" alt="Filefinder 0.4.0 cycling through eight dark Omarchy themes at different transparencies, with a photo in the preview column">
 </p>
 
 - **Four views.** List, columns, grid and two panes, with tabs and natural sorting.
@@ -37,39 +37,39 @@
 
 ## Install
 
-Flea is available only from the Omarchy Package Repository. Install it and make it your default
+Filefinder is available only from the Omarchy Package Repository. Install it and make it your default
 file manager, file chooser and the app opened by **Super+Shift+F**:
 
 ```bash
-omarchy pkg add flea && flea --default
+omarchy pkg add filefinder && filefinder --default
 ```
 
-Run `flea --default` from a terminal in your session so file dialogs switch at once. `flea --default off`
-undoes it, and Settings > About has the same switch. To try Flea without changing your defaults, run
-only `omarchy pkg add flea`. Updates come with `omarchy update`.
+Run `filefinder --default` from a terminal in your session so file dialogs switch at once. `filefinder --default off`
+undoes it, and Settings > About has the same switch. To try Filefinder without changing your defaults, run
+only `omarchy pkg add filefinder`. Updates come with `omarchy update`.
 
-On an AUR `flea-bin` or `flea-git` install, run this and answer `y` when pacman asks to remove it:
+On an AUR `filefinder-bin` or `filefinder-git` install, run this and answer `y` when pacman asks to remove it:
 
 ```bash
-sudo pacman -S flea
+sudo pacman -S filefinder
 ```
 
 <details>
 <summary>File chooser only, development build and removal</summary>
 
-Use Flea for portal Open/Save dialogs without changing your default file manager:
+Use Filefinder for portal Open/Save dialogs without changing your default file manager:
 
 ```bash
-flea --picker
+filefinder --picker
 ```
 
-To try unreleased changes from `main`, [build Flea from source](#build).
+To try unreleased changes from `main`, [build Filefinder from source](#build).
 
-Before removing Flea, undo its desktop integration, then drop the package:
+Before removing Filefinder, undo its desktop integration, then drop the package:
 
 ```bash
-flea --default off
-omarchy pkg drop flea
+filefinder --default off
+omarchy pkg drop filefinder
 ```
 
 [Installation details](docs/install.md) cover dependencies, desktop integration and removal.
@@ -79,7 +79,7 @@ omarchy pkg drop flea
 ## Views
 
 **List** for details, **grid** for photos and clips, **columns** for browsing with a preview, and
-**two panes** (`Ctrl+4`) for two folders side by side. Flea can remember the view for each folder.
+**two panes** (`Ctrl+4`) for two folders side by side. Filefinder can remember the view for each folder.
 
 <p align="center">
   <img src="docs/images/grid.png" width="49%" alt="Grid view with image and video thumbnails">
@@ -101,16 +101,16 @@ move, or both to link. Drop files on Trash in the sidebar to trash them, and `z`
 Drag a file into a terminal to paste its path.
 
 <p align="center">
-  <img src="docs/images/shelf.png" width="49%" alt="The shelf card open over Flea, with thumbnails, pins and the latest recordings">
+  <img src="docs/images/shelf.png" width="49%" alt="The shelf card open over Filefinder, with thumbnails, pins and the latest recordings">
   <img src="docs/images/iphone.png" width="49%" alt="An iPhone camera roll browsed over AFC, with HEIC thumbnails and a preview">
 </p>
 
 **Transparency** follows Omarchy's Window Transparency (Trigger > Appearance > Window
-Transparency). To set Flea's own, give a value from 0 to 1 in a theme's `shell.toml`, or in
+Transparency). To set Filefinder's own, give a value from 0 to 1 in a theme's `shell.toml`, or in
 `~/.config/omarchy/shell.toml` for every theme:
 
 ```toml
-[flea]
+[filefinder]
 background-alpha = 0.34
 ```
 
@@ -122,12 +122,12 @@ are recorded with the data.
 
 ### 100,000 files
 
-One folder of empty files on btrfs, three runs per app. Flea and Strata use List;
+One folder of empty files on btrfs, three runs per app. Filefinder and Strata use List;
 the other apps use their installed icon views.
 
 | File manager | Version | First window | Settled | PSS | CPU |
 | --- | --- | ---: | ---: | ---: | ---: |
-| **Flea** | 0.4.0 | 319 ms | 0.75 s | 63.0 MiB | 0.53 s |
+| **Filefinder** | 0.4.0 | 319 ms | 0.75 s | 63.0 MiB | 0.53 s |
 | Dolphin | 26.08.2 | 791 ms | 5.25 s | 235.1 MiB | 8.18 s |
 | Nautilus | 51.1.0 | 931 ms | 20.33 s | 337.2 MiB | 21.67 s |
 | Nemo | 6.6.4 | 928 ms | 22.61 s | 479.3 MiB | 26.03 s |
@@ -135,7 +135,7 @@ the other apps use their installed icon views.
 | Strata | 1.1.1 | 835 ms | 1.80 s | 159.1 MiB | 1.83 s |
 | Thunar | 4.20.10 | 601 ms | 19.71 s | 394.9 MiB | 19.82 s |
 
-Flea's samples are fresh; unchanged rival measurements were reused after matching the
+Filefinder's samples are fresh; unchanged rival measurements were reused after matching the
 machine, session, versions and fixture. First window means compositor registration;
 settled means 500 ms of process-tree CPU quiet. Neither measures paint or input readiness.
 
@@ -145,14 +145,14 @@ Thirty measured runs per engine, plus two five-round noise batches.
 
 | Search engine | Version | First result | Backend PSS after indexing |
 | --- | --- | ---: | ---: |
-| **Flea** | 0.4.0 | 166 ms | 75.7 MiB |
+| **Filefinder** | 0.4.0 | 166 ms | 75.7 MiB |
 | nd | 0.2.1 | 1617 ms | 145.6 MiB |
 | fff | 0.11.1 | 3172 ms | 221.2 MiB |
 | FSearch | 0.3.0 | 4938 ms | 157.0 MiB |
 
 The clock runs from backend `searchopen` to the first nonempty current-generation IPC rows.
 Process creation and initial listing are outside it. These are backend measurements, not
-GUI-open timings. Flea's mixed typed-first quality still trails nd and fff;
+GUI-open timings. Filefinder's mixed typed-first quality still trails nd and fff;
 [the results include those losses](docs/bench/0.4.0-20261102.md#method-and-scope).
 
 ### Compared with 0.3.12
@@ -171,7 +171,7 @@ three seconds after mapping.
 ### Media
 
 The 2,000-entry fixture contains 1,800 thumbnailable media files and 200 text controls.
-Flea's first-window, settled and CPU values have three valid samples. Memory has only
+Filefinder's first-window, settled and CPU values have three valid samples. Memory has only
 two, and its observed use is higher than Thunar's and Nemo's. Incomplete measurements
 for the other apps prevent a complete media ranking. [Recorded values and gaps](docs/bench/0.4.0-20261102.md#media).
 
@@ -211,7 +211,7 @@ Requires Omarchy and Rust. See
 
 ```bash
 cargo build --locked --release --workspace
-./target/release/flea --gui
+./target/release/filefinder --gui
 ```
 
 Pass a directory to open it, or `--select <path>` to reveal a file.
@@ -219,7 +219,7 @@ Pass a directory to open it, or `--select <path>` to reveal a file.
 `./tests/run-all.sh` runs the headless suites, and [the protocol guide](docs/protocol.md) documents
 the backend.
 
-See [PLUGINS.md](PLUGINS.md) to write, validate, install and debug a Flea plugin, with a working example for each kind.
+See [PLUGINS.md](PLUGINS.md) to write, validate, install and debug a Filefinder plugin, with a working example for each kind.
 
 ## Support
 

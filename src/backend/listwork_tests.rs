@@ -2,7 +2,7 @@ use super::*;
 use crate::backend::quietpanic;
 use crate::backend::scanhold::{self, Stage};
 use crate::backend::testdir::TestDir;
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::os::unix::fs::MetadataExt;
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
@@ -104,7 +104,7 @@ fn a_failed_scan_answers_the_mode_the_worker_read_not_a_fresh_stat() {
         job: Job { path: missing.clone(), first: 10, line: "{}".into(), hidden: false, want_changed: false, session: None },
         done: Done {
             result: Err(ListErr {
-                error: FleaError { where_: "scan".into(), path: missing, msg: "refused".into() },
+                error: FilefinderError { where_: "scan".into(), path: missing, msg: "refused".into() },
                 mode: 0o40750, watch_wd: -1,
             }),
         },
@@ -216,7 +216,7 @@ fn an_unmount_seen_during_a_scan_waits_apart_from_the_changes_and_keeps_its_orde
 }
 
 fn refused(path: &str) -> Result<ListOut, ListErr> {
-    Err(ListErr { error: FleaError { where_: "scan".into(), path: path.into(), msg: "refused".into() }, mode: 0, watch_wd: -1 })
+    Err(ListErr { error: FilefinderError { where_: "scan".into(), path: path.into(), msg: "refused".into() }, mode: 0, watch_wd: -1 })
 }
 
 // A thread start on every list was most of a fixed 0.15 ms on minipc, so every scan runs on the one thread the gate keeps.

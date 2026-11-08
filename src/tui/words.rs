@@ -190,9 +190,9 @@ impl super::model::Model {
     )]
     pub fn set_keycaps(
         &mut self,
-        snapshot: flea::keys::display::KeycapSnapshot,
+        snapshot: filefinder::keys::display::KeycapSnapshot,
         map: &super::keymap::Map,
-    ) -> Result<(), flea::keys::display::KeycapError> {
+    ) -> Result<(), filefinder::keys::display::KeycapError> {
         if self.keycaps == Some(snapshot) {
             return Ok(());
         }
@@ -206,7 +206,7 @@ impl super::model::Model {
             &mut hints.undo,
         ] {
             if !hint.is_empty() {
-                *hint = flea::keys::display::chord_legend(
+                *hint = filefinder::keys::display::chord_legend(
                     &super::render::key_sheet::lowercase(hint),
                     &snapshot,
                 )?

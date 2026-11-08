@@ -16,24 +16,24 @@ dirsortstale_wait_size() {
 
 dirsortstale_cleanup() {
     [[ -n "${dirsortstale_test_ui:-}" ]] || return 0
-    flea_ui="$dirsortstale_test_ui"
-    flea_bin="$dirsortstale_candidate_bin"
-    kill_flea
-    flea_ui="$dirsortstale_saved_ui"
-    flea_bin="$dirsortstale_saved_bin"
+    filefinder_ui="$dirsortstale_test_ui"
+    filefinder_bin="$dirsortstale_candidate_bin"
+    kill_filefinder
+    filefinder_ui="$dirsortstale_saved_ui"
+    filefinder_bin="$dirsortstale_saved_bin"
 }
 
 case_dirsortstale() {
-    local candidate_ui="$flea_ui" candidate_bin="$flea_bin"
+    local candidate_ui="$filefinder_ui" candidate_bin="$filefinder_bin"
     local dir="$fixture_root/dirsortstale"
     local test_ui="$fixture_root/dirsortstale-ui"
-    local proxy="$fixture_root/dirsortstale-flea"
+    local proxy="$fixture_root/dirsortstale-filefinder"
     local proxy_py="$fixture_root/dirsortstale-proxy.py"
     local armed="$fixture_root/dirsortstale-armed"
     local events="$fixture_root/dirsortstale-events"
     local source="$dir/aaa" destination="$dir/zzz"
     local old_bytes new_bytes old_state new_state
-    local flea_ui="$candidate_ui" flea_bin="$candidate_bin"
+    local filefinder_ui="$candidate_ui" filefinder_bin="$candidate_bin"
     dirsortstale_saved_ui="$candidate_ui"
     dirsortstale_saved_bin="$candidate_bin"
     dirsortstale_test_ui="$test_ui"
@@ -72,10 +72,10 @@ import selectors
 import subprocess
 import sys
 
-real = os.environ["FLEA_DIRSORT_REAL_BIN"]
-armed_path = Path(os.environ["FLEA_DIRSORT_ARMED"])
-events_path = Path(os.environ["FLEA_DIRSORT_EVENTS"])
-old_bytes = int(os.environ["FLEA_DIRSORT_OLD_BYTES"])
+real = os.environ["FILEFINDER_DIRSORT_REAL_BIN"]
+armed_path = Path(os.environ["FILEFINDER_DIRSORT_ARMED"])
+events_path = Path(os.environ["FILEFINDER_DIRSORT_EVENTS"])
+old_bytes = int(os.environ["FILEFINDER_DIRSORT_OLD_BYTES"])
 
 def log(value):
     with events_path.open("a") as stream:
@@ -203,9 +203,9 @@ PY
 #!/usr/bin/env bash
 set -u
 if [[ "${1:-}" == "--backend" ]]; then
-    exec python3 "$FLEA_DIRSORT_PROXY_PY"
+    exec python3 "$FILEFINDER_DIRSORT_PROXY_PY"
 fi
-exec "$FLEA_DIRSORT_REAL_BIN" "$@"
+exec "$FILEFINDER_DIRSORT_REAL_BIN" "$@"
 SH
     chmod +x "$proxy"
 
@@ -213,14 +213,14 @@ SH
     sandbox_require "$events"
     : > "$events"
     seed_ui_state "$fixture_root/dirsortstale-state" '{"sort":{"key":"name","reverse":false}}'
-    kill_flea
-    local -x FLEA_DIRSORT_REAL_BIN="$candidate_bin"
-    local -x FLEA_DIRSORT_PROXY_PY="$proxy_py"
-    local -x FLEA_DIRSORT_ARMED="$armed"
-    local -x FLEA_DIRSORT_EVENTS="$events"
-    local -x FLEA_DIRSORT_OLD_BYTES="$old_bytes"
-    flea_ui="$test_ui"
-    flea_bin="$proxy"
+    kill_filefinder
+    local -x FILEFINDER_DIRSORT_REAL_BIN="$candidate_bin"
+    local -x FILEFINDER_DIRSORT_PROXY_PY="$proxy_py"
+    local -x FILEFINDER_DIRSORT_ARMED="$armed"
+    local -x FILEFINDER_DIRSORT_EVENTS="$events"
+    local -x FILEFINDER_DIRSORT_OLD_BYTES="$old_bytes"
+    filefinder_ui="$test_ui"
+    filefinder_bin="$proxy"
     launch "$dir"
     wait_listing 2
     old_state=$(dirsortstale_wait_size "$old_bytes") || fail "dirsortstale: initial source dirsize never arrived"
@@ -248,7 +248,7 @@ hiddenlast_rows() {
 # The chooser's six rows, read through its own IPC target.
 hiddenlast_picker_rows() {
     local row names=""
-    for row in 0 1 2 3 4 5; do names+="${names:+|}$(flea_ipc_call --pid "$1" call fleapicker rowAt "$row" 2>/dev/null || true)"; done
+    for row in 0 1 2 3 4 5; do names+="${names:+|}$(filefinder_ipc_call --pid "$1" call filefinderpicker rowAt "$row" 2>/dev/null || true)"; done
     printf '%s' "$names"
 }
 
@@ -256,7 +256,7 @@ hiddenlast_picker_rows() {
 hiddenlast_picker_reversed() {
     local pid="$1" before="$2" seen="" deadline=$((SECONDS + 15))
     while (( SECONDS < deadline )); do
-        seen=$(flea_ipc_call --pid "$pid" call fleapicker snapshot 2>/dev/null | jq -r 'select(.sortDesc == true and .state == "ready") | [.rows[:6][].n] | join("|")' 2>/dev/null || true)
+        seen=$(filefinder_ipc_call --pid "$pid" call filefinderpicker snapshot 2>/dev/null | jq -r 'select(.sortDesc == true and .state == "ready") | [.rows[:6][].n] | join("|")' 2>/dev/null || true)
         [[ -n "$seen" && "$seen" != "$before" ]] && return 0
         sleep 0.05
     done
@@ -359,7 +359,7 @@ case_hiddenlast() {
     shot hiddenlast-tab
 
     # The setting goes off in the running window: the plain order returns in the tab, the first tab and a column, with no relaunch.
-    env XDG_STATE_HOME="$state" "$flea_bin" --ui-state '{"hiddenLast":false}' >/dev/null || fail "hiddenlast: the state write failed"
+    env XDG_STATE_HOME="$state" "$filefinder_bin" --ui-state '{"hiddenLast":false}' >/dev/null || fail "hiddenlast: the state write failed"
     hiddenlast_expect tab-off "$hiddenlast_off" hiddenlast_rows
     click_tab 0
     wait_path "$l2"
@@ -369,7 +369,7 @@ case_hiddenlast() {
     shot hiddenlast-off
 
     # Both dual panes, each from its own listing.
-    kill_flea
+    kill_filefinder
     seed_ui_state "$state-dual" "$(jq -cn --arg l "$l1" --arg r "$l2" '{hidden:true,hiddenLast:true,rememberSort:false,sort:{key:"name",reverse:false},view:"dual",dual:{paths:[$l,$r],focus:0}}')"
     launch "$l1"
     menus_expect dualState '.active and .focused == 0 and all(.panes[]; .total == 6 and (.loading | not))' 'both dual listings landed'
@@ -380,16 +380,16 @@ case_hiddenlast() {
     shot hiddenlast-dual
 
     # The chooser: its list, then its header sort, which used to forget the setting.
-    kill_flea
-    FLEA_UI="$flea_ui" FLEA_BIN="$flea_bin" FLEA_PICKER="$(jq -cn --arg f "$l2" --arg t "$title" '{mode:"open",folder:$f,title:$t}')" FLEA_PICKER_REPLY="$reply" \
-        flea_test_exec qs -p "$flea_ui/boot/picker.qml" >"$fixture_root/hiddenlast-picker.log" 2>&1 </dev/null &
+    kill_filefinder
+    FILEFINDER_UI="$filefinder_ui" FILEFINDER_BIN="$filefinder_bin" FILEFINDER_PICKER="$(jq -cn --arg f "$l2" --arg t "$title" '{mode:"open",folder:$f,title:$t}')" FILEFINDER_PICKER_REPLY="$reply" \
+        filefinder_test_exec qs -p "$filefinder_ui/boot/picker.qml" >"$fixture_root/hiddenlast-picker.log" 2>&1 </dev/null &
     for _attempt in $(seq 1 300); do
         omarchy-drive windows --json | jq -e --arg title "$title" '[.windows[] | select(.title == $title)] | length == 1' >/dev/null && break
         sleep 0.05
     done
     omarchy-drive focus "$title" >/dev/null || fail "hiddenlast: the chooser never opened"
     for _attempt in $(seq 1 100); do
-        picker_pid=$(flea_pids | head -1)
+        picker_pid=$(filefinder_pids | head -1)
         [[ -n "$picker_pid" ]] && break
         sleep 0.05
     done
@@ -408,6 +408,6 @@ case_hiddenlast() {
     [[ ! -e "$shot_png" && ! -L "$shot_png" ]] || fail "hiddenlast: refusing existing evidence $shot_png"
     omarchy-drive shot "$shot_png" "$title" >/dev/null || fail "hiddenlast: the sorted chooser shot failed"
     printf 'SHOT %s\n' "$shot_png"
-    kill_flea
+    kill_filefinder
     printf 'HIDDENLAST list=ok columns=ok grid=ok tab=ok off=ok dual=ok chooser=ok\n'
 }

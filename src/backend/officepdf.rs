@@ -8,7 +8,7 @@ use crate::backend::opsdispatch::Ops;
 use crate::backend::opsreq::OpMsg;
 use crate::backend::sandbox;
 use crate::backend::thumbcache::uri_for;
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use crate::figurestore::{evict_leaf, Names};
 use std::io::{Read, Write};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
@@ -31,14 +31,14 @@ const OFFICE_TYPES: [&str; 10] = [
     "application/vnd.ms-excel",
     "application/vnd.ms-powerpoint",
 ];
-const CACHE_LEAF: &str = "flea/office";
-// The failure markers keep the thumbnail cache's fail/flea/ shape, beside the PDFs and never in the shared thumbnails tree.
-const FAIL_LEAF: &str = "fail/flea";
+const CACHE_LEAF: &str = "filefinder/office";
+// The failure markers keep the thumbnail cache's fail/filefinder/ shape, beside the PDFs and never in the shared thumbnails tree.
+const FAIL_LEAF: &str = "fail/filefinder";
 // Bump this version when the conversion argv or jail profile changes; cached PDFs stay reusable.
-const FAILURE_PROFILE: &str = "flea-office-profile-v3\n";
+const FAILURE_PROFILE: &str = "filefinder-office-profile-v3\n";
 const PROGRAM: &str = "soffice";
 // The jail's own tmpfs, so the profile LibreOffice writes needs no bind.
-const PROFILE_URL: &str = "file:///tmp/flea-office-profile";
+const PROFILE_URL: &str = "file:///tmp/filefinder-office-profile";
 pub const CONVERT_TIMEOUT: Duration = Duration::from_secs(60);
 const WATCH_STEP: Duration = Duration::from_millis(50);
 const ANY_EXECUTE_BIT: u32 = 0o111;
@@ -61,7 +61,7 @@ fn find_program(name: &str, path: &str) -> Option<String> {
     path.split(':').filter(|d| !d.is_empty()).map(|d| Path::new(d).join(name)).find(|c| runs(c)).map(|c| c.to_string_lossy().into_owned())
 }
 
-// Sample output: soffice --headless --norestore --nolockcheck -env:UserInstallation=file:///tmp/flea-office-profile --convert-to pdf --outdir /out /in.docx
+// Sample output: soffice --headless --norestore --nolockcheck -env:UserInstallation=file:///tmp/filefinder-office-profile --convert-to pdf --outdir /out /in.docx
 pub fn argv(program: &str, input: &Path, outdir: &Path) -> Vec<String> {
     convert_argv(program, "pdf", input, outdir)
 }
@@ -189,7 +189,7 @@ type Resolve = Box<dyn Fn() -> Option<String> + Send + Sync>;
 type Build = Box<dyn Fn(&str, &Path, &Path) -> Vec<String> + Send + Sync>;
 type SheetBuild = Box<dyn Fn(&str, &Path, &Path, i32) -> Vec<String> + Send + Sync>;
 // The jail the argv runs in, a seam so a test can stand in a converter without bwrap.
-type Runner = Box<dyn Fn(Vec<String>, &Path, &mut Work, &AtomicBool) -> Result<(), FleaError> + Send + Sync>;
+type Runner = Box<dyn Fn(Vec<String>, &Path, &mut Work, &AtomicBool) -> Result<(), FilefinderError> + Send + Sync>;
 
 pub struct Service {
     store: Store,
@@ -347,7 +347,7 @@ fn answer(waiters: Vec<Waiter>, sheets: bool, outcome: Result<Done, String>) {
 }
 
 // The production runner: the convert jail with the office address-space cap.
-pub(crate) fn jail(argv: Vec<String>, input: &Path, work: &mut Work, stop: &AtomicBool) -> Result<(), FleaError> {
+pub(crate) fn jail(argv: Vec<String>, input: &Path, work: &mut Work, stop: &AtomicBool) -> Result<(), FilefinderError> {
     run_boxed_office(argv, input, work, stop)
 }
 

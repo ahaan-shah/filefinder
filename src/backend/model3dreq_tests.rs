@@ -49,8 +49,8 @@ fn waiting_for_another_parser_is_part_of_the_same_deadline() {
 fn cache_sweep_removes_only_dead_parser_work_and_preserves_live_jobs() {
     let root = TestDir::new("model3d-work-sweep");
     let old = std::time::SystemTime::now()-Duration::from_secs(120);
-    let dead = root.dir(".flea-work-model3d-4294967295-0");
-    let live = root.dir(&format!(".flea-work-model3d-{}-1",std::process::id()));
+    let dead = root.dir(".filefinder-work-model3d-4294967295-0");
+    let live = root.dir(&format!(".filefinder-work-model3d-{}-1",std::process::id()));
     let unrelated = root.dir("another-preview-cache");
     for dir in [&dead,&live,&unrelated] {
         root.assert_contains(dir);
@@ -65,8 +65,8 @@ fn cache_sweep_removes_only_dead_parser_work_and_preserves_live_jobs() {
 
 #[test]
 fn sandbox_argv_keeps_file_after_double_dash_and_binds_only_input_and_executable() {
-    let inner = vec!["/app/flea".into(),"--backend".into(),"--3d-worker".into(),"obj".into(),"--".into(),"/in/-part.obj".into()];
-    let argv = sandbox::wrap_readonly_extra(&inner,&[Path::new("/in/-part.obj"),Path::new("/app/flea")]);
+    let inner = vec!["/app/filefinder".into(),"--backend".into(),"--3d-worker".into(),"obj".into(),"--".into(),"/in/-part.obj".into()];
+    let argv = sandbox::wrap_readonly_extra(&inner,&[Path::new("/in/-part.obj"),Path::new("/app/filefinder")]);
     assert_eq!(&argv[argv.len()-6..],inner.as_slice());
     assert!(argv.iter().any(|v| v == "--cpu=30"));
     assert!(argv.iter().any(|v| v == "--as=2147483648"));

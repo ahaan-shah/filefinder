@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Check suite accounting and each independent refusal against owned fixture copies.
 suite_inventory_layout() {
-    local repo=$1 input=${FLEA_CI_INPUT_DIR:-/in}
-    local layout=${FLEA_CI_LAYOUT:-$input/suite-inventory.layout}
-    local evidence=${FLEA_CI_EVIDENCE:-$input/suite-evidence.txt}
-    if [[ ${FLEA_CI_LAYOUT+x} || ${FLEA_CI_EVIDENCE+x} || ${FLEA_CI_INPUT_DIR+x} || -e "$layout" || -f "$input/worker-files.sha256" ]]; then
-        "$repo/tools/flea-suite-inventory" --layout "$layout" --evidence "$evidence"
+    local repo=$1 input=${FILEFINDER_CI_INPUT_DIR:-/in}
+    local layout=${FILEFINDER_CI_LAYOUT:-$input/suite-inventory.layout}
+    local evidence=${FILEFINDER_CI_EVIDENCE:-$input/suite-evidence.txt}
+    if [[ ${FILEFINDER_CI_LAYOUT+x} || ${FILEFINDER_CI_EVIDENCE+x} || ${FILEFINDER_CI_INPUT_DIR+x} || -e "$layout" || -f "$input/worker-files.sha256" ]]; then
+        "$repo/tools/filefinder-suite-inventory" --layout "$layout" --evidence "$evidence"
     fi
 }
 

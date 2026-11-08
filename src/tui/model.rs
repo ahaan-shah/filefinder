@@ -162,7 +162,7 @@ pub struct Model {
     pub rounded: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub i18n: crate::i18n::I18n,
     pub locale_revision: u64,
-    pub keycaps: Option<flea::keys::display::KeycapSnapshot>,
+    pub keycaps: Option<filefinder::keys::display::KeycapSnapshot>,
     pub keycap_labels: std::collections::HashMap<String, String>,
     pub words: super::words::Held,
     pub search_scanned: usize,
@@ -172,7 +172,7 @@ pub struct Model {
     pub player: Option<super::media::Player>,
     pub pdf: Option<super::pdf::Pdf>,
     pub model3d: super::model3d::State,
-    pub model3d_palette: flea::ui_logic_pv4::color::Palette,
+    pub model3d_palette: filefinder::ui_logic_pv4::color::Palette,
     pub preview_scroll: usize,
     pub image_file: Option<PathBuf>,
     // The cursor row's probed width, height and length in ms, once its meta answer lands.

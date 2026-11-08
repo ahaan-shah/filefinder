@@ -1,8 +1,8 @@
 // The Display and Keys panes, from ui/js/Settings.js displayRows, keyRows and keyPreview.
-use super::super::rows::{choice, KeyItem, Kind, Role, Row};
+use super::super::rows::{choice, KeyItem, Kind, Row};
 use super::super::textsize::{effective, following, nearest, parse, STOPS};
 use super::super::Text;
-use super::{at, is_true, State};
+use super::{at, State};
 use crate::jsondoc::Json;
 use crate::keys::{action_group, binding_rows, lookup, presentation::key_for, Context, Frontend, Input, PRESETS};
 use crate::keys::user::{builtin_label, Projection, UserKeys, Verdict};
@@ -47,7 +47,10 @@ pub fn display_rows(state: &State<'_>) -> Vec<Row> {
     let stored = parse(at(state.data, &["display", "textSize"]).unwrap_or(&Json::Null));
     let follows = following(stored);
     let base = effective(stored, state.base_size);
+    let font = super::super::fonts::stored(state.data);
     let mut out = vec![
+        Row::group("settings.group.font"),
+        Row::action("font", "settings.row.font", "type", Text::data(super::super::fonts::label(font))),
         Row::group("settings.group.text_size"),
         Row { id: "textMode".into(), glyph: "type",
             labels: vec![Text::Key("settings.choice.follow_omarchy"), Text::Key("settings.choice.override")],
@@ -60,12 +63,7 @@ pub fn display_rows(state: &State<'_>) -> Vec<Row> {
     if let Some(keys) = hinted("settings.hint.text_keys", state.preset, &["textSizeUp", "textSizeDown", "textSizeReset"]) {
         out.push(Row::hint(keys));
     }
-    out.push(Row { id: "textEffective".into(), role: Role::Live, caption: effective_note(follows, base), ..Row::fact("settings.row.effective", px(base)) });
-    out.push(Row::group("settings.group.scale"));
-    out.push(Row { glyph: "maximize", ..Row::fact("settings.row.scale", scale_label(state.monitor_scale)) });
-    out.push(Row::hint(Text::Key("settings.hint.scale")));
-    out.push(Row::group("settings.group.appearance"));
-    out.push(Row { mark: "hyprland", ..Row::check("display.hyprlandIcons", "settings.row.hyprland_icons", "", is_true(state.data, &["display", "hyprlandIcons"])) });
+    let _ = (effective_note(follows, base), px(base));
     out
 }
 

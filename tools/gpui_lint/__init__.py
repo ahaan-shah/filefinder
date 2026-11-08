@@ -1,1 +1,1 @@
-"""Static checks for Flea's native GUI."""
+"""Static checks for Filefinder's native GUI."""

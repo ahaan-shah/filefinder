@@ -1,4 +1,4 @@
-//@ pragma ShellId flea-network-keyless-test
+//@ pragma ShellId filefinder-network-keyless-test
 
 import QtQuick
 import Quickshell

@@ -121,7 +121,7 @@ coh_cancel_press() {
     after=$(window_box) || fail "cohesion: post-release window coordinates unavailable"
     if [[ "$before" != "$after" ]]; then
         cap_resize "$ww" "$wh"
-        address=$(window_addr_of_pid "$(flea_pid)") || fail "cohesion: owned window address unavailable"
+        address=$(window_addr_of_pid "$(filefinder_pid)") || fail "cohesion: owned window address unavailable"
         hypr_window_move "$address" "$wx" "$wy" || fail "cohesion: window position restore failed"
         end=$((SECONDS + coh_wait_s))
         restored=$(window_box) || fail "cohesion: restored window coordinates unavailable"
@@ -221,13 +221,13 @@ coh_open_qlpdf() { seek_row_named manual.pdf || fail "cohesion: no manual.pdf ro
 coh_open_qlmd() { seek_row_named guide.md || fail "cohesion: no guide.md row"; key -k space >/dev/null; coh_until previewOpen true; sleep 1; }
 coh_open_menu() { menus_file_menu notes.txt key; }
 coh_open_main() { settle; }
-# The Trash strip needs ui-trash.sh's private session bus and GIO Trash, so this opener launches Flea itself.
+# The Trash strip needs ui-trash.sh's private session bus and GIO Trash, so this opener launches Filefinder itself.
 coh_open_trash_self() {
     local root real_home="$HOME" home
     [[ "$(realpath -e "$(command -v gio)")" == /usr/bin/gio ]] || fail "cohesion: product gio resolves to a stub"
     sandbox_require "$fixture_root"
     trash_box=$(mktemp -d "$fixture_root/coh-trash.XXXXXXXX") || fail "cohesion: trash fixture creation failed"
-    printf 'native private Trash\n' > "$trash_box/.flea-test-sandbox"
+    printf 'native private Trash\n' > "$trash_box/.filefinder-test-sandbox"
     export XDG_DATA_HOME="$trash_box/data" XDG_CONFIG_HOME="$trash_box/config"
     export XDG_STATE_HOME="$trash_box/state" XDG_CACHE_HOME="$trash_box/cache"
     for root in "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"; do
@@ -242,7 +242,7 @@ coh_open_trash_self() {
     if [[ "$coh_theme" != live ]]; then
         real_foreground=$(grep -E '^foreground' "$home/.local/state/omarchy/current/theme/colors.toml" | grep -oE '#[0-9A-Fa-f]{6}')
     fi
-    "$flea_bin" --ui-state '{"view":"list","keys":"default","preview":{"column":false},"menu":{"hidden":[]}}' >/dev/null \
+    "$filefinder_bin" --ui-state '{"view":"list","keys":"default","preview":{"column":false},"menu":{"hidden":[]}}' >/dev/null \
         || fail "cohesion: trash preferences could not be stored inside the fixture"
     payload="$trash_box/payload"
     trash_guard "$payload"
@@ -335,7 +335,7 @@ coh_open_transfer_self() {
     menus_guard "$permissions_listing/photo.heic"
     truncate -s "$coh_transfer_bytes" "$permissions_listing/photo.heic" || fail "cohesion: transfer fixture could not be sized"
     operations_stopped=""
-    trap 'permissions_resume_stopped "$operations_stopped"; kill_flea' EXIT
+    trap 'permissions_resume_stopped "$operations_stopped"; kill_filefinder' EXIT
     export HOME="$home"
     launch "$permissions_listing"
     export HOME="$real_home"
@@ -542,9 +542,9 @@ coh_surface() {
 # The picker is the portal's own process, so its walk runs in Python against the picker's IPC. Each run takes a fresh root, so no picker state carries over.
 coh_picker_work() {
     local home
-    kill_flea
+    kill_filefinder
     home=$(coh_home "$coh_theme")
-    FLEA_BIN="$flea_bin" FLEA_UI="$flea_ui" python3 "$repo/tests/ui-captures-cohesion-picker.py" \
+    FILEFINDER_BIN="$filefinder_bin" FILEFINDER_UI="$filefinder_ui" python3 "$repo/tests/ui-captures-cohesion-picker.py" \
         "$fixture_root/coh-$coh_theme/picker-$RANDOM$RANDOM" "$home" "$evidence_dir" "$coh_theme"
 }
 
@@ -571,8 +571,8 @@ coh_fixture() {
     printf '# Guide\n\nA paragraph with a [link](https://example.com).\n\n- one\n- two\n' > "$dir/guide.md"
     chmod 0644 "$dir/notes.txt" "$dir/other.txt" || fail "cohesion: fixture modes failed"
     magick -size 320x200 gradient:'#336699-#99ccff' "$dir/photo.png" || fail "cohesion: magick produced no photo.png"
-    magick \( -size 400x560 xc:white -fill black "${flea_magick_font_args[@]}" -pointsize 40 -annotate +40+80 'PAGEONE' \) \
-           \( -size 400x560 xc:white -fill black "${flea_magick_font_args[@]}" -pointsize 40 -annotate +40+80 'PAGETWO' \) \
+    magick \( -size 400x560 xc:white -fill black "${filefinder_magick_font_args[@]}" -pointsize 40 -annotate +40+80 'PAGEONE' \) \
+           \( -size 400x560 xc:white -fill black "${filefinder_magick_font_args[@]}" -pointsize 40 -annotate +40+80 'PAGETWO' \) \
            "$dir/manual.pdf" || fail "cohesion: magick produced no manual.pdf"
 }
 
@@ -586,11 +586,11 @@ case_cap_cohesion() {
     if [[ "$want" == all ]] && (( ${#theme_words[@]} > 1 )); then
         fail "cohesion: split full capture into ui:cap_cohesion_live ui:cap_cohesion_gruvbox ui:cap_cohesion_latte ui:cap_cohesion_kanagawa (one 900s slot each)"
     fi
-    local flea_ui
-    flea_ui=$(coh_capture_ui) || fail "cohesion: the UI fixture could not be prepared"
+    local filefinder_ui
+    filefinder_ui=$(coh_capture_ui) || fail "cohesion: the UI fixture could not be prepared"
     # Sample input: sha256sum answers "0123456789abcdef...  tests/ui-captures-reader.qml"; the first field names the source.
     printf 'COH_HARNESS helper=%s reader=%s ui=%s\n' "$(sha256sum "$repo/tests/ui-captures-cohesion.sh" | cut -d' ' -f1)" \
-        "$(sha256sum "$flea_ui/IpcControls.qml" | cut -d' ' -f1)" "$flea_ui"
+        "$(sha256sum "$filefinder_ui/IpcControls.qml" | cut -d' ' -f1)" "$filefinder_ui"
     coh_fixture "$coh_dir"
     mkdir -p "$evidence_dir" || fail "cohesion: the evidence directory could not be created"
     : > "$evidence_dir/coh-manifest.tsv"
@@ -626,7 +626,7 @@ rename coh_open_rename list tab -
 ql-md coh_open_qlmd list tab -
 cols-pdf coh_open_colpdf cols none 640,40,1100,670
 EOF
-        kill_flea
+        kill_filefinder
         real_foreground="$live_foreground"
     done
     printf 'CAP_COHESION shots=%s failed=%s\n' "$(wc -l < "$evidence_dir/coh-manifest.tsv")" "${coh_failed:-none}"

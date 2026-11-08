@@ -21,20 +21,20 @@ macro_rules! function {
 
 pub const ORACLE: &[Function] = &include!("functions.rs");
 pub const LIFECYCLE: &[Function] = &[
-    function!("flea", "version", "string", &[]),
-    function!("flea", "quit", "void", &[]),
-    function!("fleapicker", "version", "string", &[]),
-    function!("fleapicker", "quit", "void", &[]),
+    function!("filefinder", "version", "string", &[]),
+    function!("filefinder", "quit", "void", &[]),
+    function!("filefinderpicker", "version", "string", &[]),
+    function!("filefinderpicker", "quit", "void", &[]),
 ];
 
 pub const VISUAL: &[Function] = &[
-    function!("flea", "outlineState", "string", &[]),
-    function!("flea", "rowDepth", "int", &[("i", "int")]),
-    function!("flea", "rowExpanded", "bool", &[("i", "int")]),
-    function!("flea", "rowRelativePath", "string", &[("i", "int")]),
-    function!("flea", "omiState", "string", &[]),
+    function!("filefinder", "outlineState", "string", &[]),
+    function!("filefinder", "rowDepth", "int", &[("i", "int")]),
+    function!("filefinder", "rowExpanded", "bool", &[("i", "int")]),
+    function!("filefinder", "rowRelativePath", "string", &[("i", "int")]),
+    function!("filefinder", "omiState", "string", &[]),
     function!(
-        "flea",
+        "filefinder",
         "scene",
         "string",
         &[
@@ -44,7 +44,7 @@ pub const VISUAL: &[Function] = &[
         ]
     ),
     function!(
-        "flea",
+        "filefinder",
         "nativeGeometry",
         "string",
         &[
@@ -53,28 +53,28 @@ pub const VISUAL: &[Function] = &[
             ("frame", "string")
         ]
     ),
-    function!("flea", "pendingRequests", "int", &[]),
-    function!("flea", "previewReadiness", "string", &[]),
-    function!("flea", "sceneState", "string", &[]),
-    function!("flea", "presentedFrame", "string", &[]),
-    function!("flea", "crumbCentreOf", "string", &[("label", "string")]),
-    function!("flea", "dragState", "string", &[]),
-    function!("flea", "railIconSize", "int", &[]),
-    function!("flea", "previewQuality", "string", &[]),
+    function!("filefinder", "pendingRequests", "int", &[]),
+    function!("filefinder", "previewReadiness", "string", &[]),
+    function!("filefinder", "sceneState", "string", &[]),
+    function!("filefinder", "presentedFrame", "string", &[]),
+    function!("filefinder", "crumbCentreOf", "string", &[("label", "string")]),
+    function!("filefinder", "dragState", "string", &[]),
+    function!("filefinder", "railIconSize", "int", &[]),
+    function!("filefinder", "previewQuality", "string", &[]),
     // GPUI-only readers v0.3.12 never exposed over IPC: the Combine card, the pane's folder walks and their cancels, the Columns counters, the clipboard text and the tab tear-off.
-    function!("flea", "combineState", "string", &[]),
-    function!("flea", "dirSizeState", "string", &[]),
-    function!("flea", "columnsState", "string", &[]),
-    function!("flea", "columnAnimationState", "string", &[]),
-    function!("flea", "clipboardText", "string", &[]),
-    function!("flea", "dirSizeCancels", "int", &[]),
-    function!("flea", "tabTearoffState", "string", &[]),
+    function!("filefinder", "combineState", "string", &[]),
+    function!("filefinder", "dirSizeState", "string", &[]),
+    function!("filefinder", "columnsState", "string", &[]),
+    function!("filefinder", "columnAnimationState", "string", &[]),
+    function!("filefinder", "clipboardText", "string", &[]),
+    function!("filefinder", "dirSizeCancels", "int", &[]),
+    function!("filefinder", "tabTearoffState", "string", &[]),
 ];
 
-/// The action entry point behind `flea --action` and `flea --actions`; see PLUGINS.md "Run an action from outside".
+/// The action entry point behind `filefinder --action` and `filefinder --actions`; see PLUGINS.md "Run an action from outside".
 pub const ACTIONS: &[Function] = &[
-    function!("flea", "runAction", "string", &[("id", "string")]),
-    function!("flea", "actionIds", "string", &[]),
+    function!("filefinder", "runAction", "string", &[("id", "string")]),
+    function!("filefinder", "actionIds", "string", &[]),
 ];
 
 pub fn functions() -> impl Iterator<Item = &'static Function> {
@@ -91,7 +91,7 @@ pub fn validate(
     name: &str,
     arguments: &[String],
 ) -> Result<&'static Function, Reply> {
-    if !["flea", "fleapicker", "fleatab"].contains(&target) {
+    if !["filefinder", "filefinderpicker", "filefindertab"].contains(&target) {
         return Err(no_target());
     }
     let function = functions()
@@ -137,13 +137,13 @@ fn signature(function: &Function) -> String {
 pub fn refused(function: &Function) -> Reply {
     Reply::error(
         3,
-        format!("FLEA_IPC_NOT_PORTED {}.{}", function.target, function.name),
+        format!("FILEFINDER_IPC_NOT_PORTED {}.{}", function.target, function.name),
     )
 }
 
 pub fn show() -> Reply {
     let mut output = String::new();
-    for target in ["flea", "fleapicker", "fleatab"] {
+    for target in ["filefinder", "filefinderpicker", "filefindertab"] {
         output.push_str(&format!("target {target}\n"));
         for function in functions().filter(|f| f.target == target) {
             output.push_str(&format!("  {}\n", signature(function)));

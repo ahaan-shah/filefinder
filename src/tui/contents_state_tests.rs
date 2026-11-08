@@ -8,7 +8,7 @@ use super::{
     theme::Theme,
     wire::{self, count, text},
 };
-use flea::ui_logic_sr1::{ContentsMatch, ContentsMatches};
+use filefinder::ui_logic_sr1::{ContentsMatch, ContentsMatches};
 use std::time::Duration;
 
 #[test]
@@ -51,7 +51,7 @@ fn tui_contents_replacement_is_coherent_and_scope_switch_is_generation_safe() {
     );
     press(&mut m, &mut w, Key::character('g', "ctrl"));
     press(&mut m, &mut w, Key::named("Tab", ""));
-    assert_eq!(m.find.session.scope, flea::ui_logic_sr1::Scope::Home);
+    assert_eq!(m.find.session.scope, filefinder::ui_logic_sr1::Scope::Home);
     m.editor.as_mut().unwrap().replace("other".into());
     press(&mut m, &mut w, Key::named("Enter", ""));
     let sent = super::action_key_tests::drain(&mut w);
@@ -79,7 +79,7 @@ fn tui_contents_replacement_is_coherent_and_scope_switch_is_generation_safe() {
         ),
     );
     assert!(
-        m.find.session.scope == flea::ui_logic_sr1::Scope::Folder,
+        m.find.session.scope == filefinder::ui_logic_sr1::Scope::Folder,
         "failed Home request keeps the held Here scope"
     );
     assert_eq!(m.search_query, "needle");
@@ -231,8 +231,8 @@ fn tui_contents_prompt_strings_use_the_catalog_delta_overlay() {
     let root = super::contents_process_tests::Root::new();
     let catalog = root.0.join("catalog/en");
     std::fs::create_dir_all(&catalog).unwrap();
-    std::fs::write(catalog.join("flea.json"),r#"{"tui.find.scope_hint":"%1 · tab changes scope","tui.find.status":"Find “%1” %2","tui.find.invalid_response":"The search response could not be used safely. Try Find again."}"#).unwrap();
-    let paths = flea::i18n::Paths {
+    std::fs::write(catalog.join("filefinder.json"),r#"{"tui.find.scope_hint":"%1 · tab changes scope","tui.find.status":"Find “%1” %2","tui.find.invalid_response":"The search response could not be used safely. Try Find again."}"#).unwrap();
+    let paths = filefinder::i18n::Paths {
         omarchy: root.0.join("omarchy"),
         language_file: root.0.join("language"),
         catalogs: vec![
@@ -242,7 +242,7 @@ fn tui_contents_prompt_strings_use_the_catalog_delta_overlay() {
     };
     let (mut w, reader) = wire::echo_wire();
     let mut m = listing(&mut w, "default");
-    m.prompts.i18n = flea::i18n::I18n::load(paths);
+    m.prompts.i18n = filefinder::i18n::I18n::load(paths);
     press(&mut m, &mut w, Key::character('g', "ctrl"));
     let prompt = super::prompts::status(&m, &Theme::from_text(""), 120, Duration::ZERO).0;
     assert!(plain(&prompt).contains("contents in /listing · tab changes scope"));
@@ -353,7 +353,7 @@ fn tui_contents_here_scope_matches_the_header_home_abbreviation() {
     m.path = home.join("Docs");
     let catalog = super::contents_process_tests::Root::new();
     m.prompts.i18n = super::contents_tests::catalog(&catalog);
-    m.find.session.scope = flea::ui_logic_sr1::Scope::Folder;
+    m.find.session.scope = filefinder::ui_logic_sr1::Scope::Folder;
     m.editor = Some(super::editor::Editor::new(
         "search",
         String::new(),

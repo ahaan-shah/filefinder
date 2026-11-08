@@ -1,8 +1,8 @@
 //! One supervised session per installed identity in this host process.
 use super::plugins::{self, Env, Installed};
-use flea::jsondoc::Json;
-use flea::plugin_runtime::{protocol, Config, Reply, Runtime};
-use flea::ui_logic_st2::{
+use filefinder::jsondoc::Json;
+use filefinder::plugin_runtime::{protocol, Config, Reply, Runtime};
+use filefinder::ui_logic_st2::{
     manifest::{Invalid, Manifest},
     wire,
 };
@@ -83,7 +83,7 @@ fn session_at(
     if running.len() >= MAX_PLUGINS {
         return Err(Invalid::new("start", "too many running plugins"));
     }
-    let hello = flea::jsondoc::parse(&plugins::hello(env, manifest))
+    let hello = filefinder::jsondoc::parse(&plugins::hello(env, manifest))
         .map_err(|e| Invalid::new("start", e))?;
     let runtime = Runtime::new(Config {
         folder,

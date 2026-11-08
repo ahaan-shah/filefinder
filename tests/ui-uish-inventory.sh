@@ -6,7 +6,7 @@ parent="$repo/.superpowers/m9-uish-01"
 [[ ! -L "$repo/.superpowers" && ! -L "$parent" ]] || exit 2
 mkdir -p "$parent"
 root=$(mktemp -d "$parent/controls.XXXXXXXX")
-printf 'flea inventory controls\n' > "$root/.flea-test-sandbox"
+printf 'filefinder inventory controls\n' > "$root/.filefinder-test-sandbox"
 cat > "$root/controls.py" <<'PY'
 import contextlib
 import io
@@ -21,20 +21,20 @@ import unittest
 REPO = Path(sys.argv[1])
 ROOT = Path(sys.argv[2])
 sys.path.insert(0, str(REPO / "tests/lib"))
-import flea_uish_inventory as inventory
-import flea_uish_candidate as candidate
+import filefinder_uish_inventory as inventory
+import filefinder_uish_candidate as candidate
 
 
 class Controls(unittest.TestCase):
     def setUp(self):
         self.root = ROOT / self.id().rsplit(".", 1)[1]
         self.root.mkdir()
-        (self.root / ".flea-test-sandbox").write_text("flea owned inventory control\n")
+        (self.root / ".filefinder-test-sandbox").write_text("filefinder owned inventory control\n")
         self.repo = self.root / "source"
         self.repo.mkdir()
         sources = inventory.oracle_sources(REPO)
         paths = set(sources) | set(inventory.BATCHES) | {
-            "tests/ui-uish/manifest.sh", "tests/lib/flea_uish_inventory.py"}
+            "tests/ui-uish/manifest.sh", "tests/lib/filefinder_uish_inventory.py"}
         for path in paths:
             source = REPO / path
             if source.exists():
@@ -44,7 +44,7 @@ class Controls(unittest.TestCase):
 
     def rejected(self, label, mutate):
         mutate()
-        result = subprocess.run([sys.executable, "-B", str(self.repo / "tests/lib/flea_uish_inventory.py"),
+        result = subprocess.run([sys.executable, "-B", str(self.repo / "tests/lib/filefinder_uish_inventory.py"),
                                  "--repo", str(self.repo), "--check"], capture_output=True, text=True,
                                 timeout=15, stdin=subprocess.DEVNULL, start_new_session=True)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
@@ -52,9 +52,9 @@ class Controls(unittest.TestCase):
         print(f"CONTROL {label} rc={result.returncode} cause={result.stderr.strip()}")
 
     def ui(self, *arguments, driver=None, frontend="gpui"):
-        environment = {"PATH": os.environ["PATH"], "FLEA_TEST_FRONTEND": frontend}
+        environment = {"PATH": os.environ["PATH"], "FILEFINDER_TEST_FRONTEND": frontend}
         if driver is not None:
-            environment["FLEA_UI_DRIVER"] = driver
+            environment["FILEFINDER_UI_DRIVER"] = driver
         return subprocess.run(["bash", str(self.repo / "tests/ui.sh"), *arguments],
                               env=environment, capture_output=True, text=True, timeout=15,
                               stdin=subprocess.DEVNULL, start_new_session=True)
@@ -101,7 +101,7 @@ class Controls(unittest.TestCase):
     def test_runtime_gpui_and_qml_modules(self):
         for frontend in ("qml", "gpui"):
             script = ('repo=$1; test_frontend=$2; case_select() { printf oracle; }; '
-                      '. "$repo/tests/ui-uish/manifest.sh"; flea_uish_load || exit; declare -f case_select')
+                      '. "$repo/tests/ui-uish/manifest.sh"; filefinder_uish_load || exit; declare -f case_select')
             result = subprocess.run(["bash", "-c", script, "controls", str(self.repo), frontend],
                                     capture_output=True, text=True, timeout=15, stdin=subprocess.DEVNULL)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -110,7 +110,7 @@ class Controls(unittest.TestCase):
     def test_native_default_and_explicit(self):
         tools = self.repo / "tools"
         tools.mkdir()
-        (tools / "flea-ipc").write_text("exit 23\n")
+        (tools / "filefinder-ipc").write_text("exit 23\n")
         for driver in (None, "native"):
             result = self.ui("cursor", driver=driver)
             self.assertEqual(result.returncode, 23, result.stderr)
@@ -131,7 +131,7 @@ class Controls(unittest.TestCase):
         self.assertNotIn("omarchy", result.stderr)
 
     def test_headless_handoff_preserves_arguments_and_exit(self):
-        helper = self.repo / "tests/lib/flea_uish_headless.py"
+        helper = self.repo / "tests/lib/filefinder_uish_headless.py"
         helper.write_text('import sys\nprint(repr(sys.argv[1:]))\nprint("PASS control")\nraise SystemExit(7)\n')
         result = self.ui("cursor", "rows", driver="headless")
         self.assertEqual(result.returncode, 7, result.stderr)
@@ -142,14 +142,14 @@ class Controls(unittest.TestCase):
         self.assertFalse(any(line.startswith("PASS ") for line in result.stdout.splitlines()))
 
     def test_headless_default_forwards_all_111_in_order(self):
-        helper = self.repo / "tests/lib/flea_uish_headless.py"
+        helper = self.repo / "tests/lib/filefinder_uish_headless.py"
         helper.write_text('import json,sys\nprint(json.dumps(sys.argv[sys.argv.index("--")+1:]))\n')
         result = self.ui(driver="headless")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout.splitlines()[-1]), list(inventory.ORACLE))
 
     def test_headless_native_receipt_rejected(self):
-        helper = self.repo / "tests/lib/flea_uish_headless.py"
+        helper = self.repo / "tests/lib/filefinder_uish_headless.py"
         helper.write_text('print("NATIVE_RUN_END frontend=gpui failures=0")\n')
         result = self.ui("cursor", driver="headless")
         self.assertEqual(result.returncode, 2, result.stderr)
@@ -158,19 +158,19 @@ class Controls(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, "root reads a mode 0111 file, so no PermissionError")
     def test_execute_only_driver_refused_before_spawn(self):
-        import flea_uish_headless as headless
+        import filefinder_uish_headless as headless
         from unittest import mock
         driver = self.root / "execute-only-driver"
         driver.write_text("#!/bin/sh\n")
         driver.chmod(0o111)
         with mock.patch.object(headless.subprocess, "Popen") as spawn, \
-                mock.patch.dict(os.environ, {"FLEA_BIN": "/bin/true"}):
+                mock.patch.dict(os.environ, {"FILEFINDER_BIN": "/bin/true"}):
             with self.assertRaises(PermissionError):
                 headless.Host(driver)
         spawn.assert_not_called()
 
     def test_failed_host_start_removes_its_root(self):
-        import flea_uish_headless as headless
+        import filefinder_uish_headless as headless
         from unittest import mock
         driver = self.root / "sleeping-driver"
         driver.write_text("#!/bin/sh\nexec sleep 30\n")
@@ -185,7 +185,7 @@ class Controls(unittest.TestCase):
 
         with mock.patch.object(headless, "identity", side_effect=FileNotFoundError("gone")) as identity, \
                 mock.patch.object(headless.Host, "remove_root", removing), \
-                mock.patch.dict(os.environ, {"FLEA_BIN": "/bin/true"}):
+                mock.patch.dict(os.environ, {"FILEFINDER_BIN": "/bin/true"}):
             with self.assertRaises(FileNotFoundError):
                 headless.Host(driver)
         identity.assert_called_once()
@@ -194,13 +194,13 @@ class Controls(unittest.TestCase):
         self.assertEqual(set(parent.glob("host.*")), before, "a failed start left its host root")
 
     def test_failed_host_keeps_its_log_tail(self):
-        import flea_uish_headless as headless
+        import filefinder_uish_headless as headless
         from unittest import mock
         parent = REPO / ".superpowers/m9-uish-02"
         before = set(parent.glob("host.*")) if parent.is_dir() else set()
-        hello = 'UISH\t{"sequence": null, "result": {"ok": true, "value": {"protocol": "flea-uish-headless-v1"}}}'
+        hello = 'UISH\t{"sequence": null, "result": {"ok": true, "value": {"protocol": "filefinder-uish-headless-v1"}}}'
         greet = "printf '%s\\n' '" + hello + "'\nread -r line\n"
-        said = "flea-uish-headless-v1"
+        said = "filefinder-uish-headless-v1"
 
         def body_raises():
             raise RuntimeError("body failed")
@@ -230,7 +230,7 @@ class Controls(unittest.TestCase):
         driver.write_text("#!/bin/sh\n" + script)
         driver.chmod(0o700)
         stderr, error = io.StringIO(), None
-        with mock.patch.dict(os.environ, {"FLEA_BIN": "/bin/true"}), contextlib.redirect_stderr(stderr):
+        with mock.patch.dict(os.environ, {"FILEFINDER_BIN": "/bin/true"}), contextlib.redirect_stderr(stderr):
             try:
                 with headless.Host(driver, timeout=1):
                     if body:
@@ -246,7 +246,7 @@ class Controls(unittest.TestCase):
     def test_headless_qml_refused(self):
         result = self.ui("cursor", driver="headless", frontend="qml")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("requires FLEA_TEST_FRONTEND=gpui", result.stderr)
+        self.assertIn("requires FILEFINDER_TEST_FRONTEND=gpui", result.stderr)
 
     def test_join_outside_allowlist(self):
         patch = ("diff --git a/src/main.rs b/src/main.rs\nindex " + "a" * 40 + ".." + "b" * 40 + " 100644\n").encode()
@@ -256,7 +256,7 @@ class Controls(unittest.TestCase):
         (parent / candidate.MARKER).write_text("owned join control\n")
         join = parent / "JOIN.patch"
         join.write_bytes(patch)
-        arguments = ["flea_uish_candidate.py", "--repo", str(self.repo), "--unit", "m9-uish-01",
+        arguments = ["filefinder_uish_candidate.py", "--repo", str(self.repo), "--unit", "m9-uish-01",
                      "--join", str(join), "--output", str(parent / "proof")]
         diagnostic = io.StringIO()
         with mock_patch.object(sys, "argv", arguments), mock_patch.object(candidate, "snapshot", return_value={}), \

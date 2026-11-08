@@ -1,4 +1,4 @@
-// `flea --figure-compile`: builds the figure bytecode cache in a jail that can write only its own scratch directory (AGENTS.md "Markdown figures").
+// `filefinder --figure-compile`: builds the figure bytecode cache in a jail that can write only its own scratch directory (AGENTS.md "Markdown figures").
 use crate::backend::sandbox;
 use crate::figurecache;
 use crate::figurehelper;
@@ -55,7 +55,7 @@ pub fn make_root(root: &Path) -> Option<()> {
     root.is_dir().then_some(())
 }
 
-// A detached `flea --figure-compile` through a shell that exits at once, so the launcher keeps no zombie child and the build outlives it.
+// A detached `filefinder --figure-compile` through a shell that exits at once, so the launcher keeps no zombie child and the build outlives it.
 pub fn spawn_background() {
     let Ok(exe) = std::env::current_exe() else { return };
     let started = Command::new("/bin/sh")
@@ -316,7 +316,7 @@ pub fn run() -> i32 {
     match build(&root, &figurehelper::qjs_path(), &ui, &run_jailed) {
         Ok(()) => 0,
         Err(message) => {
-            eprintln!("flea: the figure bytecode cache was not built: {message}");
+            eprintln!("filefinder: the figure bytecode cache was not built: {message}");
             1
         }
     }

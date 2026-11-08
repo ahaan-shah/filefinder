@@ -9,10 +9,10 @@ gvfsbridge_runtime_fits() {
     done
 }
 
-# Only Flea takes the fixture's HOME, runtime dir and bridge stub, so kill_flea, hyprctl and omarchy-drive keep the operator's.
+# Only Filefinder takes the fixture's HOME, runtime dir and bridge stub, so kill_filefinder, hyprctl and omarchy-drive keep the operator's.
 gvfsbridge_launch() {
     local dir="$1" fixture_home="$2" runtime="$3" fuse="$4"
-    local -a flea_launch_wrap=(env "HOME=$fixture_home" "XDG_RUNTIME_DIR=$runtime" "PATH=$dir/bin:$PATH" "FLEA_GVFS_FUSE=$fuse")
+    local -a filefinder_launch_wrap=(env "HOME=$fixture_home" "XDG_RUNTIME_DIR=$runtime" "PATH=$dir/bin:$PATH" "FILEFINDER_GVFS_FUSE=$fuse")
     launch "$dir"
 }
 
@@ -21,11 +21,11 @@ gvfsbridge_drop() {
     local runtime="$1" made="${2:-}"
     [[ -z "$made" ]] || rmdir -- "$made" 2>/dev/null || true
     # rm does not follow the links into the operator's runtime dir.
-    [[ "$runtime" == /tmp/fgb.?* && -f "$runtime/.flea-test-sandbox" ]] && rm -rf -- "$runtime"
+    [[ "$runtime" == /tmp/fgb.?* && -f "$runtime/.filefinder-test-sandbox" ]] && rm -rf -- "$runtime"
     return 0
 }
 
-# The GVFS bridge's Starting and failure lines, staged through the FLEA_GVFS_FUSE seam; runs only by name (ui:gvfsbridge).
+# The GVFS bridge's Starting and failure lines, staged through the FILEFINDER_GVFS_FUSE seam; runs only by name (ui:gvfsbridge).
 case_gvfsbridge() {
     local dir="$fixture_root/gvfsbridge"
     sandbox_scratch "$dir"
@@ -37,7 +37,7 @@ case_gvfsbridge() {
     # A root of its own, since the run root's /tmp name leaves Hyprland's socket path past the limit; the trap removes it on a failure too.
     local runtime
     runtime=$(mktemp -d /tmp/fgb.XXXXXX) || fail "gvfsbridge: cannot create a runtime directory under /tmp"
-    : > "$runtime/.flea-test-sandbox"
+    : > "$runtime/.filefinder-test-sandbox"
     trap "gvfsbridge_drop ${runtime@Q}" EXIT
     gvfsbridge_runtime_fits "$runtime"
     mkdir "$runtime/gvfs"
@@ -77,22 +77,22 @@ EOS
     chmod +x "$dir/bin/gio"
     : > "$dir/mount-calls"
     # Sample input: "<fusebin> <bridgedir> -f"; serves the leaf only after the 250 ms Starting line stands.
-    cat > "$dir/bin/flea-gvfs-fuse-slow" <<EOS
+    cat > "$dir/bin/filefinder-gvfs-fuse-slow" <<EOS
 #!/bin/sh
 sleep 2
 mkdir -p "\$1/$leaf_slow"
 printf 'served\n' > "\$1/$leaf_slow/alpha.txt"
 EOS
-    chmod +x "$dir/bin/flea-gvfs-fuse-slow"
+    chmod +x "$dir/bin/filefinder-gvfs-fuse-slow"
     # The failing bridge: serves nothing, so the whole-ensure 15 s deadline fails the wait.
-    cat > "$dir/bin/flea-gvfs-fuse-fail" <<EOS
+    cat > "$dir/bin/filefinder-gvfs-fuse-fail" <<EOS
 #!/bin/sh
 exit 1
 EOS
-    chmod +x "$dir/bin/flea-gvfs-fuse-fail"
+    chmod +x "$dir/bin/filefinder-gvfs-fuse-fail"
 
     seed_ui_state "$state" '{"view":"list","keys":"default","places":{"favourites":[{"label":"Bridge slow","path":"smb://bridge-slow.test/data"},{"label":"Bridge fail","path":"smb://bridge-fail.test/data"}]}}'
-    gvfsbridge_launch "$dir" "$fixture_home" "$runtime" "$dir/bin/flea-gvfs-fuse-slow"
+    gvfsbridge_launch "$dir" "$fixture_home" "$runtime" "$dir/bin/filefinder-gvfs-fuse-slow"
     wait_listing 3
     wait_rail_label "Bridge slow"
 
@@ -115,7 +115,7 @@ EOS
     printf 'GVFSBRIDGE slow=started-opened\n'
 
     # The fail flight swaps only the fuse stub.
-    gvfsbridge_launch "$dir" "$fixture_home" "$runtime" "$dir/bin/flea-gvfs-fuse-fail"
+    gvfsbridge_launch "$dir" "$fixture_home" "$runtime" "$dir/bin/filefinder-gvfs-fuse-fail"
     wait_listing 3
     wait_rail_label "Bridge fail"
     local fail_index
@@ -128,10 +128,10 @@ EOS
     shot gvfsbridge-failed
     printf 'GVFSBRIDGE fail=error-line\n'
 
-    kill_flea
+    kill_filefinder
     sandbox_remove "$fixture_home"
     # The runtime dir holds links into the operator's, and rm does not follow them.
-    [[ "$runtime" == /tmp/fgb.?* && -f "$runtime/.flea-test-sandbox" ]] \
+    [[ "$runtime" == /tmp/fgb.?* && -f "$runtime/.filefinder-test-sandbox" ]] \
         || fail "gvfsbridge: $runtime is not the case's marked runtime root, so it stays"
     rm -rf -- "$runtime"
 }

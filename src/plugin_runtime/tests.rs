@@ -10,12 +10,12 @@ fn json(text: &str) -> Json {
 
 fn config(dir: &TestDir, script: &str) -> Config {
     dir.script("run", script);
-    let manifest = manifest::parse(r#"{"schemaVersion":1,"id":"example.test","name":"Test","version":"1","author":"Flea","description":"Test plugin.","kinds":["menu-action","rail-section"],"entryPoints":{"run":"run"},"menuActions":[{"id":"run","label":"Run"}],"railSection":{"title":"Test"}}"#, false).unwrap();
+    let manifest = manifest::parse(r#"{"schemaVersion":1,"id":"example.test","name":"Test","version":"1","author":"Filefinder","description":"Test plugin.","kinds":["menu-action","rail-section"],"entryPoints":{"run":"run"},"menuActions":[{"id":"run","label":"Run"}],"railSection":{"title":"Test"}}"#, false).unwrap();
     Config {
         folder: dir.path().to_owned(),
         manifest,
         hello: json(
-            r#"{"op":"hello","protocolVersion":1,"flea":"0.4.0","language":"en","decimal":".","settings":{},"kinds":["menu-action","rail-section"]}"#,
+            r#"{"op":"hello","protocolVersion":1,"filefinder":"0.4.0","language":"en","decimal":".","settings":{},"kinds":["menu-action","rail-section"]}"#,
         ),
         ready_timeout: Duration::from_millis(500),
         request_timeout: Duration::from_millis(500),

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug)]
 pub struct ThemePaths {
     pub current: PathBuf,
+    pub colors: PathBuf,
     pub user_shell: PathBuf,
     pub fontconfig: PathBuf,
     pub hypr_config: PathBuf,
@@ -18,6 +19,7 @@ impl ThemePaths {
     pub fn for_home(home: &Path, state_home: Option<&Path>) -> Self {
         Self {
             current: home.join(".local/state/omarchy/current"),
+            colors: super::colors_file(home),
             user_shell: home.join(".config/omarchy/shell.toml"),
             fontconfig: home.join(".config/fontconfig/fonts.conf"),
             hypr_config: home.join(".config/hypr"),
@@ -33,7 +35,7 @@ impl ThemePaths {
             self.current.clone(),
             self.current.join("theme"),
             self.current.join("theme.name"),
-            self.current.join("theme/colors.toml"),
+            self.colors.clone(),
             self.current.join("theme/shell.toml"),
             self.user_shell.clone(),
             self.fontconfig.clone(),
@@ -50,7 +52,7 @@ impl ThemePaths {
 
     // Run on a background thread; missing optional shell files mean Commons defaults, other errors propagate.
     pub fn load(&self, stop: Option<u32>, resolved_family: &str) -> io::Result<Theme> {
-        let colors = fs::read_to_string(self.current.join("theme/colors.toml"))?;
+        let colors = fs::read_to_string(&self.colors)?;
         let shell = optional(&self.current.join("theme/shell.toml"))?;
         let user = optional(&self.user_shell)?;
         Ok(Theme::resolve(

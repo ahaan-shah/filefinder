@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-columnsdrawn-test
+//@ pragma ShellId filefinder-columnsdrawn-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // Real ColumnsArea over a stub pane: the child slot of drawnNames names the folder under the cursor, so a folder holding only files draws no child and a cursor folder lists its peeked rows (tests/ui-captures-drops.sh waits on exactly this).
 ShellRoot {
@@ -77,9 +77,9 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 1200
         implicitHeight: 600
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
 
-        Flea.ColumnsArea {
+        Filefinder.ColumnsArea {
             id: area
             anchors.fill: parent
             pane: root.stubPane

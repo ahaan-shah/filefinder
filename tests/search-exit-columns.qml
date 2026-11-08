@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-search-exit-columns-test
+//@ pragma ShellId filefinder-search-exit-columns-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // Escape out of a live search in every view on the real Pane and backend, in case_searchnoblank's order, landing whole.
 ShellRoot {
@@ -105,12 +105,12 @@ ShellRoot {
         id: win
         implicitWidth: 1400
         implicitHeight: 800
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
     }
-    Flea.Backend { id: realBackend }
+    Filefinder.Backend { id: realBackend }
     Component {
         id: paneComponent
-        Flea.Pane {
+        Filefinder.Pane {
             width: 1400
             height: 800
             backend: realBackend
@@ -172,7 +172,7 @@ ShellRoot {
 
     function run(op) {
         if (op.open) {
-            Flea.ViewState.changeKey("view", "list")
+            Filefinder.ViewState.changeKey("view", "list")
             root.pane = paneComponent.createObject(win.contentItem)
             root.keys = Qt.createQmlObject("import QtTest; TestEvent {}", root.pane.listArea)
             root.pane.open(root.fixture)

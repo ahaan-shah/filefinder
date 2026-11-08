@@ -1,10 +1,10 @@
-//@ pragma ShellId flea-search-answered-test
+//@ pragma ShellId filefinder-search-answered-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
-import "flea/js/Search.js" as Search
-import "flea/js/Match.js" as Match
+import "filefinder" as Filefinder
+import "filefinder/js/Search.js" as Search
+import "filefinder/js/Match.js" as Match
 
 // A key struck in a live search changes only the strip: every row keeps drawing the query it answered until the next answer lands.
 ShellRoot {
@@ -78,12 +78,12 @@ ShellRoot {
         id: win
         implicitWidth: 1400
         implicitHeight: 800
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
     }
-    Flea.Backend { id: realBackend }
+    Filefinder.Backend { id: realBackend }
     Component {
         id: paneComponent
-        Flea.Pane {
+        Filefinder.Pane {
             width: 1400
             height: 800
             backend: realBackend
@@ -145,7 +145,7 @@ ShellRoot {
 
     function run(op) {
         if (op.open) {
-            Flea.ViewState.changeKey("view", "list")
+            Filefinder.ViewState.changeKey("view", "list")
             root.pane = paneComponent.createObject(win.contentItem)
             root.keys = Qt.createQmlObject("import QtTest; TestEvent {}", root.pane.listArea)
             realBackend.rows.connect(root.keep)

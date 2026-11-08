@@ -26,7 +26,7 @@ impl PrivateRoot {
         for _ in 0..PRIVATE_ATTEMPTS {
             let id = PRIVATE_SEQUENCE.fetch_add(1, Ordering::Relaxed);
             let path = parent.join(format!(
-                ".flea-work-tui-combine-preview-private-{}-{id}",
+                ".filefinder-work-tui-combine-preview-private-{}-{id}",
                 std::process::id()
             ));
             match std::fs::DirBuilder::new().mode(0o700).create(&path) {
@@ -235,7 +235,7 @@ fn render(
         .collect::<Vec<_>>();
     let sizes = ordered.iter().map(|s| s.size).collect::<Vec<_>>();
     let composition =
-        flea::ui_logic_op4::geometry::Composition::new(&sizes, &settings).map_err(Text::Key)?;
+        filefinder::ui_logic_op4::geometry::Composition::new(&sizes, &settings).map_err(Text::Key)?;
     if !native {
         return Ok(Reply {
             sizes,

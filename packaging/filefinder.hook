@@ -1,0 +1,11 @@
+# Issue 173: pacman cannot reach what filefinder --default and filefinder --picker wrote into each user's home, so it says how.
+[Trigger]
+Type = Package
+Operation = Remove
+Target = filefinder
+
+[Action]
+Description = Noting what Filefinder leaves in each user's config
+# Pre, because pacman reads its hooks again after the transaction, when this file is already gone.
+When = PreTransaction
+Exec = /usr/bin/printf %s\n "Filefinder: if you are removing Filefinder for good, its per-user settings from filefinder --default and filefinder --picker stay behind." "Filefinder: then each user undoes them with filefinder --default off and filefinder --picker off, which need Filefinder installed." "Filefinder: once Filefinder is gone, delete by hand what github.com/thisisgm/filefinder/blob/main/docs/install.md says pacman leaves behind."

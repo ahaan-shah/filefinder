@@ -45,7 +45,7 @@ impl From<Refusal> for Failure {
 fn damaged(detail: &str) -> Refusal {
     Refusal::changed(detail).logged()
 }
-// What GIO said and what Flea could not do with it stay in the log; a person reads one sentence.
+// What GIO said and what Filefinder could not do with it stay in the log; a person reads one sentence.
 fn unreadable(detail: impl Into<String>) -> Refusal {
     Refusal::new(Outcome::Unreadable, detail).logged()
 }

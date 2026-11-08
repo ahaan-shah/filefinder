@@ -2,10 +2,10 @@
 use super::jail::{self, Jailed};
 use super::plugins::{self, Env, Installed};
 use super::{mime, sandbox};
-use flea::jsondoc::Json;
-use flea::plugin_runtime::{protocol, Reply};
-use flea::ui_logic_mn2::plugins::mime_match;
-use flea::ui_logic_st2::manifest::{Invalid, Manifest};
+use filefinder::jsondoc::Json;
+use filefinder::plugin_runtime::{protocol, Reply};
+use filefinder::ui_logic_mn2::plugins::mime_match;
+use filefinder::ui_logic_st2::manifest::{Invalid, Manifest};
 use std::io::{BufRead, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::fs::DirBuilderExt;
@@ -68,8 +68,8 @@ fn root() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .map(|p| p.join("flea-plugin-preview"))
-        .unwrap_or_else(|| crate::userfile::cache_home().join("flea/plugin-preview"))
+        .map(|p| p.join("filefinder-plugin-preview"))
+        .unwrap_or_else(|| crate::userfile::cache_home().join("filefinder/plugin-preview"))
 }
 
 #[path = "pluginpreview_sandbox.rs"]
@@ -236,7 +236,7 @@ fn run(
     let work = Work::new(&limits.root)?;
     let mut jailed = spawn(&folder, &entry, input, &work.0, &[])?;
     let mut lines = vec![plugins::hello(env, manifest)];
-    lines.extend(request.as_ref().map(flea::ui_logic_st2::wire::compact));
+    lines.extend(request.as_ref().map(filefinder::ui_logic_st2::wire::compact));
     let answers = exchange(
         &mut jailed,
         lines,

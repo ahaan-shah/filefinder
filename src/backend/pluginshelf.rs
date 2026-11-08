@@ -1,8 +1,8 @@
 //! Shelf kinds use Omarchy's own plugin switch; the packaged pile retains its existing adapter.
 use super::plugins::{Env, Installed};
-use flea::jsondoc::Json;
-use flea::plugin_runtime::{protocol, Reply};
-use flea::ui_logic_st2::{manifest::Invalid, wire::Source};
+use filefinder::jsondoc::Json;
+use filefinder::plugin_runtime::{protocol, Reply};
+use filefinder::ui_logic_st2::{manifest::Invalid, wire::Source};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 

@@ -4,7 +4,7 @@ use crate::{uistate, uistore};
 
 pub fn command(args: &[String]) -> i32 {
     if args.len() != 3 {
-        eprintln!("flea: --favourites takes one JSON operation");
+        eprintln!("filefinder: --favourites takes one JSON operation");
         return 2;
     }
     let result = jsondoc::parse(&args[2])
@@ -23,7 +23,7 @@ pub fn command(args: &[String]) -> i32 {
             0
         }
         Err(error) => {
-            eprintln!("flea: {}", error);
+            eprintln!("filefinder: {}", error);
             2
         }
     }
@@ -115,6 +115,27 @@ pub fn changed(state: &Json, operation: &Json) -> Result<Json, String> {
             if !next.iter().any(|held| same_place(held, path)) {
                 next.push(record.clone());
             }
+        }
+        // filefinder: put a saved folder in a named section, or back under Favorites with no section.
+        Some("section") => {
+            if operation.get("expected").and_then(Json::as_array) != Some(current) {
+                return Err("Favorites changed in another window; try again.".into());
+            }
+            let index = index(operation, "index", next.len())?;
+            let section = operation
+                .get("section")
+                .and_then(Json::as_str)
+                .map(str::trim)
+                .filter(|name| !name.is_empty());
+            let record = next[index]
+                .as_object()
+                .ok_or("This favorite is damaged. Remove it instead.")?;
+            let mut record: Vec<(String, Json)> =
+                record.iter().filter(|(key, _)| key != "section").cloned().collect();
+            if let Some(section) = section {
+                record.push(("section".into(), Json::Str(section.into())));
+            }
+            next[index] = Json::Obj(record);
         }
         Some(action @ ("remove" | "move" | "rename")) => {
             if operation.get("expected").and_then(Json::as_array) != Some(current) {

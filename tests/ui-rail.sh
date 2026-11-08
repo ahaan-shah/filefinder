@@ -41,8 +41,8 @@ rail_path_box() {
     cat > "$rail_box/bin/lsblk" <<'SH'
 #!/usr/bin/env bash
 set -eu
-box=${FLEA_RAIL_BOX:?}
-[[ "$box" == /* && -f "$box/.flea-test-sandbox" ]] || exit 90
+box=${FILEFINDER_RAIL_BOX:?}
+[[ "$box" == /* && -f "$box/.filefinder-test-sandbox" ]] || exit 90
 cat "$box/lsblk.json"
 SH
     # Only the two calls this case owns are answered here; the trash count, the mount listing and the
@@ -52,8 +52,8 @@ SH
     cat > "$rail_box/bin/gio" <<SH
 #!/usr/bin/env bash
 set -eu
-box=\${FLEA_RAIL_BOX:?}
-[[ "\$box" == /* && -f "\$box/.flea-test-sandbox" ]] || exit 90
+box=\${FILEFINDER_RAIL_BOX:?}
+[[ "\$box" == /* && -f "\$box/.filefinder-test-sandbox" ]] || exit 90
 jq -cn --args '{args:\$ARGS.positional}' -- "\$@" >> "\$box/calls.jsonl"
 case "\$*" in
     "mount -d /dev/sdb1")
@@ -95,7 +95,7 @@ case_unmounted() (
     local rail_box="$fixture_root/unmounted" rail_dir="$fixture_root/unmounted/home"
     local index before stamp
     sandbox_scratch "$rail_box"
-    : > "$rail_box/.flea-test-sandbox" || fail 'rail: sandbox marker write failed'
+    : > "$rail_box/.filefinder-test-sandbox" || fail 'rail: sandbox marker write failed'
     mkdir -p "$rail_box/state" "$rail_box/config" "$rail_box/cache" "$rail_box/data" || fail 'rail: private directories failed'
     fixture_home_make "$rail_dir"
     : > "$rail_box/calls.jsonl"
@@ -103,27 +103,27 @@ case_unmounted() (
     rail_path_box
     export HOME="$rail_dir" XDG_STATE_HOME="$rail_box/state" XDG_CONFIG_HOME="$rail_box/config"
     export XDG_CACHE_HOME="$rail_box/cache" XDG_DATA_HOME="$rail_box/data"
-    export PATH="$rail_box/bin" FLEA_RAIL_BOX="$rail_box"
+    export PATH="$rail_box/bin" FILEFINDER_RAIL_BOX="$rail_box"
 
     echo "-- a 0.3.2 state file that stored the switch off reads on from the first 0.3.3 launch --"
-    # Written raw, because any write through flea --ui-state already carries 0.3.3's stamp.
-    local stored="$rail_box/state/flea/ui.json"
-    mkdir -m 700 "$rail_box/state/flea" || fail 'rail: private state directory failed'
+    # Written raw, because any write through filefinder --ui-state already carries 0.3.3's stamp.
+    local stored="$rail_box/state/filefinder/ui.json"
+    mkdir -m 700 "$rail_box/state/filefinder" || fail 'rail: private state directory failed'
     # A key off its default beside the switch, so a migration that reset the file reads differently from one that did not.
     printf '{"view":"list","keys":"default","density":"comfortable","places":{"showUnmounted":false}}\n' > "$stored" \
         || fail 'rail: the 0.3.2 state file could not be written'
     # The stamp this binary ships: a read prints it and writes nothing, so the launch still owes the migration.
-    stamp=$("$flea_bin" --ui-state | jq -r '.stateVersion') || fail 'rail: the shipped stamp could not be read'
+    stamp=$("$filefinder_bin" --ui-state | jq -r '.stateVersion') || fail 'rail: the shipped stamp could not be read'
     [[ "$stamp" =~ ^[0-9]+$ ]] || fail "rail: the shipped stamp reads as $stamp"
     launch "$rail_dir"
     rail_wait_entry false
     [[ "$(jq -c '[.places.showUnmounted, .stateVersion, .density]' "$stored")" == "[true,$stamp,\"comfortable\"]" ]] \
         || fail "rail: the launch did not write the migration down beside the file's own choice, ui.json holds $(jq -c '[.places.showUnmounted, .stateVersion, .density]' "$stored")"
     printf 'RAIL migrated=%s\n' "$(ipc deviceEntries | tr '\n' ' ')"
-    kill_flea
+    kill_filefinder
 
     echo "-- switched off after the migration, unmounted rows stay off the rail --"
-    "$flea_bin" --ui-state '{"places":{"showUnmounted":false}}' >/dev/null || fail 'rail: switch-off seed failed'
+    "$filefinder_bin" --ui-state '{"places":{"showUnmounted":false}}' >/dev/null || fail 'rail: switch-off seed failed'
     launch "$rail_dir"
     wait_rail 2
     settle
@@ -159,11 +159,11 @@ case_unmounted() (
     printf 'RAIL off-ctrl-e calls=%s\n' "$(rail_calls)"
     [[ "$(rail_calls)" == '["mount -u '"$rail_box"'/mnt/Archive"]' ]] \
         || fail "rail: Ctrl+E ran $(rail_calls)"
-    kill_flea
+    kill_filefinder
 
     echo "-- and with the rail hidden, Ctrl+E from a listing inside the volume releases it through its own host --"
     # The double's 0.3 s stands in for gio's latency: a host unloaded at once would kill the unmount before it finished.
-    "$flea_bin" --ui-state '{"places":{"showUnmounted":false,"rail":"hidden"}}' >/dev/null || fail 'rail: hidden-rail seed failed'
+    "$filefinder_bin" --ui-state '{"places":{"showUnmounted":false,"rail":"hidden"}}' >/dev/null || fail 'rail: hidden-rail seed failed'
     rail_listing "$rail_box/mnt/Archive"
     launch "$rail_box/mnt/Archive"
     wait_path "$rail_box/mnt/Archive"
@@ -178,13 +178,13 @@ case_unmounted() (
     printf 'RAIL hidden-ctrl-e calls=%s\n' "$(rail_calls)"
     [[ "$(rail_calls)" == '["mount -u '"$rail_box"'/mnt/Archive","mount -u '"$rail_box"'/mnt/Archive"]' ]] \
         || fail "rail: Ctrl+E with the rail hidden ran $(rail_calls)"
-    kill_flea
-    "$flea_bin" --ui-state '{"places":{"rail":"shown"}}' >/dev/null || fail 'rail: shown-rail seed failed'
+    kill_filefinder
+    "$filefinder_bin" --ui-state '{"places":{"rail":"shown"}}' >/dev/null || fail 'rail: shown-rail seed failed'
     # The Mount and Unmount checks below count only their own calls.
     : > "$rail_box/calls.jsonl"
 
     echo "-- switched on, the volume nothing mounted is a row of its own --"
-    "$flea_bin" --ui-state '{"places":{"showUnmounted":true}}' >/dev/null || fail 'rail: switch seed failed'
+    "$filefinder_bin" --ui-state '{"places":{"showUnmounted":true}}' >/dev/null || fail 'rail: switch seed failed'
     launch "$rail_dir"
     rail_wait_entry false
     printf 'RAIL on=%s\n' "$(ipc deviceEntries | tr '\n' ' ')"
@@ -237,13 +237,13 @@ case_unmounted() (
     # The board's second theme is not this harness's to shoot: launch() refuses a window painting
     # anything but the live theme, which is the guard that keeps a colour claim honest. The rail's
     # own squares are Theme.color.executable and muted, which tests/themes.sh sweeps on all 22.
-    kill_flea
+    kill_filefinder
 )
 
 # The window this case owns, floated so its width is this case's to set and nobody else's.
 sidebar_resize() {
     local width="$1" height="${2:-800}" addr
-    addr=$(xwdrag_addr "$(flea_pid)") || fail "sidebar: missing owned window"
+    addr=$(xwdrag_addr "$(filefinder_pid)") || fail "sidebar: missing owned window"
     hypr_window_resize "$addr" "$width" "$height" \
         || fail "sidebar: the window would not resize to $width"
     settle
@@ -296,11 +296,11 @@ case_sidebar() (
     : > "$dir/a.txt"
     : > "$dir/b.txt"
     seed_ui_state "$state" '{"view":"list"}'
-    stored="$state/flea/ui.json"
+    stored="$state/filefinder/ui.json"
 
     launch "$dir"
     wait_listing 2
-    addr=$(xwdrag_addr "$(flea_pid)") || fail "sidebar: missing owned window"
+    addr=$(xwdrag_addr "$(filefinder_pid)") || fail "sidebar: missing owned window"
     hypr_window_float "$addr" "on" || fail 'sidebar: the window would not float'
     settle
     sidebar_resize 1200
@@ -318,7 +318,7 @@ case_sidebar() (
     sidebar_stored hidden "$stored"
 
     echo "-- and it is remembered, because a state is not a setting --"
-    kill_flea
+    kill_filefinder
     launch "$dir"
     wait_listing 2
     sidebar_wait true
@@ -327,7 +327,7 @@ case_sidebar() (
     sidebar_stored shown "$stored"
 
     echo "-- directive 74: with auto-hide off a narrow window keeps the rail --"
-    addr=$(xwdrag_addr "$(flea_pid)") || fail "sidebar: missing owned window"
+    addr=$(xwdrag_addr "$(filefinder_pid)") || fail "sidebar: missing owned window"
     hypr_window_float "$addr" "on" || fail 'sidebar: the window would not float'
     settle
     sidebar_resize 1200
@@ -402,7 +402,7 @@ case_sidebar() (
     key -M ctrl -k b -m ctrl >/dev/null
     sidebar_wait false
     printf 'SIDEBAR autohide=ok remembered=%s\n' "$(jq -r '.places.rail' "$stored")"
-    kill_flea
+    kill_filefinder
 )
 
 # The two in-between eject sentences, "Ejecting ..." while gio is held and "Could not confirm ..." off one unreadable listing.
@@ -411,7 +411,7 @@ case_ejectlines() (
     local gio_log="$dir/gio.log" fixture_home="$fixture_root/ejectlines-home"
     local volume_row refusal seen attempt
     sandbox_scratch "$dir"
-    mkdir -p "$dir/bin" "$dir/mnt/FLEASTICK"
+    mkdir -p "$dir/bin" "$dir/mnt/FILEFINDERSTICK"
     : > "$dir/0-one.txt"
     : > "$dir/0-two.txt"
 
@@ -423,13 +423,13 @@ if [ -f "$dir/unreadable" ]; then
   printf 'not a listing\n'
   exit 0
 fi
-mp='"$dir/mnt/FLEASTICK"'
+mp='"$dir/mnt/FILEFINDERSTICK"'
 cat <<JSON
 {"blockdevices":[
 {"name":"nvme0n1","path":"/dev/nvme0n1","label":null,"mountpoints":[null],"rm":false,"size":"238.5G","type":"disk","model":"KBG40ZNS256G",
 "children":[{"name":"nvme0n1p1","path":"/dev/nvme0n1p1","label":null,"mountpoints":["/"],"rm":false,"size":"238.5G","type":"part","model":null}]},
 {"name":"sda","path":"/dev/sda","label":null,"mountpoints":[null],"rm":true,"size":"116.1G","type":"disk","model":"USB Flash Disk",
-"children":[{"name":"sda1","path":"/dev/sda1","label":"FLEASTICK","mountpoints":[\$mp],"rm":true,"size":"116.1G","type":"part","model":null,"fstype":"vfat"}]}]}
+"children":[{"name":"sda1","path":"/dev/sda1","label":"FILEFINDERSTICK","mountpoints":[\$mp],"rm":true,"size":"116.1G","type":"part","model":null,"fstype":"vfat"}]}]}
 JSON
 EOS
     chmod +x "$dir/bin/lsblk"
@@ -462,13 +462,13 @@ EOS
     launch "$dir"
     wait_listing 5
     for attempt in $(seq 1 100); do
-        [[ "$(ipc deviceEntries)" == *"FLEASTICK|device|volume|true"* ]] && break
+        [[ "$(ipc deviceEntries)" == *"FILEFINDERSTICK|device|volume|true"* ]] && break
         sleep 0.05
     done
-    [[ "$(ipc deviceEntries)" == *"FLEASTICK|device|volume|true"* ]] \
+    [[ "$(ipc deviceEntries)" == *"FILEFINDERSTICK|device|volume|true"* ]] \
         || fail "ejectlines: the stub volume never appeared live, got $(ipc deviceEntries)"
 
-    volume_row=$(rail_row_of FLEASTICK)
+    volume_row=$(rail_row_of FILEFINDERSTICK)
 
     # Held open: the Ejecting line stands while gio waits on the release flag.
     : > "$dir/hold"
@@ -483,13 +483,13 @@ EOS
     done
     [[ "$(grep -c '^mount -e ' "$gio_log")" == "1" ]] \
         || fail "ejectlines: the held Eject never reached gio, log is: $(cat "$gio_log")"
-    wait_message "Ejecting FLEASTICK. Do not unplug it yet."
+    wait_message "Ejecting FILEFINDERSTICK. Do not unplug it yet."
     printf 'EJECTLINES ejecting message=%q\n' "$(ipc lastMessage)"
     shot eject-ejecting
     : > "$dir/release"
 
     # Released, gio exits 0 over the still-mounted volume, so the refusal ends the leg.
-    refusal="FLEASTICK is still mounted; close what is using it."
+    refusal="FILEFINDERSTICK is still mounted; close what is using it."
     seen=""
     for attempt in $(seq 1 250); do
         seen=$(ipc lastMessage)
@@ -499,7 +499,7 @@ EOS
     [[ "$seen" == "$refusal" ]] || fail "ejectlines: the held leg never refused, last said: $seen"
 
     # Unreadable: every listing after gio exits is no listing, so the 15 s verdict wait ends in the unconfirmed sentence.
-    volume_row=$(rail_row_of FLEASTICK)
+    volume_row=$(rail_row_of FILEFINDERSTICK)
     click_rail_row "$volume_row" right
     settle
     [[ "$(ipc contextMenuVisible)" == "true" ]] || fail "ejectlines: right click opened no menu on the volume"
@@ -511,7 +511,7 @@ EOS
     done
     [[ "$(grep -c '^mount -e ' "$gio_log")" == "2" ]] \
         || fail "ejectlines: the second Eject never reached gio, log is: $(cat "$gio_log")"
-    wait_message "Could not confirm FLEASTICK was ejected; do not unplug it yet."
+    wait_message "Could not confirm FILEFINDERSTICK was ejected; do not unplug it yet."
     printf 'EJECTLINES unconfirmed message=%q\n' "$(ipc lastMessage)"
     shot eject-unconfirmed
     rm -f "$dir/unreadable"
@@ -526,7 +526,7 @@ EOS
         || fail "ejectlines: expected exactly two ejects, log is: $(cat "$gio_log")"
 
     printf 'EJECTLINES ejecting=ok unconfirmed=ok no-force=ok\n'
-    kill_flea
+    kill_filefinder
     sandbox_remove "$fixture_home"
 )
 
@@ -570,7 +570,7 @@ EOS
     key -k Escape >/dev/null
     settle
     printf 'RAIL-LOCKED label=%s menu=ok\n' "$label"
-    kill_flea
+    kill_filefinder
 )
 
 # The mark hover, the kernel network rows with their menus and the composite rail, from fed mountinfo lines; nothing is mounted.
@@ -579,7 +579,7 @@ case_kernelrows() (
     local gio_log="$dir/gio.log" fixture_home="$fixture_root/kernelrows-home"
     local attempt idx centre dets dxdy dx dy cx cy wx wy ww wh feed feed_result nets devs label hovered
     sandbox_scratch "$dir"
-    mkdir -p "$dir/bin" "$dir/mnt/FLEASTICK" "$dir/mnt/BACKUP" "$dir/mnt/nas" "$dir/mnt/nfs"
+    mkdir -p "$dir/bin" "$dir/mnt/FILEFINDERSTICK" "$dir/mnt/BACKUP" "$dir/mnt/nas" "$dir/mnt/nfs"
     : > "$dir/0-one.txt"
     : > "$dir/0-two.txt"
 
@@ -587,13 +587,13 @@ case_kernelrows() (
     # The device stub of case_eject plus a second marked removable drive and one unmounted drive.
     cat > "$dir/bin/lsblk" <<EOS
 #!/bin/sh
-mp='"$dir/mnt/FLEASTICK"'
+mp='"$dir/mnt/FILEFINDERSTICK"'
 cat <<JSON
 {"blockdevices":[
 {"name":"nvme0n1","path":"/dev/nvme0n1","label":null,"mountpoints":[null],"rm":false,"size":"238.5G","type":"disk","model":"KBG40ZNS256G",
 "children":[{"name":"nvme0n1p1","path":"/dev/nvme0n1p1","label":null,"mountpoints":["/"],"rm":false,"size":"238.5G","type":"part","model":null}]},
 {"name":"sda","path":"/dev/sda","label":null,"mountpoints":[null],"rm":true,"size":"116.1G","type":"disk","model":"USB Flash Disk",
-"children":[{"name":"sda1","path":"/dev/sda1","label":"FLEASTICK","mountpoints":[\$mp],"rm":true,"size":"116.1G","type":"part","model":null,"fstype":"vfat"},
+"children":[{"name":"sda1","path":"/dev/sda1","label":"FILEFINDERSTICK","mountpoints":[\$mp],"rm":true,"size":"116.1G","type":"part","model":null,"fstype":"vfat"},
 {"name":"sda2","path":"/dev/sda2","label":"SPARE","mountpoints":[null],"rm":true,"size":"8.0G","type":"part","model":null,"fstype":"vfat"}]},
 {"name":"sdc","path":"/dev/sdc","label":null,"mountpoints":[null],"rm":true,"size":"64.0G","type":"disk","model":"Backup Disk",
 "children":[{"name":"sdc1","path":"/dev/sdc1","label":"BACKUP","mountpoints":["$dir/mnt/BACKUP"],"rm":true,"size":"64.0G","type":"part","model":null,"fstype":"vfat"}]}]}
@@ -616,11 +616,11 @@ EOS
     wait_listing 5
     for attempt in $(seq 1 100); do
         devs=$(ipc deviceEntries)
-        [[ "$devs" == *"FLEASTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] && break
+        [[ "$devs" == *"FILEFINDERSTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] && break
         sleep 0.05
     done
     devs=$(ipc deviceEntries)
-    [[ "$devs" == *"FLEASTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] \
+    [[ "$devs" == *"FILEFINDERSTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] \
         || fail "kernelrows: the stub devices never appeared live, got $devs"
     for attempt in $(seq 1 200); do
         [[ "$(ipc networkBuilt)" == "true" ]] && break
@@ -631,9 +631,9 @@ EOS
     # The pointer glides to the slot centre railDetails gives, and railMarkHovered must read true before the shot.
     command -v ydotool >/dev/null || fail "kernelrows: no ydotool on PATH, so the mark cannot be hovered"
     [[ -S "${XDG_RUNTIME_DIR:-}/.ydotool_socket" ]] || fail "kernelrows: no ydotool socket, so the mark cannot be hovered"
-    ipc railEntries | jq -e '[.[] | select(.label == "FLEASTICK" and .group == "device" and .kind == "volume" and .mounted == true and .removable == true)] | length == 1' >/dev/null \
-        || fail "kernelrows: FLEASTICK is not a mounted removable volume, entries $(ipc railEntries | jq -c 'map({label,mounted,removable})')"
-    idx=$(rail_row_of FLEASTICK)
+    ipc railEntries | jq -e '[.[] | select(.label == "FILEFINDERSTICK" and .group == "device" and .kind == "volume" and .mounted == true and .removable == true)] | length == 1' >/dev/null \
+        || fail "kernelrows: FILEFINDERSTICK is not a mounted removable volume, entries $(ipc railEntries | jq -c 'map({label,mounted,removable})')"
+    idx=$(rail_row_of FILEFINDERSTICK)
     centre=$(ipc railRowCentre "$idx")
     [[ -n "$centre" ]] || fail "kernelrows: rail row $idx has no on-screen centre"
     dets=$(ipc railDetails)
@@ -697,16 +697,16 @@ EOS
     devs=$(ipc deviceEntries)
     [[ "$nets" == *"nas|network|share|true"* && "$nets" == *"nfs|network|share|true"* && "$nets" == *"gdrive|network|share|true"* ]] \
         || fail "kernelrows: the composite lost a network row: $nets"
-    [[ "$devs" == *"FLEASTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] \
+    [[ "$devs" == *"FILEFINDERSTICK|device|volume|true"* && "$devs" == *"BACKUP|device|volume|true"* && "$devs" == *"SPARE|device|volume|false"* ]] \
         || fail "kernelrows: the composite lost a device row: $devs"
     dets=$(ipc railDetails)
-    for label in nas nfs gdrive FLEASTICK BACKUP SPARE; do
+    for label in nas nfs gdrive FILEFINDERSTICK BACKUP SPARE; do
         [[ "$(jq -r --arg l "$label" '[.rows[] | select(.label == $l and .indicatorVisible == true)] | length' <<< "$dets")" == "1" ]] \
             || fail "kernelrows: the composite lost the mark slot on $label"
     done
     shot rail-composite
 
     printf 'KERNELROWS hover=ok cifs=ok nfs=ok rclone=ok composite=ok\n'
-    kill_flea
+    kill_filefinder
     sandbox_remove "$fixture_home"
 )

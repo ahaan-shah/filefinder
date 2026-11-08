@@ -3,12 +3,12 @@ use super::opsdispatch::{forget_pending, Ops, SlowClaim};
 use super::opsreq::{renamed_line, OpMsg};
 use super::proto::error_line;
 use super::undo::{Entry, Journal, Step};
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::io::Write;
 use std::path::PathBuf;
 use std::time::Duration;
 
-pub(crate) type Outcome = Result<(PathBuf, Vec<Step>), FleaError>;
+pub(crate) type Outcome = Result<(PathBuf, Vec<Step>), FilefinderError>;
 
 // The placeholder records every journal mutation while its history belongs to the publisher.
 pub(crate) enum Publication {

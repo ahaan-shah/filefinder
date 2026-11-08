@@ -84,6 +84,26 @@ pub fn places_rows(state: &State<'_>) -> Vec<Row> {
             ..Row::new(Kind::Favourite, label)
         });
     }
+    // filefinder: every built-in Places row can be hidden, and saved folders can live in named sections.
+    let hidden = crate::ui_logic_pl4::sections::hidden_places(data);
+    let dirs = std::fs::read_to_string(std::path::Path::new(state.home).join(".config/user-dirs.dirs")).unwrap_or_default();
+    let homes = if state.home.is_empty() { Vec::new() } else { crate::ui_logic_pl4::places::home_entries(state.home, &dirs, |_| "folder") };
+    let shown: Vec<_> = homes.iter().filter(|e| e.label_key != "places.row.home").collect();
+    if !shown.is_empty() {
+        out.push(Row::group("settings.group.sidebar_places"));
+        for entry in shown {
+            let label = if entry.label_key.is_empty() { Text::Data(entry.label.clone()) } else { Text::Key(entry.label_key) };
+            out.push(Row { id: format!("place:{}", entry.path), glyph: "folder", on: !hidden.contains(&entry.path),
+                ..Row::new(Kind::Check, label) });
+        }
+    }
+    out.push(Row { id: "newSection".into(), action: "newSection", value: Text::Key("settings.places.new_section"), ..Row::group("settings.group.sections") });
+    for name in crate::ui_logic_pl4::sections::section_names(data) {
+        out.push(Row { id: format!("renameSection:{name}"), glyph: "folder", value: Text::Key("settings.places.rename"),
+            ..Row::new(Kind::Action, Text::Data(name.clone())) });
+        out.push(Row { id: format!("deleteSection:{name}"), glyph: "trash", value: Text::Key("settings.places.delete_section"),
+            ..Row::new(Kind::Action, Text::Data(format!("{name}: remove section"))) });
+    }
     out.push(Row::group("settings.group.built_in"));
     // The last field is what a key the file never stored reads as.
     let builtins = [("showHome", "settings.places.home", "house", true), ("showRecent", "settings.places.recent", "history", false),

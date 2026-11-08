@@ -1,7 +1,7 @@
 import QtQuick
 Item {
     IpcHandler {
-        target: "fleapicker"
+        target: "filefinderpicker"
         function ready(): bool { return true }
     }
 }

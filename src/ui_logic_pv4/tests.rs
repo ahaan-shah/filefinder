@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 // English from the source catalog alone: no Omarchy roster and no language file, so nothing is written.
 pub(super) fn english() -> I18n {
-    let none = PathBuf::from("/nonexistent/flea-pv4");
+    let none = PathBuf::from("/nonexistent/filefinder-pv4");
     I18n::load(Paths { omarchy: none.clone(), language_file: none, catalogs: vec![crate::i18n::test_catalogs::english_only()] })
 }
 
@@ -180,8 +180,8 @@ fn a_ready_reply_parses_its_facts_slicer_plates_and_unknowns() {
 
 #[test]
 fn failed_and_cancelled_replies_keep_only_what_the_view_needs() {
-    let failed = wire::parse(r#"{"t":"model3d","slot":"look","token":3,"state":"failed","message":"This file cannot be previewed.","reason":"flea: truncated ASCII STL solid"}"#).unwrap();
-    assert_eq!(failed.state, State::Failed { reason: "flea: truncated ASCII STL solid".into() });
+    let failed = wire::parse(r#"{"t":"model3d","slot":"look","token":3,"state":"failed","message":"This file cannot be previewed.","reason":"filefinder: truncated ASCII STL solid"}"#).unwrap();
+    assert_eq!(failed.state, State::Failed { reason: "filefinder: truncated ASCII STL solid".into() });
     let cancelled = wire::parse(r#"{"t":"model3d","slot":"look","token":4,"state":"cancelled"}"#).unwrap();
     assert_eq!((cancelled.token, cancelled.state), (4, State::Cancelled));
 }

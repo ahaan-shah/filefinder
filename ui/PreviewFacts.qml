@@ -1,5 +1,5 @@
 import QtQuick
-import "." as Flea
+import "." as Filefinder
 
 // What the preview column states under the name: a tall kind's one compact line, or the table of every fact.
 Item {
@@ -12,7 +12,7 @@ Item {
 
     height: root.compact ? factsLine.height : factsTable.height
 
-    Flea.PreviewFactsLine {
+    Filefinder.PreviewFactsLine {
         id: factsLine
         width: root.width
         visible: root.compact
@@ -21,7 +21,7 @@ Item {
     }
 
     // An empty model while the line shows, so the hidden table builds no row.
-    Flea.FactsTable {
+    Filefinder.FactsTable {
         id: factsTable
         width: root.width
         visible: !root.compact

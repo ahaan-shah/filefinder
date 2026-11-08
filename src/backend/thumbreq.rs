@@ -55,7 +55,7 @@ pub(crate) fn thumb_rows(
                 }
                 let declared = crate::backend::meta::thumbnailable(mode).then(|| {
                     tb.mime.lookup(name).filter(|m| tb.thumbs.for_mime(m, &tb.aliases).is_some()).map(str::to_string)
-                        .or_else(|| super::model3d::embedded_thumbnail_supported(name).then(|| "model/x-flea-3d".to_string()))
+                        .or_else(|| super::model3d::embedded_thumbnail_supported(name).then(|| "model/x-filefinder-3d".to_string()))
                 }).flatten();
                 let mime = match declared {
                     None => {
@@ -102,7 +102,7 @@ pub(crate) fn thumb_rows(
                 .lookup(&name)
                 .filter(|m| tb.thumbs.for_mime(m, &tb.aliases).is_some())
                 .map(str::to_string)
-                .or_else(|| super::model3d::embedded_thumbnail_supported(&name).then(|| "model/x-flea-3d".to_string()))
+                .or_else(|| super::model3d::embedded_thumbnail_supported(&name).then(|| "model/x-filefinder-3d".to_string()))
         });
         let mime = match declared {
             // corner: a row no thumbnailer declares is answered at once and never queued, see AGENTS.md.
@@ -226,7 +226,7 @@ fn trace_line(t: &Trace) {
     let exited = if t.exited.is_zero() { whole } else { t.exited };
     let ms = |d: Duration| d.as_secs_f64() * 1000.0;
     eprintln!(
-        "flea: trace row={} depth={} queued={:.2} setup={:.2} child={:.2} after={:.2} total={:.2}",
+        "filefinder: trace row={} depth={} queued={:.2} setup={:.2} child={:.2} after={:.2} total={:.2}",
         t.row, t.depth, ms(t.popped), ms(spawned.saturating_sub(t.popped)),
         ms(exited.saturating_sub(spawned)), ms(whole.saturating_sub(exited)), ms(whole)
     );

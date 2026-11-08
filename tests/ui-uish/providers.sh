@@ -208,7 +208,7 @@ EOS
         || fail "sharebrowser: a mount that genuinely failed navigated to $(ipc path)"
 
     printf 'SHAREBROWSER list=ok escape=ok mount-open=ok already-mounted-quirk=ok mount-failure=ok\n'
-    kill_flea
+    kill_filefinder
     sandbox_remove "$fixture_home"; sandbox_remove "$share1_dir"; sandbox_remove "$share2_dir"
 }
 
@@ -231,8 +231,8 @@ case_taildrop() (
 #!/usr/bin/env bash
 set -eu
 [[ "${1:-}" == open ]] || exec /usr/bin/gio "$@"
-box=${FLEA_PROVIDERS_BOX:?}
-[[ "$box" == /* && -f "$box/.flea-test-sandbox" ]] || exit 90
+box=${FILEFINDER_PROVIDERS_BOX:?}
+[[ "$box" == /* && -f "$box/.filefinder-test-sandbox" ]] || exit 90
 log=$(realpath -m -- "$box/calls.jsonl")
 [[ "$log" == "$box/"* && "$log" != "$box" ]] || exit 91
 jq -cn --arg helper gio --args '{helper:$helper,args:$ARGS.positional}' -- "$@" >> "$log"
@@ -242,8 +242,8 @@ EOS
     providers_install omarchy-tailscale-send yes
     export HOME="$menu_box/home" XDG_STATE_HOME="$menu_box/state" XDG_CONFIG_HOME="$menu_box/config"
     export XDG_CACHE_HOME="$menu_box/cache" XDG_DATA_HOME="$menu_box/data"
-    export PATH="$menu_box/open-bin:$menu_box/bin" FLEA_PROVIDERS_BOX="$menu_box"
-    "$flea_bin" --ui-state '{"view":"list","keys":"default","menu":{"hidden":[]}}' >/dev/null \
+    export PATH="$menu_box/open-bin:$menu_box/bin" FILEFINDER_PROVIDERS_BOX="$menu_box"
+    "$filefinder_bin" --ui-state '{"view":"list","keys":"default","menu":{"hidden":[]}}' >/dev/null \
         || fail 'taildrop: private settings seed failed'
     launch "$menu_dir"
     wait_listing 3
@@ -297,8 +297,8 @@ case_providers() (
     providers_fixture
     trap 'providers_cleanup || exit 1' EXIT
     export HOME="$menu_box/home" XDG_STATE_HOME="$menu_box/state" XDG_CONFIG_HOME="$menu_box/config"
-    export XDG_CACHE_HOME="$menu_box/cache" XDG_DATA_HOME="$menu_box/data" PATH="$menu_box/bin" FLEA_PROVIDERS_BOX="$menu_box"
-    "$flea_bin" --ui-state '{"view":"list","keys":"default","menu":{"hidden":[]}}' >/dev/null || fail 'providers: private settings seed failed'
+    export XDG_CACHE_HOME="$menu_box/cache" XDG_DATA_HOME="$menu_box/data" PATH="$menu_box/bin" FILEFINDER_PROVIDERS_BOX="$menu_box"
+    "$filefinder_bin" --ui-state '{"view":"list","keys":"default","menu":{"hidden":[]}}' >/dev/null || fail 'providers: private settings seed failed'
     launch "$menu_dir"
     wait_listing 2
     menus_expect listInFlight '. == false' 'provider fixture initial listing settles'

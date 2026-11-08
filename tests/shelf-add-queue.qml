@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-shelf-add-queue-test
+//@ pragma ShellId filefinder-shelf-add-queue-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // tests/shelf-add-queue.sh harness: a second shelf add while one runs waits its turn.
 ShellRoot {
@@ -67,7 +67,7 @@ ShellRoot {
         implicitHeight: 480
         color: "#303030"
 
-        Flea.PaneMenuActions {
+        Filefinder.PaneMenuActions {
             id: actions
             pane: stubPane
         }

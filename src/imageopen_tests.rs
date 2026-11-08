@@ -3,7 +3,7 @@ use std::os::unix::fs::PermissionsExt;
 
 #[test]
 fn image_open_child() {
-    if let Ok(line) = std::env::var("FLEA_TEST_IMAGES") {
+    if let Ok(line) = std::env::var("FILEFINDER_TEST_IMAGES") {
         std::process::exit(crate::open::open_many(&crate::json::field_str_array(
             &line, "paths",
         )));
@@ -20,7 +20,7 @@ fn handoff(exec: &str, first_body: &str, mime: &str) -> (std::process::Output, S
         std::fs::set_permissions(&first, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let log = dir.path().join("handoff.log");
-    let stub = dir.script("gio", "#!/bin/sh\ncase \"$1\" in\ninfo) printf '  standard::content-type: %s\\n' \"$FLEA_TEST_MIME\";;\nmime) printf \"Default application for '%s': viewer.desktop\\n\" \"$2\";;\nopen|launch) printf '%s\\n' \"$@\" >> \"$FLEA_TEST_LOG\";;\nesac\n");
+    let stub = dir.script("gio", "#!/bin/sh\ncase \"$1\" in\ninfo) printf '  standard::content-type: %s\\n' \"$FILEFINDER_TEST_MIME\";;\nmime) printf \"Default application for '%s': viewer.desktop\\n\" \"$2\";;\nopen|launch) printf '%s\\n' \"$@\" >> \"$FILEFINDER_TEST_LOG\";;\nesac\n");
     let paths = format!(
         r#"{{"paths":["{}","{}"]}}"#,
         crate::json::escape(&first.to_string_lossy()),
@@ -39,9 +39,9 @@ fn handoff(exec: &str, first_body: &str, mime: &str) -> (std::process::Output, S
             "--nocapture",
             "--test-threads=1",
         ])
-        .env("FLEA_TEST_IMAGES", paths)
-        .env("FLEA_TEST_MIME", mime)
-        .env("FLEA_TEST_LOG", &log)
+        .env("FILEFINDER_TEST_IMAGES", paths)
+        .env("FILEFINDER_TEST_MIME", mime)
+        .env("FILEFINDER_TEST_LOG", &log)
         .env(
             "PATH",
             format!("{}:/usr/bin:/bin", stub.parent().unwrap().display()),

@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-columnspeekgate-test
+//@ pragma ShellId filefinder-columnspeekgate-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // e39 neighbour gate over the real ColumnsArea: width/path steps ask the parent first time; root and hidden views ask nothing.
 ShellRoot {
@@ -73,9 +73,9 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 1200
         implicitHeight: 600
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
 
-        Flea.ColumnsArea {
+        Filefinder.ColumnsArea {
             id: area
             width: 800
             height: 600

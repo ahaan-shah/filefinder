@@ -1,4 +1,4 @@
-//@ pragma ShellId flea-slowsource-load-test
+//@ pragma ShellId filefinder-slowsource-load-test
 
 import QtQuick
 import Quickshell

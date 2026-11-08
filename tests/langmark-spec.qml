@@ -1,7 +1,7 @@
 // Language-mark reference sheet; tests/langmarks3.sh builds it offscreen through the original symlink harness.
 import Quickshell
 import QtQuick
-import "." as Flea
+import "." as Filefinder
 import "js/LangMarks.js" as LangMarks
 import "js/Density.js" as Density
 
@@ -13,10 +13,10 @@ ShellRoot {
         implicitHeight: 560
         visible: true
         title: "langmarks-spec"
-        color: Flea.Theme.color.background
+        color: Filefinder.Theme.color.background
 
         // The same three inks ui/Row.qml binds its mark to: dim at rest, foreground lifted.
-        readonly property color restInk: Flea.Theme.color.metadataFrame
+        readonly property color restInk: Filefinder.Theme.color.metadataFrame
         readonly property var files: ["main.rs", "app.py", "index.js", "README.md", "Dockerfile"]
 
         Column {
@@ -27,19 +27,19 @@ ShellRoot {
             // A folder row keeps its kind glyph; every other row below replaces it with a logo.
             Row {
                 spacing: 12
-                Text { width: 140; text: "folder"; color: Flea.Theme.color.muted; font.pixelSize: Flea.Theme.font.caption; textFormat: Text.PlainText }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "folder"; color: win.restInk }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "folder"; color: Flea.Theme.color.foreground }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "folder"; color: Flea.Theme.color.foreground }
+                Text { width: 140; text: "folder"; color: Filefinder.Theme.color.muted; font.pixelSize: Filefinder.Theme.font.caption; textFormat: Text.PlainText }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "folder"; color: win.restInk }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "folder"; color: Filefinder.Theme.color.foreground }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "folder"; color: Filefinder.Theme.color.foreground }
             }
 
             // An unmapped file keeps its kind glyph too.
             Row {
                 spacing: 12
-                Text { width: 140; text: "notes.txt"; color: Flea.Theme.color.muted; font.pixelSize: Flea.Theme.font.caption; textFormat: Text.PlainText }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "file-text"; color: win.restInk }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "file-text"; color: Flea.Theme.color.foreground }
-                Flea.Glyph { width: Flea.Theme.markSize; height: Flea.Theme.markSize; name: "file-text"; color: Flea.Theme.color.foreground }
+                Text { width: 140; text: "notes.txt"; color: Filefinder.Theme.color.muted; font.pixelSize: Filefinder.Theme.font.caption; textFormat: Text.PlainText }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "file-text"; color: win.restInk }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "file-text"; color: Filefinder.Theme.color.foreground }
+                Filefinder.Glyph { width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize; name: "file-text"; color: Filefinder.Theme.color.foreground }
             }
 
             Repeater {
@@ -47,21 +47,21 @@ ShellRoot {
                 Row {
                     required property string modelData
                     spacing: 12
-                    Text { width: 140; text: parent.modelData; color: Flea.Theme.color.muted; font.pixelSize: Flea.Theme.font.caption; textFormat: Text.PlainText }
-                    Flea.LangMark {
-                        width: Flea.Theme.markSize; height: Flea.Theme.markSize
-                        maxSize: Flea.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
-                        color: win.restInk; strokeWidth: Flea.Theme.strokeWidth
+                    Text { width: 140; text: parent.modelData; color: Filefinder.Theme.color.muted; font.pixelSize: Filefinder.Theme.font.caption; textFormat: Text.PlainText }
+                    Filefinder.LangMark {
+                        width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize
+                        maxSize: Filefinder.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
+                        color: win.restInk; strokeWidth: Filefinder.Theme.strokeWidth
                     }
-                    Flea.LangMark {
-                        width: Flea.Theme.markSize; height: Flea.Theme.markSize
-                        maxSize: Flea.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
-                        color: Flea.Theme.color.foreground; strokeWidth: Flea.Theme.strokeWidth
+                    Filefinder.LangMark {
+                        width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize
+                        maxSize: Filefinder.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
+                        color: Filefinder.Theme.color.foreground; strokeWidth: Filefinder.Theme.strokeWidth
                     }
-                    Flea.LangMark {
-                        width: Flea.Theme.markSize; height: Flea.Theme.markSize
-                        maxSize: Flea.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
-                        color: Flea.Theme.color.foreground; strokeWidth: Flea.Theme.strokeWidth
+                    Filefinder.LangMark {
+                        width: Filefinder.Theme.markSize; height: Filefinder.Theme.markSize
+                        maxSize: Filefinder.Theme.markSize; slug: LangMarks.slugForFile(parent.modelData)
+                        color: Filefinder.Theme.color.foreground; strokeWidth: Filefinder.Theme.strokeWidth
                     }
                 }
             }
@@ -69,11 +69,11 @@ ShellRoot {
             // One grid cell at the Medium tile's grid mark size, muted as the tile's glyph.
             Row {
                 spacing: 12
-                Text { width: 140; text: "grid main.rs"; color: Flea.Theme.color.muted; font.pixelSize: Flea.Theme.font.caption; textFormat: Text.PlainText }
-                Flea.LangMark {
+                Text { width: 140; text: "grid main.rs"; color: Filefinder.Theme.color.muted; font.pixelSize: Filefinder.Theme.font.caption; textFormat: Text.PlainText }
+                Filefinder.LangMark {
                     width: 64; height: 64
                     maxSize: Density.glyphCap(64); slug: "rust"
-                    color: Flea.Theme.color.mutedFrame; strokeWidth: Flea.Theme.strokeWidth
+                    color: Filefinder.Theme.color.mutedFrame; strokeWidth: Filefinder.Theme.strokeWidth
                 }
             }
         }

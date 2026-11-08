@@ -1,21 +1,21 @@
 # Maintainer: GM <gianmarcomorales@icloud.com>
 
-pkgname=flea
+pkgname=filefinder
 pkgver=0.3.12
 pkgrel=2
 pkgdesc='Fast, keyboard-first file manager for Omarchy'
 arch=('x86_64' 'aarch64')
-url='https://github.com/thisisgm/flea'
+url='https://github.com/thisisgm/filefinder'
 license=('Apache-2.0' 'BSD-2-Clause' 'BSD-3-Clause' 'CC0-1.0' 'ISC' 'MIT' 'MPL-2.0' 'Unicode-3.0' 'Zlib')
 
 depends=(
   'bat'                # colours code previews
   'bubblewrap'         # sandboxes thumbnailers, archive tools and previews
-  'expect'             # runs tools/flea-gio-auth, which answers one GIO mount password prompt
-  'fontconfig'         # libfontconfig, linked by flea-gui
+  'expect'             # runs tools/filefinder-gio-auth, which answers one GIO mount password prompt
+  'fontconfig'         # libfontconfig, linked by filefinder-gui
   'gcc-libs'           # libgcc_s, linked by both binaries
-  'gdk-pixbuf2'        # libgdk_pixbuf, linked by flea-gui for photo previews
-  'glib2'              # gio, and the libglib and libgobject flea-gui links
+  'gdk-pixbuf2'        # libgdk_pixbuf, linked by filefinder-gui for photo previews
+  'glib2'              # gio, and the libglib and libgobject filefinder-gui links
   'glibc'              # libc and libm, linked by both binaries
   'gvfs'               # trash://, network and device locations through gio
   'gvfs-afc'           # iPhone files, through usbmuxd
@@ -26,30 +26,30 @@ depends=(
   'gvfs-smb'           # SMB shares
   'hicolor-icon-theme' # owns the directory the desktop icon is installed into
   'jq'                 # formats JSON previews
-  'libglvnd'           # libEGL, which flea-gui loads for its OpenGL renderer fallback
+  'libglvnd'           # libEGL, which filefinder-gui loads for its OpenGL renderer fallback
   'libheif'            # GPUI HEIC and AVIF photo decoding
-  'libxcb'             # linked by flea-gui for X11 windows
-  'libxkbcommon'       # keyboard maps, linked by flea-gui
-  'libxkbcommon-x11'   # X11 keyboard maps, linked by flea-gui
+  'libxcb'             # linked by filefinder-gui for X11 windows
+  'libxkbcommon'       # keyboard maps, linked by filefinder-gui
+  'libxkbcommon-x11'   # X11 keyboard maps, linked by filefinder-gui
   'mpv'                # libmpv.so.2 for the jailed GPUI audio/video decoder
   'omarchy'            # desktop integration and the optional Omarchy bar shelf plugin
-  'poppler-glib'       # PDF previews, which flea-gui loads at runtime
-  'python'             # runs tools/flea-portal and tools/flea-filemanager1, which D-Bus activates
+  'poppler-glib'       # PDF previews, which filefinder-gui loads at runtime
+  'python'             # runs tools/filefinder-portal and tools/filefinder-filemanager1, which D-Bus activates
   'python-gobject'     # the D-Bus binding those two services answer with
-  'quickjs-ng'         # qjs, which flea --figure-helper runs for Markdown maths and diagrams
-  'qt6-declarative'    # HTML preview helper (src/backend/htmlreq.rs) until flea-html lands
-  'qt6-webengine'      # HTML preview helper (src/backend/htmlreq.rs) until flea-html lands
+  'quickjs-ng'         # qjs, which filefinder --figure-helper runs for Markdown maths and diagrams
+  'qt6-declarative'    # HTML preview helper (src/backend/htmlreq.rs) until filefinder-html lands
+  'qt6-webengine'      # HTML preview helper (src/backend/htmlreq.rs) until filefinder-html lands
   'ripgrep'            # searches file contents through the jailed rg worker
-  'shared-mime-info'   # the MIME database Flea reads file types from
+  'shared-mime-info'   # the MIME database Filefinder reads file types from
   'udisks2'            # udisksctl, for unlocking and the relock after unmount
   'usbmuxd'            # the iPhone connection gvfs-afc talks to
   'util-linux'         # prlimit, which the sandboxes need beside bubblewrap
   'vulkan-driver'      # a usable Vulkan ICD for the renderer
   'vulkan-icd-loader'  # libvulkan, which the renderer loads at runtime
-  'wayland'            # libwayland-client and libwayland-egl, which flea-gui loads at runtime
+  'wayland'            # libwayland-client and libwayland-egl, which filefinder-gui loads at runtime
   'wl-clipboard'       # wl-copy, for Copy Path
-  'xdg-terminal-exec'  # what flea --terminal runs
-  'xdg-utils'          # xdg-mime, which flea --default sets the folder handler with
+  'xdg-terminal-exec'  # what filefinder --terminal runs
+  'xdg-utils'          # xdg-mime, which filefinder --default sets the folder handler with
 )
 # git fetches the pinned GPUI fork in prepare(), and pkgconf locates its system libraries.
 makedepends=('cargo' 'git' 'pkgconf')
@@ -66,9 +66,9 @@ optdepends=(
   'tailscale: Taildrop sharing'
   'zoxide: frecent folders in the folder jump of the path bar'
 )
-conflicts=('flea-bin' 'flea-git')
-# Flea is published only here now, so omarchy update moves an AUR flea-bin or flea-git onto this package.
-replaces=('flea-bin' 'flea-git')
+conflicts=('filefinder-bin' 'filefinder-git')
+# Filefinder is published only here now, so omarchy update moves an AUR filefinder-bin or filefinder-git onto this package.
+replaces=('filefinder-bin' 'filefinder-git')
 options=('!debug' '!lto')
 
 source=(
@@ -162,7 +162,7 @@ check() {
     shelfundo::tests::
   )
   # redo_refuses_changed_sources_and_destination_collisions writes a file and
-  # then immediately asks redo to notice the edit. flea decides "changed" from
+  # then immediately asks redo to notice the edit. filefinder decides "changed" from
   # ctime alone -- src/backend/undo.rs records (ctime, ctime_nsec) as the whole
   # identity -- and this kernel stamps ctime from the coarse clock, so two
   # writes microseconds apart share a timestamp and the guard sees no change.
@@ -212,18 +212,18 @@ check() {
   fi
 
   local test_tmp test_status=0 suite
-  test_tmp=$(mktemp -d /dev/shm/flea-tests.XXXXXXXX) || return 1
-  TMPDIR="$test_tmp" cargo test --frozen --release -p flea -- \
+  test_tmp=$(mktemp -d /dev/shm/filefinder-tests.XXXXXXXX) || return 1
+  TMPDIR="$test_tmp" cargo test --frozen --release -p filefinder -- \
     --test-threads=1 "${filesystem_tests[@]}" "${racy_ctime_tests[@]}" || test_status=$?
   rm -rf -- "$test_tmp"
   (( test_status == 0 )) || return "$test_status"
   for suite in "${filesystem_tests[@]}"; do
     test_args+=(--skip "$suite")
   done
-  cargo test --frozen --release -p flea -- --test-threads=1 "${test_args[@]}"
+  cargo test --frozen --release -p filefinder -- --test-threads=1 "${test_args[@]}"
   # GPUI's test selectors are present only in debug builds.
-  cargo test --frozen -p flea-gui -- --test-threads=1 "${test_args[@]}"
-  # Stock-theme inventories stay in flea-ci; the package tests Flea on every OPR mirror.
+  cargo test --frozen -p filefinder-gui -- --test-threads=1 "${test_args[@]}"
+  # Stock-theme inventories stay in filefinder-ci; the package tests Filefinder on every OPR mirror.
   # Sample registry in tests/js/harness.qml: "var suites = [", rows of ["clipboard", ClipboardSuite], then a lone "]".
   local js_suites
   js_suites=$(python -c '

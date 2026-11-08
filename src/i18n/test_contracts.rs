@@ -5,15 +5,15 @@ use super::*;
 fn no_test_loads_the_shipped_catalog_dir() {
     const ALLOWED: &[(&str, &str)] = &[
         (
-            "crates/flea-gui/src/window/rail_language_tests.rs",
+            "crates/filefinder-gui/src/window/rail_language_tests.rs",
             "Live rail language switching verifies the shipped XDG translations",
         ),
         (
-            "crates/flea-gui/src/g2/st1/sheet_keycap_tests.rs",
+            "crates/filefinder-gui/src/g2/st1/sheet_keycap_tests.rs",
             "I50-24 checks key sheet labels against each shipped catalog's keycap words",
         ),
         (
-            "crates/flea-gui/src/row/fit_tests.rs",
+            "crates/filefinder-gui/src/row/fit_tests.rs",
             "I50-26 measures that the shipped translations fit their rows",
         ),
         (
@@ -21,7 +21,7 @@ fn no_test_loads_the_shipped_catalog_dir() {
             "LANG polish verifies PNG fallback completeness and provider precedence in all 50 shipped catalogs",
         ),
         (
-            "crates/flea-gui/src/window/dispatch/lang_polish_tests.rs",
+            "crates/filefinder-gui/src/window/dispatch/lang_polish_tests.rs",
             "LANG polish measures actual German/French/Arabic catalog text in preview metadata",
         ),
     ];
@@ -87,15 +87,15 @@ fn no_test_resolves_the_host_language() {
     const ALLOWED: &[(&str, usize, &str)] = &[
         ("src/i18n/mod.rs", 1, "I18n's Default impl is the real resolution"),
         ("src/i18n/test_catalogs.rs", 1, "the hermetic paths keep the default Omarchy root"),
-        ("src/plugincli.rs", 1, "flea plugin prints in the user's language"),
+        ("src/plugincli.rs", 1, "filefinder plugin prints in the user's language"),
         ("src/backend/plugins.rs", 1, "the plugin hello reports the user's language"),
         ("src/backend/kind.rs", 1, "the row service resolves the selected language once per response"),
         ("src/backend/contents.rs", 1, "backend content messages use the user's language"),
         ("src/tui/model.rs", 1, "Model::new's release build reads the user's language"),
         ("src/tui/words.rs", 1, "Text's Display implementation resolves the user's catalog only outside tests"),
-        ("crates/flea-gui/src/main.rs", 1, "the GUI launch loads the real catalogs"),
-        ("crates/flea-gui/src/ipc/server.rs", 1, "the IPC server answers in the user's language"),
-        ("crates/flea-gui/src/g2/pv3/kit/window.rs", 1, "the bench-seam media kit loads catalogs as the shipped app does"),
+        ("crates/filefinder-gui/src/main.rs", 1, "the GUI launch loads the real catalogs"),
+        ("crates/filefinder-gui/src/ipc/server.rs", 1, "the IPC server answers in the user's language"),
+        ("crates/filefinder-gui/src/g2/pv3/kit/window.rs", 1, "the bench-seam media kit loads catalogs as the shipped app does"),
     ];
     // Split so this file never matches itself; every spelling that names the host-resolving Default directly.
     let calls = [

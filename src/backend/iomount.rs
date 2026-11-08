@@ -1,5 +1,5 @@
 // Path syscalls leave the loop for mount-keyed workers; see AGENTS.md "Mount workers".
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
@@ -52,8 +52,8 @@ pub fn is_remote(path: &Path, body: &str) -> bool {
     })
 }
 // One plain sentence naming the mount: "<mount> is not responding."
-fn not_responding(where_: &str, path: &Path, mount: &Path) -> FleaError {
-    FleaError {
+fn not_responding(where_: &str, path: &Path, mount: &Path) -> FilefinderError {
+    FilefinderError {
         where_: where_.to_string(),
         path: path.to_string_lossy().to_string(),
         msg: format!("{} is not responding.", mount.display()),
@@ -65,12 +65,12 @@ pub fn call<T: Send + 'static>(
     body: &str,
     where_: &str,
     f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, FleaError> {
+) -> Result<T, FilefinderError> {
     call_with(path, body, where_, CALL_DEADLINE, STUCK_TTL, f)
 }
 // A worker that died before answering is this machine's fault, never the mount's.
-pub(crate) fn internal_failure(where_: &str, path: &Path) -> FleaError {
-    FleaError {
+pub(crate) fn internal_failure(where_: &str, path: &Path) -> FilefinderError {
+    FilefinderError {
         where_: where_.to_string(),
         path: path.to_string_lossy().to_string(),
         msg: "the operation stopped without answering.".to_string(),
@@ -84,7 +84,7 @@ pub(super) fn call_with<T: Send + 'static>(
     deadline: Duration,
     ttl: Duration,
     f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, FleaError> {
+) -> Result<T, FilefinderError> {
     call_with_flag(path, body, where_, deadline, ttl, |_: T| {}, f)
 }
 // One delivery decided once: the worker claims DELIVERED before its send, the loop claims ABANDONED on its timeout.
@@ -117,7 +117,7 @@ fn call_with_flag<T: Send + 'static>(
     ttl: Duration,
     late: impl FnOnce(T) + Send + 'static,
     f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, FleaError> {
+) -> Result<T, FilefinderError> {
     #[cfg(test)]
     CALLS.with(|calls| calls.set(calls.get() + 1));
     let mount = mount_key(path, body);
@@ -168,8 +168,8 @@ pub fn mount_body() -> String {
 }
 // A remote write either answers in time or stays running past the deadline; the loop moves on and the worker reports late.
 pub enum SlowWrite<T> {
-    Ready(Result<T, FleaError>),
-    Slow { mount: PathBuf, rx: std::sync::mpsc::Receiver<Result<T, FleaError>> },
+    Ready(Result<T, FilefinderError>),
+    Slow { mount: PathBuf, rx: std::sync::mpsc::Receiver<Result<T, FilefinderError>> },
 }
 // One whole sentence per operation, each with {mount} for the slow mount.
 pub const SLOW_RENAME: &str = "{mount} is slow. The rename will finish on its own.";
@@ -186,7 +186,7 @@ pub fn slow_write_with<T: Send + 'static>(
     body: &str,
     where_: &str,
     deadline: Duration,
-    f: impl FnOnce() -> Result<T, FleaError> + Send + 'static,
+    f: impl FnOnce() -> Result<T, FilefinderError> + Send + 'static,
 ) -> SlowWrite<T> {
     #[cfg(test)]
     CALLS.with(|calls| calls.set(calls.get() + 1));
@@ -261,7 +261,7 @@ pub fn call_bulk<T: Send + 'static>(
     body: &str,
     where_: &str,
     f: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, FleaError> {
+) -> Result<T, FilefinderError> {
     call_with(path, body, where_, BULK_DEADLINE, STUCK_TTL, f)
 }
 // Resets this thread's call count; the stuck table is shared by parallel tests, each keying its marks by its own mount, so a clear would land inside another test.
@@ -286,7 +286,7 @@ pub struct ListOut {
 // A failed listing carries its mode for the denial tile, or zero when no stat ran, with the armed descriptor or -1 when none needs removing.
 #[derive(Debug)]
 pub struct ListErr {
-    pub error: FleaError,
+    pub error: FilefinderError,
     pub mode: u32,
     pub watch_wd: i32,
 }
@@ -326,7 +326,7 @@ pub fn list_dir(
                 let (pass_ms, sort_ms, mut sized) = match super::ordering::request(&mut l, &base, &mime, &line) {
                     Ok(timing) => timing,
                     Err(msg) => {
-                        let error = FleaError { where_: "sort".to_string(), path: path.clone(), msg: msg.to_string() };
+                        let error = FilefinderError { where_: "sort".to_string(), path: path.clone(), msg: msg.to_string() };
                         return Err(ListErr { error, mode: 0, watch_wd: wd });
                     }
                 };

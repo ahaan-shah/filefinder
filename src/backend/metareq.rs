@@ -270,7 +270,7 @@ pub fn meta_line(row: usize, m: &Meta) -> String {
     )
 }
 
-// Sample output: {"file":"/home/gm/.cache/flea/raw/b98fa4.jpg","w":1620,"h":1080,"orient":1}, or null.
+// Sample output: {"file":"/home/gm/.cache/filefinder/raw/b98fa4.jpg","w":1620,"h":1080,"orient":1}, or null.
 fn raw_json(raw: &Option<Extracted>) -> String {
     match raw {
         Some(e) => format!(r#"{{"file":"{}","w":{},"h":{},"orient":{}}}"#, escape(&e.file.to_string_lossy()), e.width, e.height, e.orientation),

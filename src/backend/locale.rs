@@ -1,6 +1,6 @@
 use std::ffi::OsStr;
 
-// Parsed commands and all jailed children need untranslated UTF-8 text and dot decimals; Flea translates none of their text.
+// Parsed commands and all jailed children need untranslated UTF-8 text and dot decimals; Filefinder translates none of their text.
 pub(crate) fn command(program: impl AsRef<OsStr>) -> std::process::Command {
     let mut child = std::process::Command::new(program);
     child.env("LC_ALL", "C.UTF-8").env_remove("LANGUAGE");
@@ -17,7 +17,7 @@ mod tests {
         for locale in ["de_DE.UTF-8", "ar_AE.UTF-8"] {
             let output = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "backend::locale::tests::locale_child", "--nocapture"])
-                .env("FLEA_LOCALE_TEST_CHILD", "1")
+                .env("FILEFINDER_LOCALE_TEST_CHILD", "1")
                 .env("LC_ALL", locale).env("LANG", locale).env("LANGUAGE", "de:ar")
                 .output().expect("the isolated locale test starts");
             let stdout = String::from_utf8(output.stdout).unwrap();
@@ -29,7 +29,7 @@ mod tests {
 
     #[test]
     fn locale_child() {
-        if std::env::var_os("FLEA_LOCALE_TEST_CHILD").is_none() { return; }
+        if std::env::var_os("FILEFINDER_LOCALE_TEST_CHILD").is_none() { return; }
         let probe = "printf '%s|%s|%s' \"$LC_ALL\" \"${LANGUAGE-unset}\" \"$LANG\"";
         let locale = std::env::var("LC_ALL").unwrap();
         let output = command("/bin/sh").args(["-c", probe]).output().unwrap();

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Ui
-import "." as Flea
+import "." as Filefinder
 import "js/Columns.js" as Columns
 import "js/Sort.js" as Sort
 
@@ -163,7 +163,7 @@ Item {
         active: root.viewMode === "list" && root.visible && !root.dualMode && root.sortable && root.pane !== null
         sourceComponent: Item {
             anchors.fill: parent
-            Flea.ResizeHandle {
+            Filefinder.ResizeHandle {
                 id: modeHandle
                 visible: root.cols.mode
                 x: headerMode.x - Math.floor(width / 2)
@@ -177,7 +177,7 @@ Item {
                 onReleased: root.endDrag()
                 onDoubleClicked: root.autofitColumn("mode")
             }
-            Flea.ResizeHandle {
+            Filefinder.ResizeHandle {
                 id: sizeHandle
                 visible: root.cols.size
                 x: headerSize.x - Math.floor(width / 2)
@@ -191,7 +191,7 @@ Item {
                 onReleased: root.endDrag()
                 onDoubleClicked: root.autofitColumn("size")
             }
-            Flea.ResizeHandle {
+            Filefinder.ResizeHandle {
                 id: dateHandle
                 visible: root.cols.date
                 x: headerDate.x - Math.floor(width / 2)
@@ -205,7 +205,7 @@ Item {
                 onReleased: root.endDrag()
                 onDoubleClicked: root.autofitColumn("date")
             }
-            Flea.ResizeHandle {
+            Filefinder.ResizeHandle {
                 id: kindHandle
                 visible: root.cols.kind
                 x: headerKind.x - Math.floor(width / 2)

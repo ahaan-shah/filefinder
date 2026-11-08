@@ -33,7 +33,7 @@ impl Registry {
         let running = self.running.lock().map_err(|_| "The application list stopped answering.")?;
         if let Some(child) = running.as_ref() {
             // Reaping also holds this lock, so cancellation cannot target a reused PID or process group.
-            terminate(child.pid, child.work.group()).map_err(|e| { eprintln!("flea: application cancel, kill: {}", e); child.work.unstopped(&e) })?;
+            terminate(child.pid, child.work.group()).map_err(|e| { eprintln!("filefinder: application cancel, kill: {}", e); child.work.unstopped(&e) })?;
         }
         Ok(())
     }
@@ -121,7 +121,7 @@ impl OwnedChild {
         if raw < 0 {
             let cause = std::io::Error::last_os_error();
             // The cleanup faults follow the first cause in the log; the person reads the one that started it.
-            for e in [terminate(child.id() as i32, work.group()).err(), child.wait().err()].into_iter().flatten() { eprintln!("flea: {}", work.unobserved(&e)); }
+            for e in [terminate(child.id() as i32, work.group()).err(), child.wait().err()].into_iter().flatten() { eprintln!("filefinder: {}", work.unobserved(&e)); }
             return Err(work.unobserved(&cause));
         }
         *registry.running.lock().unwrap() = Some(Running { pid: child.id() as i32, pidfd: unsafe { OwnedFd::from_raw_fd(raw) }, work });
@@ -149,8 +149,8 @@ impl OwnedChild {
 impl Drop for OwnedChild {
     fn drop(&mut self) {
         if self.child.is_none() { return; }
-        if let Err(error) = self.registry.cancel() { eprintln!("flea: {}", error); }
-        if let Err(error) = self.reap() { eprintln!("flea: {}", error); }
+        if let Err(error) = self.registry.cancel() { eprintln!("filefinder: {}", error); }
+        if let Err(error) = self.reap() { eprintln!("filefinder: {}", error); }
     }
 }
 

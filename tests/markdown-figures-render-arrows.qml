@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-markdown-arrows-test
+//@ pragma ShellId filefinder-markdown-arrows-test
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 ShellRoot {
     id: shell
@@ -30,7 +30,7 @@ ShellRoot {
             Repeater {
                 id: figures
                 model: shell.arrowCases
-                Flea.MarkdownFigure {
+                Filefinder.MarkdownFigure {
                     required property string modelData
                     required property int index
                     x: (index % 4) * 240

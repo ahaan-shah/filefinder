@@ -2,9 +2,9 @@
 
 The reference is tag `v0.3.12` (`f21789e56`), built from source. Each row below is exercised by `tests/cli-contract.sh`. Exact exit status, stdout and stderr live in `tests/compat/cli-v0312.json`, captured from that binary. Only sandbox, executable and repository paths use substitution tokens; version output must equal the current package version plus one newline. Every other byte is compared directly, including whitespace and stderr usage text.
 
-GUI rows use recording `qs` and `flea-gui` children. They assert the launch environment carrying path, selection, picker request, reply file and unlock device. The candidate suite repeats the inventory with `FLEA_FRONTEND=gpui`; `flea-gui` takes path and selection only as `--select <target> -- <path>` arguments and the chooser reply file as `--pick <reply>`, so its recorder maps them onto the same fields and fails if either arrives through the environment. Child implementation argv are private; public `flea` argv remain unchanged.
+GUI rows use recording `qs` and `filefinder-gui` children. They assert the launch environment carrying path, selection, picker request, reply file and unlock device. The candidate suite repeats the inventory with `FILEFINDER_FRONTEND=gpui`; `filefinder-gui` takes path and selection only as `--select <target> -- <path>` arguments and the chooser reply file as `--pick <reply>`, so its recorder maps them onto the same fields and fails if either arrives through the environment. Child implementation argv are private; public `filefinder` argv remain unchanged.
 
-| Case | Invocation after `flea` | Exit | Stdout |
+| Case | Invocation after `filefinder` | Exit | Stdout |
 | --- | --- | --- | --- |
 | `version` | `--version` | 0 | @VERSION@ |
 | `gui-desktop` | `--gui <sandbox>/files` | 0 | recorded child environment |
@@ -94,9 +94,9 @@ GUI rows use recording `qs` and `flea-gui` children. They assert the launch envi
 | `shelf-toggle` | `shelf toggle` | 0 | empty |
 | `shelf-bad` | `shelf bad` | 2 | empty |
 
-The desktop entry is `flea --gui %f`. FileManager1 `ShowItems` deduplicates by parent and invokes `flea --select <path>`; `ShowFolders` invokes `flea <dir>`. Its URI validation and NotSupported property request remain covered by `tests/filemanager1.sh`. The helper source and registration are unchanged.
+The desktop entry is `filefinder --gui %f`. FileManager1 `ShowItems` deduplicates by parent and invokes `filefinder --select <path>`; `ShowFolders` invokes `filefinder <dir>`. Its URI validation and NotSupported property request remain covered by `tests/filemanager1.sh`. The helper source and registration are unchanged.
 
-`tools/flea-portal` invokes `flea --pick <reply.json>` with the request JSON in `FLEA_PICKER`. The chooser writes its answer to the reply file before exiting. Stdout is not its answer channel. The helper returns D-Bus response 0 with URIs, 1 for user cancellation, or 2 for failure. `packaging/flea.portal` and both service helpers remain unchanged. `tests/portal.sh` owns the real D-Bus request/reply checks.
+`tools/filefinder-portal` invokes `filefinder --pick <reply.json>` with the request JSON in `FILEFINDER_PICKER`. The chooser writes its answer to the reply file before exiting. Stdout is not its answer channel. The helper returns D-Bus response 0 with URIs, 1 for user cancellation, or 2 for failure. `packaging/filefinder.portal` and both service helpers remain unchanged. `tests/portal.sh` owns the real D-Bus request/reply checks.
 
 `--cwd-file` is not parsed by 0.3.12. Its existing status 2 and usage output are deliberately preserved. There is no new flag of that name in this unit. Bare file arguments retain the old launcher behavior; unlike `--select`, they do not implicitly become a parent/selection pair.
 

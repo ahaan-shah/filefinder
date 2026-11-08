@@ -123,29 +123,29 @@ fn every_refusal_is_a_skip_and_never_a_failed_read() {
 }
 
 #[test]
-fn kde_and_flea_tokens_decide_cut_and_identity() {
+fn kde_and_filefinder_tokens_decide_cut_and_identity() {
     assert!(parse_kde_cut(b"1"));
     assert!(parse_kde_cut(b"1\r\n"));
     assert!(!parse_kde_cut(b"0"));
     assert_eq!(
-        parse_flea(b"cut ab12cd34ab12cd34ab12cd34ab12cd34"),
+        parse_filefinder(b"cut ab12cd34ab12cd34ab12cd34ab12cd34"),
         Some((
             "cut".into(),
             "ab12cd34ab12cd34ab12cd34ab12cd34".into(),
             None
         ))
     );
-    assert!(parse_flea(b"copy short").is_none());
-    assert!(parse_flea(b"copy ab12cd34ab12cd34ab12cd34ab12cd3!").is_none());
-    assert!(parse_flea(b"move ab12cd34ab12cd34ab12cd34ab12cd34").is_none());
+    assert!(parse_filefinder(b"copy short").is_none());
+    assert!(parse_filefinder(b"copy ab12cd34ab12cd34ab12cd34ab12cd3!").is_none());
+    assert!(parse_filefinder(b"move ab12cd34ab12cd34ab12cd34ab12cd34").is_none());
 }
 
 #[test]
-fn flea_owner_pids_are_optional_and_do_not_change_the_token() {
+fn filefinder_owner_pids_are_optional_and_do_not_change_the_token() {
     let token = "ab12cd34ab12cd34ab12cd34ab12cd34";
     let old = format!("cut {}", token);
     assert_eq!(pid_of(old.as_bytes()), None);
-    let bytes = build_flea("cut", token);
+    let bytes = build_filefinder("cut", token);
     assert_eq!(parsed_pair(&bytes), parsed_pair(old.as_bytes()));
     assert_eq!(pid_of(&bytes), Some(std::process::id()));
     for pid in ["0", "-1", "2147483648", "no-pid", "23 24"] {
@@ -155,13 +155,13 @@ fn flea_owner_pids_are_optional_and_do_not_change_the_token() {
     }
 }
 
-// The operation and token a Flea payload parses to, without its optional owner pid.
+// The operation and token a Filefinder payload parses to, without its optional owner pid.
 fn parsed_pair(bytes: &[u8]) -> Option<(String, String)> {
-    parse_flea(bytes).map(|(op, token, _)| (op, token))
+    parse_filefinder(bytes).map(|(op, token, _)| (op, token))
 }
 
 fn pid_of(bytes: &[u8]) -> Option<u32> {
-    parse_flea(bytes).and_then(|(_, _, pid)| pid)
+    parse_filefinder(bytes).and_then(|(_, _, pid)| pid)
 }
 
 #[test]

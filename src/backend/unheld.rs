@@ -1,5 +1,5 @@
 // Items a destination cannot hold inside a copied tree: each is named and skipped, and the walk goes on.
-use crate::error::{from_io, FleaError};
+use crate::error::{from_io, FilefinderError};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
@@ -94,7 +94,7 @@ fn reason(kind: Kind, e: &std::io::Error, named: &Path, inside: Option<&Path>) -
 }
 
 // A create's failure: what the drive cannot hold carries the marker; inside is the source entry within a tree, else None.
-pub(crate) fn refused(kind: Kind, e: &std::io::Error, named: &Path, inside: Option<&Path>) -> FleaError {
+pub(crate) fn refused(kind: Kind, e: &std::io::Error, named: &Path, inside: Option<&Path>) -> FilefinderError {
     match reason(kind, e, named, inside) {
         Some(msg) => marked(named, msg),
         None => from_io("copy", &named.to_string_lossy(), e),
@@ -102,8 +102,8 @@ pub(crate) fn refused(kind: Kind, e: &std::io::Error, named: &Path, inside: Opti
 }
 
 // The same marker for a refusal decided before any syscall, as the 4 GiB limit is.
-pub(crate) fn marked(named: &Path, msg: String) -> FleaError {
-    FleaError { where_: UNHELD.to_string(), path: named.to_string_lossy().to_string(), msg }
+pub(crate) fn marked(named: &Path, msg: String) -> FilefinderError {
+    FilefinderError { where_: UNHELD.to_string(), path: named.to_string_lossy().to_string(), msg }
 }
 
 // One copy_any starts with an empty list, so nothing an earlier copy on this thread refused is reported again.
@@ -113,7 +113,7 @@ pub(crate) fn begin(renaming: bool) {
 }
 
 // One refusal: the first NAMED are kept by path, every one is counted.
-pub(crate) fn note(e: FleaError) {
+pub(crate) fn note(e: FilefinderError) {
     REFUSED.with(|r| {
         let mut r = r.borrow_mut();
         r.1 += 1;
@@ -129,15 +129,15 @@ pub fn take() -> Vec<(PathBuf, String)> {
 }
 
 // A refusal at the top is the item's own failure, said as a plain copy error.
-pub(crate) fn plain(e: FleaError) -> FleaError {
+pub(crate) fn plain(e: FilefinderError) -> FilefinderError {
     if e.where_ != UNHELD {
         return e;
     }
-    FleaError { where_: "copy".to_string(), ..e }
+    FilefinderError { where_: "copy".to_string(), ..e }
 }
 
 // Sample output: "sub/a.link could not be copied: this drive cannot hold links", or the count with the first one.
-pub(crate) fn summary(top: &Path, moving: bool) -> Option<FleaError> {
+pub(crate) fn summary(top: &Path, moving: bool) -> Option<FilefinderError> {
     REFUSED.with(|r| {
         let refused = r.borrow();
         let (first, why) = refused.0.first()?;
@@ -148,7 +148,7 @@ pub(crate) fn summary(top: &Path, moving: bool) -> Option<FleaError> {
             (n, true) => format!("{n} items inside could not be moved; the first is {inside}: {why}"),
             (n, false) => format!("{n} items inside could not be copied; the first is {inside}: {why}"),
         };
-        Some(FleaError { where_: "copy".to_string(), path: top.to_string_lossy().to_string(), msg })
+        Some(FilefinderError { where_: "copy".to_string(), path: top.to_string_lossy().to_string(), msg })
     })
 }
 

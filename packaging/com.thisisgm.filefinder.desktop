@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Filefinder
+GenericName=File Manager
+Comment=Fast, keyboard-first file manager
+# --gui states the mode rather than choosing it: bare filefinder opens the window too, so the flag is a contract, not a correction.
+Exec=filefinder --gui %f
+Icon=com.thisisgm.filefinder
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=files;folder;manager;browser;filefinder;
+StartupWMClass=com.thisisgm.filefinder

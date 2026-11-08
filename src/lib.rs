@@ -1,5 +1,5 @@
-//! Shared, dependency-free protocol primitives for Flea frontends.
-extern crate self as flea;
+//! Shared, dependency-free protocol primitives for Filefinder frontends.
+extern crate self as filefinder;
 
 pub mod chooser_startup;
 pub mod colours;

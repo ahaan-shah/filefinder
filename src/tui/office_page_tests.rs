@@ -35,7 +35,7 @@ impl Drop for StdoutTo {
 
 #[test]
 fn tui_office_r4_stdout_captures_close_saved_descriptors() {
-    const CHILD: &str = "FLEA_OFFICE_FD_CHILD";
+    const CHILD: &str = "FILEFINDER_OFFICE_FD_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new("/usr/bin/setsid")
             .arg("-w")
@@ -262,7 +262,7 @@ fn tui_office_r3_handoff_keeps_the_page_image() {
     if crate::backend::sandboxprobe::skipped() {
         return;
     }
-    const CHILD: &str = "FLEA_OFFICE_HANDOFF_CHILD";
+    const CHILD: &str = "FILEFINDER_OFFICE_HANDOFF_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new("/usr/bin/setsid")
             .arg("-w")

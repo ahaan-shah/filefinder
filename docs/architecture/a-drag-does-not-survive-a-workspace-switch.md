@@ -1,7 +1,7 @@
 ## A drag does not survive a workspace switch
 
-Reported on 2026-09-22 (PR #186) as a drag from Flea into a terminal on another workspace pasting
-nothing, and measured on the reporter's box: Flea 0.3.1, Hyprland 0.56.2, ghostty 1.3.1 as the drop
+Reported on 2026-09-22 (PR #186) as a drag from Filefinder into a terminal on another workspace pasting
+nothing, and measured on the reporter's box: Filefinder 0.3.1, Hyprland 0.56.2, ghostty 1.3.1 as the drop
 target, a uinput pointer. The payload is fine: `ui/js/Drag.js` `mimeFor` offers `text/uri-list` and
 `text/plain`, and ghostty pastes the path. A drag onto the same workspace landed, and so did one onto
 a terminal on the other monitor. A drag that switched workspace mid-gesture landed nothing.

@@ -7,24 +7,24 @@ pub(super) fn claim_both() -> i32 {
     if handler != 0 {
         return handler;
     }
-    // A source build has no flea.portal to prefer, which is the picker's precondition, not a failure here.
+    // A source build has no filefinder.portal to prefer, which is the picker's precondition, not a failure here.
     let status = if chooser::backend_installed() {
-        chooser::claim("flea --default")
+        chooser::claim("filefinder --default")
     } else {
-        eprintln!("flea: no file chooser service is installed, so Flea could not become the file chooser");
+        eprintln!("filefinder: no file chooser service is installed, so Filefinder could not become the file chooser");
         0
     };
     // The one undo line this invocation ends on: --default off releases both halves it just claimed.
-    println!("undo both with: flea --default off");
+    println!("undo both with: filefinder --default off");
     status
 }
 
-// flea --picker on its own, so it owns the undo line --default must not print for it.
+// filefinder --picker on its own, so it owns the undo line --default must not print for it.
 pub(super) fn claim_picker() -> i32 {
     let installed = chooser::backend_installed();
-    let status = chooser::claim("flea --picker");
+    let status = chooser::claim("filefinder --picker");
     if installed {
-        println!("undo both with: flea --picker off");
+        println!("undo both with: filefinder --picker off");
     }
     status
 }

@@ -1,5 +1,5 @@
 // The copy primitives every transfer is built from: streaming, symlink-preserving, and refusing to overwrite.
-use crate::error::{from_io, FleaError};
+use crate::error::{from_io, FilefinderError};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -74,11 +74,11 @@ fn here(path: &Path) -> At<'_> {
 // Copies one regular file, creating the destination exclusively so an existing file is never destroyed.
 // Test only: copy_any routes the product's copies, and copynode's fifo test is the last caller by path.
 #[cfg(test)]
-pub fn copy_file(src: &Path, dst: &Path, total: u64, p: &mut Progress) -> Result<(), FleaError> {
+pub fn copy_file(src: &Path, dst: &Path, total: u64, p: &mut Progress) -> Result<(), FilefinderError> {
     copy_file_at(here(src), here(dst), total, p)
 }
 
-fn copy_file_at(src: At, dst: At, total: u64, p: &mut Progress) -> Result<(), FleaError> {
+fn copy_file_at(src: At, dst: At, total: u64, p: &mut Progress) -> Result<(), FilefinderError> {
     // Anything reaching here that is not a regular file was swapped in after copy_any's stat:
     // O_NOFOLLOW refuses a symlink, and regfile's non-blocking open and fstat refuse every other kind.
     let (r, src_meta) = crate::backend::regfile::open_if_regular_with_meta(src.at, O_NOFOLLOW)
@@ -328,8 +328,8 @@ fn refuse_for_size(name: &str, magic: Option<i64>, free: u64, blocks: u64, size:
     None
 }
 
-fn copy_err(path: &Path, msg: &str) -> FleaError {
-    FleaError { where_: "copy".to_string(), path: path.to_string_lossy().to_string(), msg: msg.to_string() }
+fn copy_err(path: &Path, msg: &str) -> FilefinderError {
+    FilefinderError { where_: "copy".to_string(), path: path.to_string_lossy().to_string(), msg: msg.to_string() }
 }
 
 // The permission bits a copy carries: the source's own, minus anything the umask withholds, and never
@@ -389,13 +389,13 @@ fn umask() -> u32 {
 }
 
 // A failure after the destination was created, and not a cancel: the partial stays, and is reported for the journal.
-fn left_partial(p: &mut Progress, dst: &Path, e: FleaError) -> FleaError {
+fn left_partial(p: &mut Progress, dst: &Path, e: FilefinderError) -> FilefinderError {
     p.partial = Some(dst.to_path_buf());
     e
 }
 
 // A failure mid-file leaves a half-written file, which undo removes only if the manifest names it.
-fn left_half_written(p: &mut Progress, dst: At, w: &std::fs::File, e: FleaError) -> FleaError {
+fn left_half_written(p: &mut Progress, dst: At, w: &std::fs::File, e: FilefinderError) -> FilefinderError {
     record_open(p, dst.named, w);
     left_partial(p, dst.named, e)
 }
@@ -411,7 +411,7 @@ fn record_open(p: &mut Progress, named: &Path, w: &std::fs::File) {
 }
 
 // A symlink is copied as a symlink and never followed, matching cp -a and every file manager in the parity audit.
-fn copy_symlink_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
+fn copy_symlink_at(src: At, dst: At, p: &mut Progress) -> Result<(), FilefinderError> {
     let target = std::fs::read_link(src.at).map_err(|e| from_io("copy", &src.named.to_string_lossy(), &e))?;
     super::unheld::fault(dst.named, Kind::Link)
         .and_then(|()| std::os::unix::fs::symlink(&target, dst.at))
@@ -428,7 +428,7 @@ fn copy_symlink_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> 
 
 // Copies a file, a symlink, a whole directory tree, or any other node by recreating it. The
 // destination must not already exist.
-pub fn copy_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FleaError> {
+pub fn copy_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FilefinderError> {
     super::unheld::begin(p.durability.as_ref().is_some_and(|d| d.rename_fat));
     if let Err(e) = copy_at(here(src), here(dst), p) {
         // An item that ends on its own error counts none of its refusals, so none of them reaches the done line.
@@ -445,7 +445,7 @@ pub fn copy_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FleaErro
     }
 }
 
-fn copy_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
+fn copy_at(src: At, dst: At, p: &mut Progress) -> Result<(), FilefinderError> {
     let meta = src
         .at
         .symlink_metadata()
@@ -471,7 +471,7 @@ fn copy_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
     Ok(())
 }
 
-fn copy_dir_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
+fn copy_dir_at(src: At, dst: At, p: &mut Progress) -> Result<(), FilefinderError> {
     // Issue 110: both ends are held open and every child is reached through those descriptors, because
     // resolving a child from its path again lets a parent renamed aside mid-copy redirect the rest of
     // the tree through a symlink. corner: three descriptors a level, the two ends and the read_dir on
@@ -540,7 +540,7 @@ fn copy_dir_at(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
     r
 }
 
-fn copy_dir_entries(src: At, dst: At, p: &mut Progress) -> Result<(), FleaError> {
+fn copy_dir_entries(src: At, dst: At, p: &mut Progress) -> Result<(), FilefinderError> {
     let entries = std::fs::read_dir(src.at).map_err(|e| from_io("copy", &src.named.to_string_lossy(), &e))?;
     let rename_fat = p.durability.as_ref().is_some_and(|d| d.rename_fat);
     for entry in entries {
@@ -634,7 +634,7 @@ pub(crate) fn test_force_exdev(force: bool) {
 }
 
 // Same filesystem is a rename; a different one is copy-then-remove, and the source only goes once the copy is complete.
-pub fn move_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FleaError> {
+pub fn move_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FilefinderError> {
     // A case twin reverses through the temp sibling, so redo shares the path the rename took.
     if crate::backend::renamecompat::is_same_item_for_move(src, dst) {
         crate::backend::renamecompat::case_twin_move(src, dst)?;
@@ -669,7 +669,7 @@ pub fn move_any(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FleaErro
 }
 
 // The copy's folders are confirmed before the source goes, or a crash before the caller's flush loses the file.
-pub(crate) fn move_cross_device(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FleaError> {
+pub(crate) fn move_cross_device(src: &Path, dst: &Path, p: &mut Progress) -> Result<(), FilefinderError> {
     copy_any(src, dst, p)?;
     // An unconfirmed copy is journaled like a partial one, so undo can take it back while the source stays whole.
     if let Err(e) = confirm_dest(p, dst) {
@@ -684,7 +684,7 @@ pub(crate) fn move_cross_device(src: &Path, dst: &Path, p: &mut Progress) -> Res
 }
 
 // The folders copy_any touched; held files settle first so the source goes only after the bytes.
-fn confirm_dest(p: &mut Progress, dst: &Path) -> Result<(), FleaError> {
+fn confirm_dest(p: &mut Progress, dst: &Path) -> Result<(), FilefinderError> {
     let failed = match p.durability.as_mut() {
         Some(durability) => durability.flush_dirs_for(dst).is_err(),
         None => dst
@@ -700,15 +700,15 @@ fn confirm_dest(p: &mut Progress, dst: &Path) -> Result<(), FleaError> {
 }
 
 // One unconfirmed copy keeps its source, so a crash never loses the file.
-fn unconfirmed(dst: &Path) -> FleaError {
-    FleaError {
+fn unconfirmed(dst: &Path) -> FilefinderError {
+    FilefinderError {
         where_: "move".to_string(),
         path: dst.to_string_lossy().to_string(),
         msg: crate::backend::durable::DIR_UNCONFIRMED.to_string(),
     }
 }
 
-pub fn remove_any(path: &Path) -> Result<(), FleaError> {
+pub fn remove_any(path: &Path) -> Result<(), FilefinderError> {
     let meta = path
         .symlink_metadata()
         .map_err(|e| from_io("move", &path.to_string_lossy(), &e))?;
@@ -720,8 +720,8 @@ pub fn remove_any(path: &Path) -> Result<(), FleaError> {
     r.map_err(|e| from_io("move", &path.to_string_lossy(), &e))
 }
 
-fn cancel_err(path: &Path) -> FleaError {
-    FleaError {
+fn cancel_err(path: &Path) -> FilefinderError {
+    FilefinderError {
         where_: "copy".to_string(),
         path: path.to_string_lossy().to_string(),
         msg: "cancelled".to_string(),

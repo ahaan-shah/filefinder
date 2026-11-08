@@ -155,7 +155,7 @@ case_railpointer() {
     [[ "$(ipc focusView)" == "list" ]] || fail "railpointer: a row click on the other pane left the keyboard on $(ipc focusView)"
     printf 'RAILPOINTER dual=ok\n'
     export XDG_STATE_HOME="$suite_home"
-    kill_flea
+    kill_filefinder
 }
 # Dual view with Auto-hide on: both listings stay equal and steady while the overlay rail is revealed (ui/WindowBody.qml).
 dual_list_width() {
@@ -217,7 +217,7 @@ case_dualautohidereveal() {
     (( d <= 1 )) || fail "dualautohidereveal: the reveal moved the left listing ($hidden0 to $shown0)"
     printf 'DUALAUTOHIDEREVEAL hidden=%s/%s revealed=%s/%s\n' "$hidden0" "$hidden1" "$shown0" "$shown1"
     export XDG_STATE_HOME="$suite_home"
-    kill_flea
+    kill_filefinder
 }
 # Dual view Tab walks the left pane's rail, the bar, the left list and the right list, Shift+Tab walks it back, and Tab reaching an auto-hide rail reveals it.
 dual_tab_at() {
@@ -261,7 +261,7 @@ case_dualtab() {
     dual_tab_at "Shift+Tab from the rail" 1 list
     key -M shift -k Tab -m shift >/dev/null
     dual_tab_at "Shift+Tab from the right list" 0 list
-    kill_flea
+    kill_filefinder
     dual_tab_launch "$dir" "$fixture_root/dualtab-hide-state" '{"places":{"autoHide":true}}'
     local hid=false hid_json
     for _attempt in $(seq 1 60); do
@@ -283,7 +283,7 @@ case_dualtab() {
     [[ "$revealed" == true ]] || fail "dualtab: Tab from the right list never revealed the auto-hide rail (railState=$rail_json)"
     printf 'DUALTAB cycle=ok autohide=revealed\n'
     export XDG_STATE_HOME="$suite_home"
-    kill_flea
+    kill_filefinder
 }
 # The divider's x in window pixels: the right edge of the left listing, where its hairline sits.
 dual_divider_x() {
@@ -326,8 +326,8 @@ case_dualdivider() {
     command -v ydotool >/dev/null || fail "dualdivider: no ydotool on PATH"
     [[ -S "${XDG_RUNTIME_DIR:-}/.ydotool_socket" ]] || fail "dualdivider: no ydotool socket at ${XDG_RUNTIME_DIR:-}/.ydotool_socket"
     local drag=120
-    # No IPC read names the divider's begin, move, end and cancel counts, so the handle logs each event it hears to the flea log when this is set (ui/ResizeHandle.qml trace).
-    export FLEA_TRACE_RESIZE=1
+    # No IPC read names the divider's begin, move, end and cancel counts, so the handle logs each event it hears to the filefinder log when this is set (ui/ResizeHandle.qml trace).
+    export FILEFINDER_TRACE_RESIZE=1
     for rail in shown hidden; do
         seed_ui_state "$fixture_root/dualdivider-state-$rail" "$(jq -cn --arg l "$dir/left" --arg r "$dir/right" --arg rail "$rail" '{view:"dual",places:{rail:$rail},dual:{paths:[$l,$r],focus:0}}')"
         dualdivider_launch "$dir/left"
@@ -343,7 +343,7 @@ case_dualdivider() {
         column_drag_absolute "$(( wx + div + 4 ))" "$y" "$drag" 4
         # Nothing re-lays while the pointer is down; the handle log says whether a press, move, release or cancel reached the divider.
         local trace="" event
-        for event in press move release cancel; do trace+=" $event=$(grep -acw "RESIZE divider $event" "$flea_log" || true)"; done
+        for event in press move release cancel; do trace+=" $event=$(grep -acw "RESIZE divider $event" "$filefinder_log" || true)"; done
         printf 'DUALDIVIDER %s events%s\n' "$rail" "$trace"
         read -r moved0 moved1 <<< "$(dual_list_width 0) $(dual_list_width 1)"
         (( moved0 == w0 && moved1 == w1 )) || fail "dualdivider: $rail: the listings moved during the drag ($w0/$w1 to $moved0/$moved1), divider events:$trace"
@@ -352,7 +352,7 @@ case_dualdivider() {
         read -r moved0 moved1 <<< "$(dual_list_width 0) $(dual_list_width 1)"
         (( moved0 - w0 >= drag - 3 && moved0 - w0 <= drag + 3 && w1 - moved1 >= drag - 3 && w1 - moved1 <= drag + 3 )) \
             || fail "dualdivider: $rail: a $drag px drag moved the listings $w0/$w1 to $moved0/$moved1"
-        stored=$(jq -er '.dual.split' "$XDG_STATE_HOME/flea/ui.json") || fail "dualdivider: $rail: ui.json holds no dual.split"
+        stored=$(jq -er '.dual.split' "$XDG_STATE_HOME/filefinder/ui.json") || fail "dualdivider: $rail: ui.json holds no dual.split"
         (( stored > 5000 )) || fail "dualdivider: $rail: ui.json remembers split $stored"
         printf 'DUALDIVIDER %s drag=%s/%s split=%s\n' "$rail" "$moved0" "$moved1" "$stored"
         dualdivider_launch "$dir/left"
@@ -367,12 +367,12 @@ case_dualdivider() {
         read -r r0 r1 <<< "$(dualdivider_equal "$rail double click")"
         d=$(( r0 > w0 ? r0 - w0 : w0 - r0 ))
         (( d <= 1 )) || fail "dualdivider: $rail: the double click lays the listings at $r0/$r1, the default was $w0/$w1"
-        [[ "$(jq -er '.dual.split' "$XDG_STATE_HOME/flea/ui.json")" == 5000 ]] || fail "dualdivider: $rail: the double click left split $(jq -r '.dual.split' "$XDG_STATE_HOME/flea/ui.json")"
+        [[ "$(jq -er '.dual.split' "$XDG_STATE_HOME/filefinder/ui.json")" == 5000 ]] || fail "dualdivider: $rail: the double click left split $(jq -r '.dual.split' "$XDG_STATE_HOME/filefinder/ui.json")"
         printf 'DUALDIVIDER %s double=%s/%s\n' "$rail" "$r0" "$r1"
     done
-    unset FLEA_TRACE_RESIZE
+    unset FILEFINDER_TRACE_RESIZE
     export XDG_STATE_HOME="$suite_home"
-    kill_flea
+    kill_filefinder
 }
 # The auto-hidden rail's slide, driven for a recording: dwell, leave, re-enter mid-hide, Tab in and Tab out, single view then Dual (runs by name only).
 railmotion_state() { printf 'RAILMOTION %s %s: %s\n' "$1" "$2" "$(ipc railState)"; sleep "${railmotion_pause:-1}"; }
@@ -389,13 +389,13 @@ railmotion_slack_ms=100
 railmotion_times() {
     local dwell settle open close
     # Motion.js line "var dwellMs = 120", the dwell in ms.
-    dwell=$(sed -nE 's/^var dwellMs = ([0-9]+).*/\1/p' "$flea_ui/js/Motion.js")
+    dwell=$(sed -nE 's/^var dwellMs = ([0-9]+).*/\1/p' "$filefinder_ui/js/Motion.js")
     # Motion.js line "    open: 180,", the open slide in ms (a trailing comma).
-    open=$(sed -nE 's/^ *open: ([0-9]+),.*/\1/p' "$flea_ui/js/Motion.js")
+    open=$(sed -nE 's/^ *open: ([0-9]+),.*/\1/p' "$filefinder_ui/js/Motion.js")
     # Motion.js line "    close: 140", the close slide in ms (the last key, no comma).
-    close=$(sed -nE 's/^ *close: ([0-9]+)$/\1/p' "$flea_ui/js/Motion.js")
+    close=$(sed -nE 's/^ *close: ([0-9]+)$/\1/p' "$filefinder_ui/js/Motion.js")
     # PaneRail.qml line "    readonly property int settleMs: 220", the settle in ms.
-    settle=$(sed -nE 's/^ *readonly property int settleMs: ([0-9]+).*/\1/p' "$flea_ui/PaneRail.qml")
+    settle=$(sed -nE 's/^ *readonly property int settleMs: ([0-9]+).*/\1/p' "$filefinder_ui/PaneRail.qml")
     [[ "$dwell" =~ ^[0-9]+$ && "$open" =~ ^[0-9]+$ && "$close" =~ ^[0-9]+$ && "$settle" =~ ^[0-9]+$ ]] \
         || fail "cap_railmotion: the rail times are not readable (dwell=$dwell open=$open close=$close settle=$settle)"
     # The reveal is the dwell then the open slide, the hide the settle then the close slide, each plus the slack.
@@ -454,5 +454,5 @@ case_cap_railmotion() {
     wait_listing 20
     railmotion_walk dual
     export XDG_STATE_HOME="$suite_home"
-    kill_flea
+    kill_filefinder
 }

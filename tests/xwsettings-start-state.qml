@@ -1,6 +1,6 @@
 import QtQuick
-import "../ui" as Flea
+import "../ui" as Filefinder
 
 QtObject {
-    readonly property var sharedState: Flea.ViewState
+    readonly property var sharedState: Filefinder.ViewState
 }

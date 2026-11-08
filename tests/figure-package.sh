@@ -3,20 +3,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$PWD
-. tools/flea-sandbox-guard
-sandbox_require "$FIXTURE_ROOT/flea-figure-package"
+. tools/filefinder-sandbox-guard
+sandbox_require "$FIXTURE_ROOT/filefinder-figure-package"
 mkdir -p "$SANDBOX_ROOT"
-box=$(mktemp -d "$SANDBOX_ROOT/flea-figure-package.XXXXXX")
+box=$(mktemp -d "$SANDBOX_ROOT/filefinder-figure-package.XXXXXX")
 printf 'figure package regression\n' > "$box/$SANDBOX_MARKER"
 trap 'sandbox_remove "$box"' EXIT
-# flea-bin's tree is the real binary tarball, staged around a stub binary that prints the version, as tests/third-party-licenses.py does.
+# filefinder-bin's tree is the real binary tarball, staged around a stub binary that prints the version, as tests/third-party-licenses.py does.
 arch=$(uname -m)
-version=$(. packaging/flea-bin/PKGBUILD && printf '%s' "$pkgver")
+version=$(. packaging/filefinder-bin/PKGBUILD && printf '%s' "$pkgver")
 mkdir -p "$box/stub"
-printf '#include <stdio.h>\nint main(void) { puts("%s"); return 0; }\n' "$version" | cc -x c -o "$box/stub/flea" -
-cp "$box/stub/flea" "$box/stub/flea-gui"
-TMPDIR="$box" SOURCE_DATE_EPOCH=1 packaging/flea-bin-tarball "$box/stub/flea" "$version" "$arch" "$box/stub" >/dev/null
-for name in root flea-bin; do
+printf '#include <stdio.h>\nint main(void) { puts("%s"); return 0; }\n' "$version" | cc -x c -o "$box/stub/filefinder" -
+cp "$box/stub/filefinder" "$box/stub/filefinder-gui"
+TMPDIR="$box" SOURCE_DATE_EPOCH=1 packaging/filefinder-bin-tarball "$box/stub/filefinder" "$version" "$arch" "$box/stub" >/dev/null
+for name in root filefinder-bin; do
     (
         if [ "$name" = root ]; then
             . "$repo/PKGBUILD"
@@ -30,22 +30,22 @@ for name in root flea-bin; do
         pkgdir="$box/$name/pkg"
         CARCH=$arch
         mkdir -p "$srcdir/target/release"
-        printf 'package binary fixture\n' > "$srcdir/target/release/flea"
-        printf 'GUI package binary fixture\n' > "$srcdir/target/release/flea-gui"
+        printf 'package binary fixture\n' > "$srcdir/target/release/filefinder"
+        printf 'GUI package binary fixture\n' > "$srcdir/target/release/filefinder-gui"
         case "$name" in
             root) tree="$srcdir/$pkgname-$pkgver" ;;
-            flea-bin) tree="$srcdir/$_pkgname-$pkgver-linux-$CARCH" ;;
+            filefinder-bin) tree="$srcdir/$_pkgname-$pkgver-linux-$CARCH" ;;
         esac
         mkdir -p "$tree"
-        if [ "$name" = flea-bin ]; then
-            tar -xzf "$box/stub/flea-v$pkgver-linux-$CARCH.tar.gz" -C "$srcdir"
+        if [ "$name" = filefinder-bin ]; then
+            tar -xzf "$box/stub/filefinder-v$pkgver-linux-$CARCH.tar.gz" -C "$srcdir"
         else
             for data in ui tools packaging shelf i18n LICENSE THIRD-PARTY-LICENSES.txt Makefile; do
                 ln -s "$repo/$data" "$tree/$data"
             done
         fi
-        cp "$srcdir/target/release/flea" "$tree/flea"
-        cp "$srcdir/target/release/flea-gui" "$tree/flea-gui"
+        cp "$srcdir/target/release/filefinder" "$tree/filefinder"
+        cp "$srcdir/target/release/filefinder-gui" "$tree/filefinder-gui"
         # The root recipe's make install reads the binaries from the source tree's own target/.
         cp -r "$srcdir/target" "$tree/target"
         cd "$srcdir"
@@ -84,17 +84,17 @@ if tracked_shelf.returncode == 0 and tracked_shelf.stdout:
 else:
     shelf_files = {path.relative_to(source_shelf).as_posix() for path in source_shelf.rglob("*")
                     if path.is_file() and not path.is_symlink() and not any(part.startswith(".") or part == "__pycache__" for part in path.relative_to(source_shelf).parts)}
-# Every catalog git tracks as i18n/<code>/flea.json (a tree without git: every such file), the only i18n/ files the runtime reads.
+# Every catalog git tracks as i18n/<code>/filefinder.json (a tree without git: every such file), the only i18n/ files the runtime reads.
 source_i18n = pathlib.Path(sys.argv[2]) / "i18n"
 tracked_i18n = subprocess.run(["git", "-C", sys.argv[2], "ls-files", "-z", "--", "i18n"], capture_output=True)
-# Sample input: b"i18n/de/flea.json\0i18n/rtl-policy.json\0" gives {"de/flea.json"}.
+# Sample input: b"i18n/de/filefinder.json\0i18n/rtl-policy.json\0" gives {"de/filefinder.json"}.
 if tracked_i18n.returncode == 0 and tracked_i18n.stdout:
     catalogs = {name.removeprefix("i18n/") for name in tracked_i18n.stdout.decode().split("\0")
-                if re.fullmatch(r"i18n/[^/]+/flea\.json", name) and (source_i18n.parent / name).is_file()}
+                if re.fullmatch(r"i18n/[^/]+/filefinder\.json", name) and (source_i18n.parent / name).is_file()}
 else:
-    catalogs = {path.relative_to(source_i18n).as_posix() for path in source_i18n.glob("*/flea.json") if path.is_file()}
+    catalogs = {path.relative_to(source_i18n).as_posix() for path in source_i18n.glob("*/filefinder.json") if path.is_file()}
 print(f"catalogs checked: {len(catalogs)}")
-# Every file that can name a /usr/lib/flea helper: tracked sources plus the packaging registrations.
+# Every file that can name a /usr/lib/filefinder helper: tracked sources plus the packaging registrations.
 repo_root = pathlib.Path(sys.argv[2])
 notices = (repo_root / "THIRD-PARTY-LICENSES.txt").read_bytes()
 # Sample input: "Package licenses: Apache-2.0 MIT Zlib" splits at ": " and then on spaces into {"Apache-2.0", "MIT", "Zlib"}.
@@ -109,15 +109,15 @@ else:
                     if path.is_file() and not path.is_symlink() and not any(part.startswith(".") or part == "__pycache__" for part in path.relative_to(repo_root / base).parts)]
     candidates += [path.relative_to(repo_root).as_posix() for path in (repo_root / "packaging").glob("*")
                     if path.is_file() and not path.is_symlink()]
-# Sample input: packaging/flea-bin/PKGBUILD is out, packaging/flea.portal is in.
+# Sample input: packaging/filefinder-bin/PKGBUILD is out, packaging/filefinder.portal is in.
 def names_helper(name):
     if name.startswith("src/") and name.endswith(".rs") and not name.endswith("_tests.rs"):
         return True
     if name.startswith("ui/") or name.startswith("shelf/"):
         return True
     return re.fullmatch(r"packaging/[^/]+\.(service|portal|desktop|hook)", name) is not None
-# Sample input: const HELPER_PATH: &str = "/usr/lib/flea/flea-udisks"; gives flea-udisks.
-helper_ref = re.compile(r"/usr/lib/flea/([A-Za-z0-9._-]+)")
+# Sample input: const HELPER_PATH: &str = "/usr/lib/filefinder/filefinder-udisks"; gives filefinder-udisks.
+helper_ref = re.compile(r"/usr/lib/filefinder/([A-Za-z0-9._-]+)")
 helper_first = {}
 for candidate in sorted(filter(names_helper, candidates)):
     path = repo_root / candidate
@@ -140,7 +140,7 @@ helper_names = set(helper_first)
 checks += 1
 if not helper_names:
     failures += 1
-    print("FAIL helpers: no /usr/lib/flea/ name was found, so the coverage check would hold nothing")
+    print("FAIL helpers: no /usr/lib/filefinder/ name was found, so the coverage check would hold nothing")
 print(f"helpers checked: {', '.join(sorted(helper_names))}")
 # Sample input: a 755 regular file gives True; a missing path or a 644 file gives False.
 def helper_installed(base, name):
@@ -151,18 +151,18 @@ def helper_installed(base, name):
         return False
 # Sample inputs: import { renderFigure } from "../js/FigureWorker.mjs"; await import("./math.mjs").
 imports = re.compile(r'\b(?:from\s*|import\s*\(\s*|import\s*)["\'](\.[^"\']+)["\']')
-for package in ("root", "flea-bin"):
+for package in ("root", "filefinder-bin"):
     checks += 2
     actual_licenses = (root / f"{package}.licenses").read_text().splitlines()
     if len(actual_licenses) != len(expected_licenses) or set(actual_licenses) != expected_licenses:
         failures += 1
         print(f"FAIL {package}: license array does not cover the locked binary inventory")
-    package_name = "flea" if package == "root" else package
+    package_name = "filefinder" if package == "root" else package
     installed_notice = root / package / "pkg/usr/share/licenses" / package_name / "THIRD-PARTY-LICENSES.txt"
     if not installed_notice.is_file() or installed_notice.read_bytes() != notices:
         failures += 1
         print(f"FAIL {package}: third-party license inventory is missing or changed")
-    for binary, expected in (("flea", b"package binary fixture\n"), ("flea-gui", b"GUI package binary fixture\n")):
+    for binary, expected in (("filefinder", b"package binary fixture\n"), ("filefinder-gui", b"GUI package binary fixture\n")):
         checks += 1
         installed = root / package / "pkg/usr/bin" / binary
         if not helper_installed(installed.parent, binary) or installed.read_bytes() != expected:
@@ -173,7 +173,7 @@ for package in ("root", "flea-bin"):
     if dependencies.count("quickjs-ng") != 1:
         failures += 1
         print(f"FAIL {package}: depends must declare quickjs-ng exactly once, matching the other PKGBUILDs")
-    ui = root / package / "pkg/usr/share/flea/ui"
+    ui = root / package / "pkg/usr/share/filefinder/ui"
     modules = sorted(ui.glob("vendor/*.mjs")) + sorted(ui.glob("js/*.mjs"))
     required = ["js/FigureWorker.mjs", "vendor/figure-helper.mjs", "vendor/figure-bytecode.mjs", "vendor/figure-compile.mjs", "vendor/math.mjs", "vendor/mermaid.mjs"]
     for relative in required:
@@ -190,7 +190,7 @@ for package in ("root", "flea-bin"):
         checks += 1
         failures += 1
         print(f"FAIL {package}: ui/{relative} is not installed")
-    shelf = root / package / "pkg/usr/share/flea/shelf"
+    shelf = root / package / "pkg/usr/share/filefinder/shelf"
     shipped_shelf = {path.relative_to(shelf).as_posix() for path in shelf.rglob("*") if path.is_file()}
     checks += 1
     if not shelf_files or not shipped_shelf:
@@ -200,30 +200,30 @@ for package in ("root", "flea-bin"):
         checks += 1
         failures += 1
         print(f"FAIL {package}: shelf/{relative} is not installed")
-    i18n = root / package / "pkg/usr/share/flea/i18n"
+    i18n = root / package / "pkg/usr/share/filefinder/i18n"
     checks += 1
     if not catalogs:
         failures += 1
-        print(f"FAIL {package}: no i18n/<code>/flea.json was found, so the catalog check would hold nothing")
+        print(f"FAIL {package}: no i18n/<code>/filefinder.json was found, so the catalog check would hold nothing")
     for relative in sorted(catalogs):
         checks += 1
         installed = i18n / relative
         if not installed.is_file() or installed.read_bytes() != (source_i18n / relative).read_bytes():
             failures += 1
-            print(f"FAIL {package}: /usr/share/flea/i18n/{relative} is missing or differs from i18n/{relative}")
-    # Only <code>/flea.json is read at run time; README.md and the policy files are build and test data.
+            print(f"FAIL {package}: /usr/share/filefinder/i18n/{relative} is missing or differs from i18n/{relative}")
+    # Only <code>/filefinder.json is read at run time; README.md and the policy files are build and test data.
     for path in sorted(i18n.rglob("*")):
         relative = path.relative_to(i18n).as_posix()
-        if not path.is_dir() and not re.fullmatch(r"[^/]+/flea\.json", relative):
+        if not path.is_dir() and not re.fullmatch(r"[^/]+/filefinder\.json", relative):
             checks += 1
             failures += 1
-            print(f"FAIL {package}: /usr/share/flea/i18n/{relative} is not a catalog the runtime reads")
-    helpers = root / package / "pkg/usr/lib/flea"
+            print(f"FAIL {package}: /usr/share/filefinder/i18n/{relative} is not a catalog the runtime reads")
+    helpers = root / package / "pkg/usr/lib/filefinder"
     for name in sorted(helper_names):
         checks += 1
         if not helper_installed(helpers, name):
             failures += 1
-            print(f"FAIL {package}: /usr/lib/flea/{name} is named in {helper_first[name]} and not installed")
+            print(f"FAIL {package}: /usr/lib/filefinder/{name} is named in {helper_first[name]} and not installed")
     checks += 1
     if not list(ui.glob("vendor/LICENSES/*")):
         failures += 1
@@ -236,8 +236,8 @@ for package in ("root", "flea-bin"):
             if not valid:
                 failures += 1
                 print(f"FAIL {package}: {module.relative_to(ui)} imports missing {relative}")
-# flea-bin's package() must install what the root package's make install does, each package's own licenses directory read as one name.
-# Sample input: usr/share/licenses/flea-bin/LICENSE at 644, read for "flea-bin", gives ("usr/share/licenses/$pkgname/LICENSE", "0o644", "").
+# filefinder-bin's package() must install what the root package's make install does, each package's own licenses directory read as one name.
+# Sample input: usr/share/licenses/filefinder-bin/LICENSE at 644, read for "filefinder-bin", gives ("usr/share/licenses/$pkgname/LICENSE", "0o644", "").
 def package_rows(base, licenses):
     rows = set()
     prefix = f"usr/share/licenses/{licenses}"
@@ -250,16 +250,16 @@ def package_rows(base, licenses):
             link = os.readlink(path) if path.is_symlink() else ""
             rows.add((relative, "link" if link else oct(path.lstat().st_mode & 0o7777), link))
     return rows
-root_rows = package_rows(root / "root" / "pkg", "flea")
-bin_rows = package_rows(root / "flea-bin" / "pkg", "flea-bin")
+root_rows = package_rows(root / "root" / "pkg", "filefinder")
+bin_rows = package_rows(root / "filefinder-bin" / "pkg", "filefinder-bin")
 checks += 1
 if root_rows != bin_rows:
     failures += 1
     for row in sorted(root_rows - bin_rows):
-        print(f"FAIL flea-bin: lacks {' '.join(filter(None, row))}, which the root package installs")
+        print(f"FAIL filefinder-bin: lacks {' '.join(filter(None, row))}, which the root package installs")
     for row in sorted(bin_rows - root_rows):
-        print(f"FAIL flea-bin: installs {' '.join(filter(None, row))}, which the root package does not")
-print(f"package trees compared: {len(root_rows)} root, {len(bin_rows)} flea-bin")
+        print(f"FAIL filefinder-bin: installs {' '.join(filter(None, row))}, which the root package does not")
+print(f"package trees compared: {len(root_rows)} root, {len(bin_rows)} filefinder-bin")
 # Sample input: `install -Dm644 "$repo"/ui/js/*.js "$repo"/ui/js/*.mjs -t "$root/ui/js"` gives (["$repo/ui/js/*.js", "$repo/ui/js/*.mjs"], "$root/ui/js", True).
 def install_statements(text):
     statements = []
@@ -293,20 +293,20 @@ def staged_paths(text):
     return staged
 
 repo = pathlib.Path(sys.argv[2])
-body = re.search(r'^package\(\) \{\n(.*?)^\}', (repo / "packaging/flea-bin/PKGBUILD").read_text(), re.S | re.M).group(1)
+body = re.search(r'^package\(\) \{\n(.*?)^\}', (repo / "packaging/filefinder-bin/PKGBUILD").read_text(), re.S | re.M).group(1)
 required = [source for sources, _, _ in install_statements(body) for source in sources]
-tarball = (repo / "packaging/flea-bin-tarball").read_text()
+tarball = (repo / "packaging/filefinder-bin-tarball").read_text()
 checks += 1
 if "ui/qmldir" not in required:
     failures += 1
-    print("FAIL flea-bin: no install path could be read from package()")
+    print("FAIL filefinder-bin: no install path could be read from package()")
 staged = staged_paths(tarball)
-# The binary is staged from the script's first argument to $root/flea, so package()'s flea is asserted like any other path.
+# The binary is staged from the script's first argument to $root/filefinder, so package()'s filefinder is asserted like any other path.
 for source in required:
     checks += 1
     if source not in staged:
         failures += 1
-        print(f"FAIL flea-bin: package() installs {source}, which packaging/flea-bin-tarball does not stage there")
+        print(f"FAIL filefinder-bin: package() installs {source}, which packaging/filefinder-bin-tarball does not stage there")
 # Red controls: a doctored copy of the script text must report exactly the path it broke, and nothing else.
 vendor = 'install -Dm644 "$repo"/ui/vendor/*.mjs -t "$root/ui/vendor"'
 controls = [
@@ -329,17 +329,17 @@ shelf_victim = sorted(shelf_files)[0] if shelf_files else None
 helper_victim = sorted(helper_names)[0] if helper_names else None
 # An empty set or a victim the root package lacks reports one named FAIL and skips the control.
 control_ready = (shelf_victim is not None and helper_victim is not None
-    and (control_pkg / "usr/share/flea/shelf" / shelf_victim).is_file()
-    and (control_pkg / "usr/lib/flea" / helper_victim).is_file())
+    and (control_pkg / "usr/share/filefinder/shelf" / shelf_victim).is_file()
+    and (control_pkg / "usr/lib/filefinder" / helper_victim).is_file())
 checks += 1
 if not control_ready:
     failures += 1
     print("FAIL control removed-file: an empty set or a missing victim leaves nothing to remove")
 else:
-    (control_pkg / "usr/share/flea/shelf" / shelf_victim).unlink()
-    (control_pkg / "usr/lib/flea" / helper_victim).unlink()
+    (control_pkg / "usr/share/filefinder/shelf" / shelf_victim).unlink()
+    (control_pkg / "usr/lib/filefinder" / helper_victim).unlink()
     # Sample input: {"Panel.qml"} shipped against {"Model.js", "Panel.qml"} reports ["Model.js"].
-    control_shipped = {path.relative_to(control_pkg / "usr/share/flea/shelf").as_posix() for path in (control_pkg / "usr/share/flea/shelf").rglob("*") if path.is_file()}
+    control_shipped = {path.relative_to(control_pkg / "usr/share/filefinder/shelf").as_posix() for path in (control_pkg / "usr/share/filefinder/shelf").rglob("*") if path.is_file()}
     checks += 1
     reported = sorted(shelf_files - control_shipped)
     if reported != [shelf_victim]:
@@ -348,15 +348,15 @@ else:
     else:
         print(f"control shelf file removed: reported only {shelf_victim}, as a broken script must")
     checks += 1
-    reported_helpers = sorted(name for name in helper_names if not helper_installed(control_pkg / "usr/lib/flea", name))
+    reported_helpers = sorted(name for name in helper_names if not helper_installed(control_pkg / "usr/lib/filefinder", name))
     if reported_helpers != [helper_victim]:
         failures += 1
         print(f"FAIL control helper removed: reported {reported_helpers}, want only {helper_victim}")
     else:
         print(f"control helper removed: reported only {helper_victim}, as a broken script must")
     checks += 1
-    reported_rows = sorted(row[0] for row in root_rows - package_rows(control_pkg, "flea"))
-    want_rows = sorted([f"usr/share/flea/shelf/{shelf_victim}", f"usr/lib/flea/{helper_victim}"])
+    reported_rows = sorted(row[0] for row in root_rows - package_rows(control_pkg, "filefinder"))
+    want_rows = sorted([f"usr/share/filefinder/shelf/{shelf_victim}", f"usr/lib/filefinder/{helper_victim}"])
     if reported_rows != want_rows:
         failures += 1
         print(f"FAIL control package trees: reported {reported_rows}, want only {want_rows}")

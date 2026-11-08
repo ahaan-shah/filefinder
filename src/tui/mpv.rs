@@ -278,7 +278,7 @@ fn arguments(
 }
 fn temporary() -> io::Result<PathBuf> {
     let output = crate::backend::locale::command("mktemp")
-        .args(["-d", "/tmp/flea-tui-XXXXXX"])
+        .args(["-d", "/tmp/filefinder-tui-XXXXXX"])
         .output()?;
     if !output.status.success() {
         return Err(super::preview::words::issue("tui.preview.socket_create", "Could not create preview socket directory"));
@@ -288,15 +288,15 @@ fn temporary() -> io::Result<PathBuf> {
         || path.parent() != Some(Path::new("/tmp"))
         || !path
             .file_name()
-            .is_some_and(|p| p.to_string_lossy().starts_with("flea-tui-"))
+            .is_some_and(|p| p.to_string_lossy().starts_with("filefinder-tui-"))
     {
         return Err(super::preview::words::issue("tui.preview.socket_sandbox", "Preview socket directory is outside its sandbox"));
     }
     OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(path.join(".flea-tui-owned"))?
-        .write_all(b"flea")?;
+        .open(path.join(".filefinder-tui-owned"))?
+        .write_all(b"filefinder")?;
     Ok(path)
 }
 fn cleanup(root: &Path) {
@@ -304,13 +304,13 @@ fn cleanup(root: &Path) {
         || root.parent() != Some(Path::new("/tmp"))
         || !root
             .file_name()
-            .is_some_and(|p| p.to_string_lossy().starts_with("flea-tui-"))
+            .is_some_and(|p| p.to_string_lossy().starts_with("filefinder-tui-"))
         || !fs::symlink_metadata(root).is_ok_and(|m| m.file_type().is_dir())
-        || fs::read(root.join(".flea-tui-owned")).ok().as_deref() != Some(b"flea")
+        || fs::read(root.join(".filefinder-tui-owned")).ok().as_deref() != Some(b"filefinder")
     {
         return;
     }
-    for name in ["ipc", ".flea-tui-owned"] {
+    for name in ["ipc", ".filefinder-tui-owned"] {
         let path = root.join(name);
         if path.is_absolute() && path.starts_with(root) && path != root {
             let _ = fs::remove_file(path);

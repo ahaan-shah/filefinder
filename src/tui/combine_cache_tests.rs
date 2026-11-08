@@ -69,8 +69,8 @@ pub(super) fn stale_cache_revision(root: &Path) {
         &wrapper,
         r#"#!/bin/sh
 set -eu
-root=${FLEA_TUI_COMBINE_ROOT:?}
-case "$root" in /*) test -f "$root/.flea-test-sandbox" ;; *) exit 98 ;; esac
+root=${FILEFINDER_TUI_COMBINE_ROOT:?}
+case "$root" in /*) test -f "$root/.filefinder-test-sandbox" ;; *) exit 98 ;; esac
 for arg in "$@"; do
   if test "$arg" = --ro-bind-fd; then
     printf 'held source decoder\n' >> "$root/held-source-decodes"

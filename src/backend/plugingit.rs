@@ -153,7 +153,7 @@ fn read_config(folder: &Path) -> Option<String> {
     super::pluginfs::read_bounded(file, CONFIG_LIMIT)
 }
 
-// Sample input: [remote "origin"]\n\turl = https://github.com/mtorvik/flea-checksums
+// Sample input: [remote "origin"]\n\turl = https://github.com/mtorvik/filefinder-checksums
 pub fn git_origin(folder: &Path) -> Option<String> {
     let text = read_config(folder)?;
     let mut in_origin = false;

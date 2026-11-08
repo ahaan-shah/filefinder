@@ -135,8 +135,8 @@ pub(super) fn source_revision(root: &Path) {
     let wrapper = root.join("bin/bwrap");
     let script = r#"#!/bin/sh
 set -eu
-root=${FLEA_TUI_COMBINE_ROOT:?}
-case "$root" in /*) test -f "$root/.flea-test-sandbox" ;; *) exit 98 ;; esac
+root=${FILEFINDER_TUI_COMBINE_ROOT:?}
+case "$root" in /*) test -f "$root/.filefinder-test-sandbox" ;; *) exit 98 ;; esac
 set +e
 /usr/bin/bwrap "$@"
 status=$?

@@ -170,7 +170,7 @@ pub fn spawn_jailed(full: &[String], setup: impl FnOnce(&mut std::process::Comma
     let reader_pid = Arc::clone(&pid);
     // A reader that never starts leaves the child running, so it is killed here and the caller answers NotStarted.
     if std::thread::Builder::new()
-        .name("flea-jail-status".to_string())
+        .name("filefinder-jail-status".to_string())
         .spawn(move || status_reader(read_fd, reader_pid))
         .is_err()
     {

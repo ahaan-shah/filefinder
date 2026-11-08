@@ -35,7 +35,7 @@ pub fn restart() -> bool {
             return true;
         }
     }
-    eprintln!("flea: the portal restart could not be verified. Run: systemctl --user restart xdg-desktop-portal; then: journalctl --user -u xdg-desktop-portal.service -b --no-pager");
+    eprintln!("filefinder: the portal restart could not be verified. Run: systemctl --user restart xdg-desktop-portal; then: journalctl --user -u xdg-desktop-portal.service -b --no-pager");
     false
 }
 

@@ -102,7 +102,7 @@ fn rebuild_names_the_package_release() {
 
 #[test]
 fn unknown_line_is_a_failed_check() {
-    assert_eq!(say(&value(&after("flea: unknown flag --update"))), "Could not check");
+    assert_eq!(say(&value(&after("filefinder: unknown flag --update"))), "Could not check");
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn an_answer_after_a_launch_leaves_the_launch_standing() {
 #[test]
 fn the_footer_says_what_a_launch_did() {
     let (text, is_error) = launch_sentence(true);
-    assert_eq!(format!("{}|{}", say(&text), is_error), "Opening Omarchy update · restart Flea when it finishes|false");
+    assert_eq!(format!("{}|{}", say(&text), is_error), "Opening Omarchy update · restart Filefinder when it finishes|false");
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn the_footer_says_a_refused_launch_as_an_error() {
 
 #[test]
 fn the_note_asks_for_a_restart_in_the_accent_after_a_launch() {
-    assert_eq!(noted(&launched_from(&after(AVAILABLE), true)), "Restart Flea when the update finishes|accent");
+    assert_eq!(noted(&launched_from(&after(AVAILABLE), true)), "Restart Filefinder when the update finishes|accent");
 }
 
 #[test]

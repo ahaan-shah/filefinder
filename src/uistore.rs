@@ -9,7 +9,7 @@ use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-const DIR: &str = "flea";
+const DIR: &str = "filefinder";
 const FILE: &str = "ui.json";
 const LOCK: &str = "ui.json.lock";
 const LEGACY: &str = "view.json";
@@ -74,7 +74,7 @@ impl Store {
     }
 
     // The lock is held across the re-read, the validation, the merge, the temp write and the rename,
-    // so a second Flea cannot land between this one's read and its write.
+    // so a second Filefinder cannot land between this one's read and its write.
     pub fn update(&self, patch: &Json) -> Result<Json, String> {
         self.transform(|state| uistate::patched(state, patch))
     }

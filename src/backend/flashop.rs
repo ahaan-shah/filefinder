@@ -73,7 +73,7 @@ pub fn request(out: &mut dyn std::io::Write, flash: &mut super::flashslot::Ctx, 
 // Starts the flash worker, or refuses when one already runs; every ending is that worker's flashdone.
 pub fn start_flash(out: &mut dyn std::io::Write, slot: &Slot, tx: &std::sync::mpsc::Sender<FlashMsg>, req: FlashReq) {
     let Some(flag) = slot.claim(req.id) else {
-        let line = crate::backend::proto::error_line(&crate::error::FleaError {
+        let line = crate::backend::proto::error_line(&crate::error::FilefinderError {
             where_: "flash".to_string(),
             path: req.dev.clone(),
             msg: "a flash is already running".to_string(),
@@ -183,7 +183,7 @@ pub(crate) fn run_flash_on(req: FlashReq, cancel: Arc<AtomicBool>, tx: &std::syn
 
 // One sentence for the log naming the phase and the disk, with the offset inside the detail.
 fn io_line(phase: &str, dev: &str, detail: &str) -> String {
-    format!("flea: the flash {phase} on /dev/{dev} failed ({detail})")
+    format!("filefinder: the flash {phase} on /dev/{dev} failed ({detail})")
 }
 
 // The last io line this thread logged, so a test reads which sentence an ending chose.
@@ -210,7 +210,7 @@ fn write_ending(fail: Fail, dev: &str, job: &Job) -> Ending {
         Fail::Cancelled => Ending::failed("write", "cancelled", wiped()),
         Fail::NoSpace => Ending::failed("write", "nospace", wiped()),
         Fail::Decompress(e) => {
-            eprintln!("flea: the unpacker failed on {} ({e})", job.image.display());
+            eprintln!("filefinder: the unpacker failed on {} ({e})", job.image.display());
             Ending::failed("write", "decompress", wiped())
         }
         Fail::Sandbox => Ending::failed("write", "sandbox", false),

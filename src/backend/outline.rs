@@ -175,7 +175,7 @@ pub fn expand(
                 sort_ms += child.sort_ms;
                 if watch_refused(fd, child.watch_wd) {
                     eprintln!(
-                        "flea: {} will not follow outside changes, inotify refused a watch on it",
+                        "filefinder: {} will not follow outside changes, inotify refused a watch on it",
                         path.display()
                     );
                 }
@@ -194,7 +194,7 @@ pub fn expand(
             // A folder that cannot be read stays closed; the listed folder and its other open folders still land.
             Err(error) => {
                 let _ = tx.send(super::events::Event::AbandonWatch(error.watch_wd));
-                eprintln!("flea: {} stays closed: {}", path.display(), error.error.msg);
+                eprintln!("filefinder: {} stays closed: {}", path.display(), error.error.msg);
             }
         }
     }

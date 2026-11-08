@@ -1,4 +1,4 @@
-// The shelf's own file actions, Actions rule 1: every one is a `flea shelf` call, and they run the
+// The shelf's own file actions, Actions rule 1: every one is a `filefinder shelf` call, and they run the
 // same Rust transfer engine, conflict handling, undo and trash the pane runs. Rule 2: no new file
 // operation exists here, because one the pane cannot do would be a feature in the wrong place.
 use crate::backend::opsreq::{run_transfer_checked, transferdone_line, transferitem_line,
@@ -17,19 +17,19 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-const DIR: &str = "omarchy/flea-shelf";
+const DIR: &str = "omarchy/filefinder-shelf";
 const CANCEL: &str = "cancel";
 // The card is another process and this binary carries no signal handling, so a cancel is a file the
 // card writes and the transfer watches. Fast enough that esc feels immediate, slow enough to be free.
 const CANCEL_POLL_MS: u64 = 100;
 
-// flea shelf move|copy <dest> <path>...: the paths are what the card chose, because chosen-or-whole
+// filefinder shelf move|copy <dest> <path>...: the paths are what the card chose, because chosen-or-whole
 // is the card's question and the answer crosses as an argument list rather than as a rule here.
 pub fn transfer(moving: bool, rest: &[String]) -> i32 {
     let (dest, paths) = match rest.split_first() {
         Some((dest, paths)) if !paths.is_empty() => (dest, paths.to_vec()),
         _ => {
-            eprintln!("flea: shelf move and copy take a destination, then the paths");
+            eprintln!("filefinder: shelf move and copy take a destination, then the paths");
             return 2;
         }
     };
@@ -44,7 +44,7 @@ pub fn transfer(moving: bool, rest: &[String]) -> i32 {
     let shelf = match Shelf::user() {
         Ok(shelf) => shelf,
         Err(e) => {
-            eprintln!("flea: {}", e);
+            eprintln!("filefinder: {}", e);
             return 2;
         }
     };
@@ -53,7 +53,7 @@ pub fn transfer(moving: bool, rest: &[String]) -> i32 {
     let marker = match cancel_file() {
         Ok(marker) => marker,
         Err(e) => {
-            eprintln!("flea: {}", e);
+            eprintln!("filefinder: {}", e);
             return 2;
         }
     };
@@ -70,7 +70,7 @@ pub fn transfer(moving: bool, rest: &[String]) -> i32 {
     // A panicking engine reports no item at all, so joining it is the only thing that can tell a
     // clean run from one that died before it started.
     if engine.join().is_err() {
-        eprintln!("flea: the transfer stopped before it finished");
+        eprintln!("filefinder: the transfer stopped before it finished");
         failed += 1;
     }
     cancel.store(true, Ordering::Relaxed);
@@ -85,21 +85,21 @@ pub fn transfer(moving: bool, rest: &[String]) -> i32 {
     // Rule 4: a move empties what it moved and nothing else; a copy leaves the pile exactly as it was.
     let mut kept = true;
     if let Err(e) = shelf.settle(&moved) {
-        eprintln!("flea: the shelf kept its references ({})", e);
+        eprintln!("filefinder: the shelf kept its references ({})", e);
         kept = false;
     }
     if let Err(e) = shelf.repoint(&followed) {
-        eprintln!("flea: a pin stayed on the old path ({})", e);
+        eprintln!("filefinder: a pin stayed on the old path ({})", e);
         kept = false;
     }
     if let Err(e) = shelfplaces::remember(&dest_name) {
-        eprintln!("flea: the destination was not remembered ({})", e);
+        eprintln!("filefinder: the destination was not remembered ({})", e);
     }
     // Keys board: z undoes, which the landed sentence promises, so a move leaves the one step back
     // on disk. This process is gone by the time the card presses it.
     if moving {
         if let Err(e) = record_undo(&steps) {
-            eprintln!("flea: this move cannot be undone ({})", e);
+            eprintln!("filefinder: this move cannot be undone ({})", e);
         }
     }
     i32::from(failed > 0 || !kept)
@@ -164,14 +164,14 @@ pub fn paths(rest: &[String]) -> i32 {
     0
 }
 
-// flea shelf send <peer> <path>...: Taildrop already ships in Flea, and a pile gathered from five
+// filefinder shelf send <peer> <path>...: Taildrop already ships in Filefinder, and a pile gathered from five
 // folders is the best payload it will ever get. Rule 4: a send leaves the pile exactly as it was,
 // because a send reports only by notification and nobody here knows whether it landed.
 pub fn send(rest: &[String]) -> i32 {
     let (peer, paths) = match rest.split_first() {
         Some((peer, paths)) if !paths.is_empty() => (peer, paths.to_vec()),
         _ => {
-            eprintln!("flea: shelf send takes a peer, then the paths");
+            eprintln!("filefinder: shelf send takes a peer, then the paths");
             return 2;
         }
     };
@@ -185,17 +185,17 @@ pub fn send(rest: &[String]) -> i32 {
     match finished {
         Ok(status) if status.success() => 0,
         Ok(_) => {
-            eprintln!("flea: {} did not take that send", peer);
+            eprintln!("filefinder: {} did not take that send", peer);
             2
         }
         Err(_) => {
-            eprintln!("flea: omarchy-tailscale-send is not installed, so nothing was sent");
+            eprintln!("filefinder: omarchy-tailscale-send is not installed, so nothing was sent");
             2
         }
     }
 }
 
-// flea shelf peers: the send flyout's rows. Sample input, the fields Taildrop.js reads of
+// filefinder shelf peers: the send flyout's rows. Sample input, the fields Taildrop.js reads of
 // `tailscale status --json`: {"Peer":{"nodekey:aa":{"DNSName":"macbookair.tail1234.ts.net.","HostName":"macbookair","Online":true}}}
 pub fn peers() -> i32 {
     let out = crate::backend::locale::command("tailscale")
@@ -205,11 +205,11 @@ pub fn peers() -> i32 {
         .stderr(std::process::Stdio::null())
         .output();
     let Ok(out) = out else {
-        eprintln!("flea: Tailscale is not installed, so there are no peers to show");
+        eprintln!("filefinder: Tailscale is not installed, so there are no peers to show");
         return 2;
     };
     if !out.status.success() {
-        eprintln!("flea: tailscale would not answer with its status");
+        eprintln!("filefinder: tailscale would not answer with its status");
         return 2;
     }
     for peer in peer_names(&String::from_utf8_lossy(&out.stdout)) {
@@ -236,12 +236,12 @@ pub fn peer_names(status: &str) -> Vec<String> {
     out
 }
 
-// flea shelf cancel: esc in the card while an action runs, which the engine reads as its own cancel.
+// filefinder shelf cancel: esc in the card while an action runs, which the engine reads as its own cancel.
 pub fn cancel() -> i32 {
     let marker = match cancel_file() {
         Ok(marker) => marker,
         Err(e) => {
-            eprintln!("flea: {}", e);
+            eprintln!("filefinder: {}", e);
             return 2;
         }
     };
@@ -250,13 +250,13 @@ pub fn cancel() -> i32 {
         None => return 2,
     };
     if let Err(e) = uistore::make_dir(dir) {
-        eprintln!("flea: {}", e);
+        eprintln!("filefinder: {}", e);
         return 2;
     }
     match std::fs::write(&marker, "cancel\n") {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("flea: the cancel could not be written: {}", io_message(&e));
+            eprintln!("filefinder: the cancel could not be written: {}", io_message(&e));
             2
         }
     }

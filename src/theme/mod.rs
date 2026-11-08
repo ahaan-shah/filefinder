@@ -4,12 +4,14 @@ mod color;
 mod export;
 mod material;
 mod parse;
+mod source;
 mod style;
 mod tokens;
 mod watch;
 
 pub use color::{ensure_ratio, ratio, Color};
 pub use material::Material;
+pub use source::{colors_file, colors_file_from_env};
 pub use parse::{parse_colors, parse_shell, Values};
 pub use style::{Decoration, Font, Spacing};
 pub use tokens::{TagTheme, Theme, ThemeColors, TAG_NAMES, TAG_ROLES};

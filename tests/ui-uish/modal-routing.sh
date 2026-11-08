@@ -17,7 +17,7 @@ case_collide() {
     mapfile -t bus < <(dbus-daemon --session --fork --print-address=1 --print-pid=1)
     [[ ${#bus[@]} -eq 2 && "${bus[1]}" =~ ^[0-9]+$ ]] || fail "collide: no private session bus, dbus-daemon printed: ${bus[*]}"
     collide_bus_pid=${bus[1]}
-    trap '( kill_flea ) >/dev/null 2>&1 || true; kill "$collide_bus_pid" 2>/dev/null || true' EXIT
+    trap '( kill_filefinder ) >/dev/null 2>&1 || true; kill "$collide_bus_pid" 2>/dev/null || true' EXIT
     export DBUS_SESSION_BUS_ADDRESS="${bus[0]}"
 
     # A finished transfer's own line, polled because it stands only until the bar clears it; the undo hint tells it from the clipboard's.
@@ -185,7 +185,7 @@ case_collide() {
     shot collide-largest-text
     key -k Escape >/dev/null
     menus_expect collideState '.opened | not' "Escape cancels at the largest stop"
-    kill_flea
+    kill_filefinder
     # A mount-top trash is shared, so only this run's own entry goes, each pair checked in the command.
     if [[ "$collide_trash" != "$XDG_DATA_HOME/Trash/files" ]]; then
         sandbox_trash_remove_own "$collide_trash" "$dir" photo.txt \
@@ -215,7 +215,7 @@ case_menu() {
     printf 'MENU on-file visible=%s cursor=%s\n' "$(ipc contextMenuVisible)" "$(ipc cursor)"
     shot menu-open
     printf 'MENU_OCR_BEGIN\n'
-    omarchy-drive ocr flea || true
+    omarchy-drive ocr filefinder || true
     printf 'MENU_OCR_END\n'
     [[ "$(ipc contextMenuVisible)" == "true" ]] || fail "right click did not open the context menu"
     [[ "$(ipc cursor)" == "1" ]] || fail "right click did not set the cursor, it is $(ipc cursor)"
@@ -369,7 +369,7 @@ case_clickthrough() {
     clickthrough_permissions "$dir" "$parked"
     clickthrough_delete "$dir" "$parked"
     printf 'CLICKTHROUGH chips=ok rail=ok favourite=ok permissions=ok close=ok delete=ok cursor=%s\n' "$parked"
-    kill_flea
+    kill_filefinder
     export XDG_STATE_HOME="$suite_state_home"
 }
 
@@ -430,7 +430,7 @@ case_wheelunder() {
     key -k Escape >/dev/null
     settle
     printf 'WHEELUNDER menu=ok settings=ok keymap=ok network=ok\n'
-    kill_flea
+    kill_filefinder
 }
 
 # The HIG card dismisses through Cancel; every checkbox still receives a native click over the listing.

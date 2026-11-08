@@ -2,7 +2,7 @@
 # The failure-evidence helper of tests/ui-menus.sh never changes a verdict: under set -eu it returns 0 whatever fails.
 set -u
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-. "$repo/tools/flea-sandbox-guard"
+. "$repo/tools/filefinder-sandbox-guard"
 
 fail() {
     printf 'FAIL menus-evidence: %s\n' "$*" >&2
@@ -14,7 +14,7 @@ helper=$(sed -n '/^menus_evidence() {/,/^}/p' "$repo/tests/ui-menus.sh")
 [[ -n "$helper" ]] || fail "could not extract menus_evidence from tests/ui-menus.sh"
 
 sandbox_root_ok
-test_root=$(mktemp -d "$SANDBOX_ROOT/flea-menus-evidence-XXXXXXXX") || fail "mktemp under $SANDBOX_ROOT failed"
+test_root=$(mktemp -d "$SANDBOX_ROOT/filefinder-menus-evidence-XXXXXXXX") || fail "mktemp under $SANDBOX_ROOT failed"
 : > "$test_root/$SANDBOX_MARKER" || fail "could not mark $test_root"
 cleanup() { sandbox_remove "$test_root" 2>/dev/null || true; }
 trap cleanup EXIT

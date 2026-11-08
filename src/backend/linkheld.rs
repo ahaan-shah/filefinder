@@ -114,7 +114,7 @@ pub fn paths(replies: Sender<OpMsg>, paths: Vec<String>, generation: u64, id: us
                 super::rowguard::stamped(line, generation)
             }
             Err(msg) => {
-                let mut line = super::proto::error_line(&crate::error::FleaError {
+                let mut line = super::proto::error_line(&crate::error::FilefinderError {
                     where_: "paths".into(),
                     path: String::new(),
                     msg,
@@ -161,7 +161,7 @@ pub fn start(
             let _ = writeln!(
                 out,
                 "{}",
-                super::proto::error_line(&crate::error::FleaError {
+                super::proto::error_line(&crate::error::FilefinderError {
                     where_: "link".into(),
                     path: dest.into(),
                     msg

@@ -107,13 +107,13 @@ impl Db {
                 return Some(camera_type(mime, name));
             }
         }
-        flea::rawname::mime_for_name(name)
+        filefinder::rawname::mime_for_name(name)
     }
 }
 
 fn camera_type<'a>(mime: &'a str, name: &str) -> &'a str {
     if mime == "application/octet-stream" {
-        flea::rawname::mime_for_name(name).unwrap_or(mime)
+        filefinder::rawname::mime_for_name(name).unwrap_or(mime)
     } else {
         mime
     }

@@ -4,6 +4,7 @@ use crate::i18n::I18n;
 pub mod about;
 pub mod caps;
 pub mod edit;
+pub mod fonts;
 pub mod menus;
 pub mod pages;
 pub mod rows;

@@ -1,8 +1,8 @@
-//@ pragma ShellId flea-menu-snapshot-retire-test
+//@ pragma ShellId filefinder-menu-snapshot-retire-test
 
 import QtQuick
 import Quickshell
-import "flea" as Flea
+import "filefinder" as Filefinder
 
 // tests/menu-snapshot-retire.sh's harness: a snapshot reply after its dismissed menu retires silently.
 ShellRoot {
@@ -90,7 +90,7 @@ ShellRoot {
         implicitHeight: 480
         color: "#303030"
 
-        Flea.PaneMenuActions {
+        Filefinder.PaneMenuActions {
             id: actions
             pane: stubPane
         }

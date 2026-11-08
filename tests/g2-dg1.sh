@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p "$PWD/.superpowers/g2-dg1"
 unit_root=$(mktemp -d "$PWD/.superpowers/g2-dg1/ci.XXXXXXXX")
-: > "$unit_root/.flea-test-sandbox"
+: > "$unit_root/.filefinder-test-sandbox"
 mkdir -p "$unit_root/home" "$unit_root/config" "$unit_root/cache" "$unit_root/state" "$unit_root/runtime"
 run() {
     local log=$1
@@ -20,9 +20,9 @@ run() {
 # A filter that matches nothing passes with zero, so each count is required and read from cargo's "test result: ok. N passed" line.
 count() { sed -n 's/^test result: ok\. \([0-9]*\) passed; 0 failed.*/\1/p' "$1" | head -1; }
 set +e
-run "$unit_root/core.log" -p flea --lib ui_logic_dg1
+run "$unit_root/core.log" -p filefinder --lib ui_logic_dg1
 core_rc=$?
-run "$unit_root/gui.log" -p flea-gui --lib g2::dg1
+run "$unit_root/gui.log" -p filefinder-gui --lib g2::dg1
 gui_rc=$?
 set -e
 [ "$core_rc" -eq 0 ] || { tail -40 "$unit_root/core.log" >&2; printf 'g2-dg1: FAIL core tests exited %s\n' "$core_rc"; exit 1; }
@@ -32,6 +32,6 @@ gui=$(count "$unit_root/gui.log")
 [ "${core:-0}" -ge 50 ] || { printf 'g2-dg1: FAIL only %s core checks ran\n' "${core:-0}"; exit 1; }
 [ "${gui:-0}" -ge 10 ] || { printf 'g2-dg1: FAIL only %s GPUI checks ran\n' "${gui:-0}"; exit 1; }
 clippy_root=$(mktemp -d "$PWD/.superpowers/g2-dg1/clippy.XXXXXXXX")
-: > "$clippy_root/.flea-test-sandbox"
-tools/flea-clippy tools/clippy-baseline.txt "$clippy_root"
+: > "$clippy_root/.filefinder-test-sandbox"
+tools/filefinder-clippy tools/clippy-baseline.txt "$clippy_root"
 printf 'G2DG1 PASS %s core and %s GPUI checks\n' "$core" "$gui"

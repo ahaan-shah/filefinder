@@ -96,7 +96,7 @@ impl Thumbnailers {
     // A camera RAW no thumbnailer declares is thumbnailed by the image/jpeg spec on the JPEG it embeds; none when the type is not a RAW, a thumbnailer declares it, or no image/jpeg thumbnailer is installed.
     pub fn raw_route(&self, mime: &str, aliases: &Aliases) -> Option<&Spec> {
         let canonical = aliases.canonical(mime);
-        let raw = flea::rawname::FORMATS.iter().any(|(_, mime)| aliases.canonical(mime) == canonical);
+        let raw = filefinder::rawname::FORMATS.iter().any(|(_, mime)| aliases.canonical(mime) == canonical);
         if raw && !self.by_mime.contains_key(canonical) {
             self.by_mime.get(if canonical == IIQ_MIME { "image/tiff" } else { JPEG_MIME })
         } else { None }

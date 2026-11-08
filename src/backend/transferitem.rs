@@ -3,7 +3,7 @@ use super::{OpMsg, Pace};
 use crate::backend::collide::{identity_in, Table};
 use crate::backend::copyfile::{copy_any, move_any, Progress};
 use crate::backend::undo::{self, ItemIdentity, Step};
-use crate::error::FleaError;
+use crate::error::FilefinderError;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::mpsc::Sender;
@@ -22,7 +22,7 @@ pub(super) fn one_item(
     (settled, pace, table): (&AtomicU64, &Pace, &Table),
     steps: &mut Vec<Step>,
     durability: &mut crate::backend::durable::Durability,
-) -> Result<(), FleaError> {
+) -> Result<(), FilefinderError> {
     // scanned is still 0 while the sweep counts, and the batch's own total from the moment it settles.
     let mut sink = |done: u64, total: u64| pace.report(tx, id, (index, name), (done, total), settled);
     let mut p = Progress { cancel, on_bytes: &mut sink, partial: None, tree: None, manifest: if moving { crate::backend::copymanifest::writer_for_move(src, dst) } else { crate::backend::copymanifest::writer_for(src, dst) }, durability: Some(durability), for_move: moving };

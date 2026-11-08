@@ -12,7 +12,7 @@ const ECHILD: i32 = 10;
 
 #[test]
 fn an_owner_without_a_clipboard_manager_returns_its_cause() {
-    const CHILD: &str = "FLEA_TEST_NO_MANAGER_OWNER";
+    const CHILD: &str = "FILEFINDER_TEST_NO_MANAGER_OWNER";
     if std::env::var_os(CHILD).is_some() {
         std::process::exit(run());
     }
@@ -47,7 +47,7 @@ fn an_owner_without_a_clipboard_manager_returns_its_cause() {
 #[test]
 fn an_owner_startup_failure_returns_only_its_first_stderr_line() {
     let dir = TestDir::new("clip-owner-stderr");
-    let script = dir.script("owner", "#!/bin/sh\ncat >/dev/null\nprintf 'flea: startup refused\\nsecond diagnostic\\n' >&2\nexit 2\n");
+    let script = dir.script("owner", "#!/bin/sh\ncat >/dev/null\nprintf 'filefinder: startup refused\\nsecond diagnostic\\n' >&2\nexit 2\n");
     let result = spawn_owner_with(&script, "copy", &["/tmp/a".into()], |rx| rx.recv_timeout(watchdog()));
     assert_eq!(result.unwrap_err(), "startup refused");
 }

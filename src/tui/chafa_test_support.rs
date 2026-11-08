@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-const MARKER: &str = ".flea-test-sandbox";
+const MARKER: &str = ".filefinder-test-sandbox";
 
 pub(crate) struct Fixture {
     root: PathBuf,

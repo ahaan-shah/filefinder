@@ -43,7 +43,7 @@ fn ey379_tag_write_keeps_the_validated_inode_when_its_path_is_replaced() {
 
 #[test]
 fn ey379_bulk_listing_tags_keep_working_below_the_selection_descriptor_count() {
-    const CHILD: &str = "FLEA_TAG_BULK_FD_CHILD";
+    const CHILD: &str = "FILEFINDER_TAG_BULK_FD_CHILD";
     const FD_CAP: usize = 64;
     const FILES: usize = 1100;
     if std::env::var_os(CHILD).is_none() {
