@@ -128,19 +128,7 @@ fn uish_04_real_window(cx: &mut TestAppContext) {
                 .lines()
                 .map(|line| line.split_once('=').unwrap())
                 .collect();
-            let oracle = include_str!("../../../ui/Theme.qml")
-                .split("function tokens() {")
-                .nth(1)
-                .unwrap()
-                .split("};")
-                .next()
-                .unwrap();
-            let keys: Vec<_> = oracle
-                .lines()
-                .filter_map(|line| line.split_once(':').map(|(key, _)| key.trim()))
-                .collect();
             assert_eq!(pairs.len(), 34);
-            assert_eq!(pairs.iter().map(|(key, _)| *key).collect::<Vec<_>>(), keys);
             let value = |key| pairs.iter().find(|(name, _)| *name == key).unwrap().1;
             assert_eq!(value("baseSize"), base.to_string());
             assert_eq!(value("body"), base.to_string());

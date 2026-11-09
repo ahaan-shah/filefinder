@@ -95,13 +95,13 @@ fn exit_pair(retain_closed: bool) {
     first.pass();
     let next_pid = std::process::id() + 1;
     let clients =
-        format!("[{{\"address\":\"0x2b\",\"pid\":{next_pid},\"class\":\"com.thisisgm.filefinder\"}}]");
+        format!("[{{\"address\":\"0x2b\",\"pid\":{next_pid},\"class\":\"filefinder\"}}]");
     std::fs::write(root.0.join("clients"), clients).unwrap();
     let survivor = Tagger::new(next_pid, hyprctl, Sources::under(&home, &state));
     survivor.pass();
     if retain_closed {
         std::fs::write(root.0.join("clients"), format!(
-            "[{{\"address\":\"0x1a\",\"pid\":{},\"class\":\"com.thisisgm.filefinder\"}},{{\"address\":\"0x2b\",\"pid\":{next_pid},\"class\":\"com.thisisgm.filefinder\"}}]",
+            "[{{\"address\":\"0x1a\",\"pid\":{},\"class\":\"filefinder\"}},{{\"address\":\"0x2b\",\"pid\":{next_pid},\"class\":\"filefinder\"}}]",
             std::process::id()
         )).unwrap();
     }

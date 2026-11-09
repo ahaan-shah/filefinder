@@ -3,7 +3,7 @@ use super::{pluginfs, plugingit, pluginops};
 use filefinder::jsondoc::{self, Json};
 use filefinder::ui_logic_st2::manifest::{self, Invalid, Manifest};
 use filefinder::ui_logic_st2::wire::{self, Listing, Outcome, Plugin, Source};
-use filefinder::ui_logic_st2::{builtin, schema, shelf, store};
+use filefinder::ui_logic_st2::{builtin, schema, store};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,9 +16,6 @@ pub const READY_DEADLINE: Duration = Duration::from_secs(5);
 pub struct Env {
     pub dir: PathBuf,
     pub store: crate::uistore::Store,
-    pub pile: PathBuf,
-    pub shelf_sync: fn(bool) -> Result<(), String>,
-    pub plugin_manager: PathBuf,
     pub ready_deadline: Duration,
     pub git_deadline: Duration,
 }
@@ -28,9 +25,6 @@ impl Env {
         Ok(Env {
             dir: crate::userfile::config_home()?.join("filefinder/plugins"),
             store: crate::uistore::Store::user()?,
-            pile: crate::shelf::Shelf::user()?.pile_file().to_path_buf(),
-            shelf_sync: crate::shelfplugin::sync,
-            plugin_manager: PathBuf::from("omarchy"),
             ready_deadline: READY_DEADLINE,
             git_deadline: plugingit::GIT_DEADLINE,
         })
@@ -162,18 +156,12 @@ pub struct Installed {
     pub folder: Option<PathBuf>,
 }
 
-fn shelf_input(state: &Json, env: &Env) -> shelf::Input {
-    let pile = fs::read_to_string(&env.pile).unwrap_or_default();
-    shelf::input(state, shelf::pinned(&pile))
-}
-
 pub fn installed(env: &Env) -> Vec<Installed> {
     let state = state(env);
     let mut out: Vec<Installed> = builtin::manifests()
         .into_iter()
         .map(|(m, on)| {
             let enabled = store::enabled(&state, &m.id, on);
-            let shelf = (m.id == builtin::SHELF).then(|| shelf_input(&state, env));
             Installed {
                 plugin: Plugin {
                     source: Source::Builtin,
@@ -181,7 +169,6 @@ pub fn installed(env: &Env) -> Vec<Installed> {
                     failure: enabled.then(|| start_failure(&m.id)).flatten(),
                     mark_path: String::new(),
                     settings: Vec::new(),
-                    shelf,
                     manifest: m,
                 },
                 folder: None,
@@ -219,7 +206,6 @@ pub fn installed(env: &Env) -> Vec<Installed> {
             failure,
             mark_path,
             settings,
-            shelf: None,
             manifest,
         };
         out.push(Installed {

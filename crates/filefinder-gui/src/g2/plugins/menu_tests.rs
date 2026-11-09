@@ -125,7 +125,6 @@ fn plugin(example: &str, root: &Path) -> (Plugin, Runtime) {
             failure: None,
             mark_path: String::new(),
             settings: Vec::new(),
-            shelf: None,
         },
         runtime,
     )
@@ -141,7 +140,6 @@ fn open(cx: &mut TestAppContext, root: PathBuf, plugin: Plugin) -> Fixture {
             failure: None,
             mark_path: String::new(),
             settings: Vec::new(),
-            shelf: None,
         })
         .collect::<Vec<_>>();
     plugins.push(plugin.clone());

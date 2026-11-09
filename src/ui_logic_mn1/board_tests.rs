@@ -81,9 +81,9 @@ fn notes(all_on: bool) -> Context {
         printable: true,
         // Run and Open as Text, rows since v0.3.10, are absent from the boards' every-row captures, so the fixture switches them off.
         hidden: if all_on {
-            effective_hidden(Some(&strings(&["run", "openAsText"])), false)
+            effective_hidden(Some(&strings(&["run", "openAsText"])))
         } else {
-            effective_hidden(None, false)
+            effective_hidden(None)
         },
         archive_formats: strings(&["zip", "tar", "tar.gz", "tar.bz2", "tar.xz", "tar.zst", "7z"]),
         tag_submenu: Some(tags.collect()),

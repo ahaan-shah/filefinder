@@ -31,22 +31,6 @@ mod tests {
         }
     }
 
-    // Sample input: `case "nfs":` labels, one per line or several per line, lower or any case.
-    fn netfs_js_labels(text: &str) -> Vec<String> {
-        let mut out = Vec::new();
-        for chunk in text.split("case ") {
-            let label = chunk.trim_start().strip_prefix('"').and_then(|rest| rest.split('"').next());
-            if let Some(label) = label {
-                if !label.is_empty() {
-                    out.push(label.to_ascii_lowercase());
-                }
-            }
-        }
-        out.sort();
-        out.dedup();
-        out
-    }
-
     // Sample input: "fuseblk" is ntfs-3g's daemon on a local disk, whose hang wedges a stat like any FUSE daemon's.
     #[test]
     fn any_fuse_daemon_can_wedge_and_a_kernel_filesystem_cannot() {
@@ -58,11 +42,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_js_list_matches_the_rust_list() {
-        let js = netfs_js_labels(include_str!("../../ui/js/NetFs.js"));
-        let mut rust: Vec<String> = NETWORK_FSTYPES.iter().map(|kind| kind.to_string()).collect();
-        rust.sort();
-        assert_eq!(js, rust, "ui/js/NetFs.js case labels drifted from netfs.rs");
-    }
 }

@@ -113,7 +113,7 @@ class Player:
                 "CanRaise": GLib.Variant("b", False),
                 "HasTrackList": GLib.Variant("b", False),
                 "Identity": GLib.Variant("s", "Filefinder"),
-                "DesktopEntry": GLib.Variant("s", "com.thisisgm.filefinder"),
+                "DesktopEntry": GLib.Variant("s", "filefinder"),
                 "SupportedUriSchemes": GLib.Variant("as", ["file"]),
                 "SupportedMimeTypes": GLib.Variant("as", []),
             }

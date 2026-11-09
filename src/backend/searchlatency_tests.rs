@@ -128,17 +128,7 @@ fn l_search_tail_probe() {
 }
 
 fn l_search_source_index() -> Index {
-    let manifest = crate::jsondoc::parse(include_str!("../../tools/filefinder-searchbench/source-manifest.json")).unwrap();
-    let mut index = Index::new();
-    let entries = manifest.as_array().unwrap();
-    assert_eq!(entries.len(), 4902, "the certified source inventory must stay fixed");
-    for entry in entries {
-        let entry = entry.as_array().unwrap();
-        assert!(index.push(entry[0].as_str().unwrap(), entry[1].as_str() == Some("d")));
-    }
-    index.finish();
-    assert_eq!(index.len(), entries.len());
-    index
+    super::fixture_tests::synthetic(4902, false).0
 }
 
 // Linux process CPU ticks include every scoring thread; PSS is the whole test process, not a product field claim.

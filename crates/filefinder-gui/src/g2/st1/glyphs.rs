@@ -212,10 +212,6 @@ pub fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
             "filefinder-st1:search",
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M16.7 16.7 21 21"/><path d="M3 11A8 8 0 1 0 19 11A8 8 0 1 0 3 11Z"/></svg>"##,
         ),
-        "shelf" => (
-            "filefinder-st1:shelf",
-            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>"##,
-        ),
         "sidebar" => (
             "filefinder-st1:sidebar",
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h18v18H3z"/><path d="M9 3v18"/></svg>"##,

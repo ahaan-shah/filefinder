@@ -133,7 +133,7 @@ fn repo(path: &str) -> PathBuf {
 
 /// A JSON fixture from the repo, drawn as the text card draws it.
 pub fn json() -> Subject {
-    let text = std::fs::read_to_string(repo("ci/visual/schema.json")).unwrap();
+    let text = std::fs::read_to_string(repo("crates/filefinder-gui/tests/fixtures/visual/schema.json")).unwrap();
     let lines: Vec<String> = text.lines().map(str::to_owned).collect();
     let count = crate::test_catalogs::english().trn("preview.lines", lines.len() as i64);
     Subject {

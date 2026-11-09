@@ -138,7 +138,7 @@ fn st2_gui_view_a_plugin_mark_is_read_off_the_ui_thread(cx: &mut TestAppContext)
     let mut gitted = checksums(true, None);
     gitted.mark_path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../packaging/com.thisisgm.filefinder.svg"
+        "/../../packaging/filefinder.svg"
     )
     .into();
     let mut missing = checksums(false, None);

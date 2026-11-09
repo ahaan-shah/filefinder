@@ -37,7 +37,6 @@ fn checksums() -> Plugin {
         failure: None,
         mark_path: String::new(),
         settings: Vec::new(),
-        shelf: None,
     }
 }
 

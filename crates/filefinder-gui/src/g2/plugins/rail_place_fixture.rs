@@ -65,7 +65,6 @@ impl Fixture {
             failure: None,
             mark_path: String::new(),
             settings: Vec::new(),
-            shelf: None,
         };
         let (plugin_backend, requests) = Backend::test_lines();
         let incoming = plugin_backend.test_output();

@@ -13,54 +13,6 @@ fn s5_native_animation_reader_is_registered_outside_the_frozen_oracle() {
 }
 
 #[test]
-fn registry_matches_every_target_signature_in_the_frozen_oracle() {
-    let mut expected = BTreeSet::new();
-    for (target, text) in [
-        ("filefinder", include_str!("../../ui/Ipc.qml")),
-        ("filefinderpicker", include_str!("../../ui/PickerWindow.qml")),
-        ("filefindertab", include_str!("../../ui/boot/filefindertab.qml")),
-    ] {
-        let text = text.split_once(&format!("target: \"{target}\"")).unwrap().1;
-        for line in text
-            .lines()
-            .map(str::trim)
-            .filter(|line| line.starts_with("function "))
-        {
-            let Some((head, result)) = line.split_once("): ") else {
-                continue;
-            };
-            let (name, parameters) = head
-                .trim_start_matches("function ")
-                .split_once('(')
-                .unwrap();
-            let result = result.split_whitespace().next().unwrap();
-            let parameters = parameters
-                .split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(|s| s.split_once(": ").unwrap())
-                .collect::<Vec<_>>();
-            let registered = ORACLE
-                .iter()
-                .find(|f| f.target == target && f.name == name)
-                .unwrap();
-            assert_eq!(registered.parameters, parameters, "{target}.{name}");
-            assert_eq!(registered.result, result, "{target}.{name}");
-            assert!(expected.insert((target, name)), "duplicate {target}.{name}");
-        }
-    }
-    assert_eq!(ORACLE.len(), 328);
-    assert_eq!(expected.len(), ORACLE.len());
-    assert_eq!(
-        ORACLE
-            .iter()
-            .map(|f| (f.target, f.name))
-            .collect::<BTreeSet<_>>(),
-        expected
-    );
-}
-
-#[test]
 fn every_registered_function_has_a_distinct_not_ported_answer() {
     let mut messages = BTreeSet::new();
     for function in ORACLE {

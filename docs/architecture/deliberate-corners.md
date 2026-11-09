@@ -145,7 +145,7 @@ all: a path that does not resolve gets `that file could not be opened, check tha
 it`, and a `gio` that could not be run at all gets `nothing on this system could be asked to open that
 file`, so the set tells a refused open from an unimplemented one and neither one blames the path. A directory is refused rather than handed on because
 the desktop default for `inode/directory` is a file manager either way, `org.gnome.Nautilus.desktop`
-on an unclaimed box and `com.thisisgm.filefinder.desktop` once `--default` has claimed it, so opening one
+on an unclaimed box and `filefinder.desktop` once `--default` has claimed it, so opening one
 through the opener from inside a file manager opens a file manager; the caller navigates instead.
 `filefinder --open` with no path and `filefinder --open a b` both meet the usage error `--open takes one path`
 and exit 2 (tests/modes.sh counts that sentence).

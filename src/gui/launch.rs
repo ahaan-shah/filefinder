@@ -1,5 +1,4 @@
-use crate::{prefetch, shelfplugin, thp, uistatecli, uistore};
-use std::ffi::OsStr;
+use crate::{prefetch, thp, uistore};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -7,21 +6,6 @@ use std::process::Command;
 
 #[path = "gpui_renderer.rs"]
 mod gpui_renderer;
-#[path = "legacy.rs"]
-mod legacy;
-#[path = "legacy_command.rs"]
-mod legacy_command;
-#[path = "legacy_identity.rs"]
-mod legacy_identity;
-
-pub(crate) fn reject_legacy_frontend() -> bool {
-    if std::env::var_os("FILEFINDER_FRONTEND").as_deref() == Some(OsStr::new("qml")) {
-        eprintln!("filefinder: the QML frontend is no longer available; unset FILEFINDER_FRONTEND to open the GPUI window");
-        true
-    } else {
-        false
-    }
-}
 
 fn gpui_binary(executable: Option<&Path>, is_file: impl Fn(&Path) -> bool) -> PathBuf {
     if let Some(parent) = executable.and_then(Path::parent) {
@@ -50,12 +34,6 @@ pub(crate) fn settle_state() {
     match uistore::Store::user().and_then(|store| store.settle()) {
         Ok(()) => {}
         Err(e) => eprintln!("filefinder: the view state was not settled ({})", e),
-    }
-    // Refresh an enabled shelf's installed plugin before the window opens.
-    if let Ok(store) = uistore::Store::user() {
-        if let Err(e) = shelfplugin::refresh(uistatecli::shelf_enabled(&store.read())) {
-            eprintln!("filefinder: the shelf plugin was not refreshed ({})", e);
-        }
     }
 }
 
@@ -98,7 +76,6 @@ fn binary_usable(binary: &Path) -> std::io::Result<()> {
 }
 
 fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str, &str)>) -> i32 {
-    if reject_legacy_frontend() { return 2; }
     let executable = std::env::current_exe().ok();
     let binary = gpui_binary(executable.as_deref(), |path| path.is_file());
     if let Err(error) = binary_usable(&binary) {
@@ -108,20 +85,6 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
         );
         return 1;
     }
-    // A picker or unlock launch is a dialog beside the operator's windows, never a 0.3.12 window's replacement.
-    let carry = match special.map_or_else(legacy::replace, |_| Ok(Default::default())) {
-        Ok(carry) => carry,
-        Err(reason) => {
-            eprintln!("filefinder: {reason}");
-            return 2;
-        }
-    };
-    let start = start.or_else(|| special.is_none().then_some(carry.path.as_deref()).flatten());
-    let select = select.or_else(|| {
-        (start == carry.path.as_deref())
-            .then_some(carry.select.as_deref())
-            .flatten()
-    });
     // Only the main window warms and records; a picker or unlock launch keeps the window's list.
     let warm = if special.is_none() {
         Warm::launch(start)
@@ -130,18 +93,6 @@ fn exec_window(start: Option<&str>, select: Option<&str>, special: Option<(&str,
     };
     settle_state();
     let mut cmd = gpui_argv(&binary, start, select);
-    let selection = crate::jsondoc::Json::Arr(
-        carry
-            .selection
-            .into_iter()
-            .map(crate::jsondoc::Json::Str)
-            .collect(),
-    );
-    cmd.env("FILEFINDER_UPGRADE_SELECTION", crate::jsondoc::render(&selection));
-    cmd.env(
-        "FILEFINDER_UPGRADE_WINDOWS",
-        crate::jsondoc::render(&crate::jsondoc::Json::Arr(carry.windows)),
-    );
     configure_gpui(&mut cmd);
     warm.hand_to(&mut cmd, start);
     if let Some((key, value)) = special {
@@ -202,7 +153,6 @@ fn gpui_pick_argv(binary: &Path, reply: &str) -> Command {
 
 // filefinder --pick under the GPUI frontend: FILEFINDER_PICKER rides the environment, the reply path the argument.
 pub(super) fn exec_gpui_pick(reply: &str) -> i32 {
-    if reject_legacy_frontend() { return 2; }
     if !crate::paths::has_display() {
         eprintln!("filefinder: there is no graphical session to open a file chooser in");
         return 2;
@@ -248,6 +198,7 @@ fn set_backend_binary(cmd: &mut Command) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsStr;
 
     #[test]
     fn a_gpui_pick_hands_the_reply_path_as_its_one_argument() {

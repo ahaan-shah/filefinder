@@ -75,13 +75,13 @@ so commit an edit before you build it.
 | `/usr/share/filefinder/i18n/<code>/filefinder.json` | the translation catalogs, one per Omarchy language, which `src/i18n/mod.rs` reads |
 | `/usr/lib/filefinder/filefinder-portal` | the XDG portal backend, which answers `org.freedesktop.impl.portal.FileChooser` |
 | `/usr/lib/filefinder/filefinder-filemanager1` | the D-Bus service, which answers `org.freedesktop.FileManager1` for "Show in folder" |
-| `/usr/share/dbus-1/services/com.thisisgm.filefinder.FileManager1.service` | what D-Bus activates that with |
+| `/usr/share/dbus-1/services/filefinder.FileManager1.service` | what D-Bus activates that with |
 | `/usr/share/xdg-desktop-portal/portals/filefinder.portal` | what registers that backend with xdg-desktop-portal |
 | `/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.filefinder.service` | what D-Bus activates it with |
 | `/usr/lib/filefinder/filefinder-gio-auth` | the mount helper, which answers one GIO mount password prompt |
 | `/usr/lib/filefinder/filefinder-udisks` | the udisks helper, which the flasher runs to write an image to a drive |
-| `/usr/share/applications/com.thisisgm.filefinder.desktop` | the desktop entry |
-| `/usr/share/icons/hicolor/scalable/apps/com.thisisgm.filefinder.svg` | the icon |
+| `/usr/share/applications/filefinder.desktop` | the desktop entry |
+| `/usr/share/icons/hicolor/scalable/apps/filefinder.svg` | the icon |
 | `/usr/share/libalpm/hooks/filefinder.hook` | the removal note, which prints the per-user undo commands below |
 | `/usr/share/licenses/filefinder/LICENSE` | the licence |
 
@@ -145,7 +145,7 @@ take one to name which program and here the program is Filefinder. The files it 
 `~/.config/mimeapps.list`, `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service`,
 `~/.config/hypr/bindings.lua` and `~/.config/xdg-desktop-portal/portals.conf`.
 
-1. **The `inode/directory` handler.** `xdg-mime default com.thisisgm.filefinder.desktop inode/directory`,
+1. **The `inode/directory` handler.** `xdg-mime default filefinder.desktop inode/directory`,
    the stock tool, which writes one line to `~/.config/mimeapps.list`. The line printed names the
    previous handler, `org.gnome.Nautilus.desktop` on a stock Omarchy, which comes from
    `/usr/share/applications/mimeapps.list`. Only that one type: the entry registers nothing else,
@@ -175,7 +175,7 @@ take one to name which program and here the program is Filefinder. The files it 
    The first line is there because a user-level service file with no provenance is a bug nobody can
    trace; `dbus-broker` and `dbus-daemon` both accept it, measured on this box. The `Exec` is copied
    out of the registration the package installed rather than written down by the command, so a box
-   with no `com.thisisgm.filefinder.FileManager1.service` installed has nothing to put in front and this
+   with no `filefinder.FileManager1.service` installed has nothing to put in front and this
    step refuses instead of naming a path that is not there.
 
 3. **Omarchy's two file-manager keys.** `SUPER + SHIFT + F` and `SUPER + ALT + SHIFT + F` are bound
@@ -210,10 +210,10 @@ take one to name which program and here the program is Filefinder. The files it 
    the command prints `filefinder: no file chooser service is installed, so Filefinder could not become the file chooser`
    and carries on. On such a box the honest-about-state line above is a claim about the steps that
    ran alone: the chooser was never claimed, so a second run cannot say it is already Filefinder's. That
-   box has no packaged `com.thisisgm.filefinder.FileManager1.service` either, and step 2 says so and fails
+   box has no packaged `filefinder.FileManager1.service` either, and step 2 says so and fails
    rather than skipping, so the command exits 1 having done steps 1 and 3. With no Filefinder package
    installed at all, step 1 refuses first and nothing is written, because
-   `com.thisisgm.filefinder.desktop` is the proof the package landed.
+   `filefinder.desktop` is the proof the package landed.
 
 Run it from a terminal inside the session, so the keys and file dialogs take effect at once: there it
 also restarts xdg-desktop-portal, as described under the file chooser below.
@@ -228,7 +228,7 @@ at the next login; `try-restart` leaves a portal that is not running alone. If t
 the switch still stands, and the line under it says "File dialogs follow after xdg-desktop-portal
 restarts." The command makes the same restart itself only when its output is a terminal, so the
 switch's run, whose output it reads, restarts nothing and the portal restarts once. The box is
-ticked when `xdg-mime query default inode/directory` answers `com.thisisgm.filefinder.desktop`, and that
+ticked when `xdg-mime query default inode/directory` answers `filefinder.desktop`, and that
 answer is read again after every run, so the box shows what the desktop will do rather than what was
 clicked. The line under it says what happened: that
 folders, Show in folder and file dialogs open Filefinder; that file dialogs were left out because the
@@ -260,7 +260,7 @@ Everything the package installed goes, as above. The edits `filefinder --default
 and pacman neither knows nor should know about them, so they stay. Its chooser edits are covered by
 the next section:
 
-- `inode/directory=com.thisisgm.filefinder.desktop` in `~/.config/mimeapps.list`. Inert once the binary
+- `inode/directory=filefinder.desktop` in `~/.config/mimeapps.list`. Inert once the binary
   is gone: `xdg-mime query default` skips an entry whose `Exec` is not on `PATH`, and answered
   `org.gnome.Nautilus.desktop` with that line in place when this was exercised without a `filefinder` on
   `PATH`. Still litter. Delete the line, or run
@@ -315,14 +315,14 @@ and it writes one more thing, an additive block in `~/.config/hypr/bindings.lua`
 
 ```lua
 -- filefinder --picker: begin. Written by `filefinder --picker`; `filefinder --picker off` removes the block whole.
-o.window("com.thisisgm.filefinder.picker", { tag = "+floating-window" })
+o.window("filefinder.picker", { tag = "+floating-window" })
 -- filefinder --picker: end.
 ```
 
 That is Omarchy's own treatment for a prompt, not a size Filefinder invented:
 `/usr/share/omarchy/default/hypr/apps/system.lua` tags `xdg-desktop-portal-gtk`'s windows the same
 way, and Omarchy's tag rules are what then float, centre and size them. The picker carries its own
-app id, `com.thisisgm.filefinder.picker`, so this rule reaches the chooser and never the file manager
+app id, `filefinder.picker`, so this rule reaches the chooser and never the file manager
 window. As with the keys, the file is written, `hyprctl reload` runs, `hyprctl configerrors` is read,
 and a config that no longer loads is put back as it was.
 
@@ -389,7 +389,7 @@ meaning the window. Launcher stdio is beside the point either way, and every lau
 hands over none: glib routes the launch through the session bus, so the child's stdio is the user
 manager's.
 
-`StartupWMClass` matches the GPUI window's `APP_ID`, `com.thisisgm.filefinder`, set in
+`StartupWMClass` matches the GPUI window's `APP_ID`, `filefinder`, set in
 `crates/filefinder-gui/src/window/mod.rs`. The retained QML entry has the same `AppId`;
 `packaging/filefinder-package-test` still compares that pragma with the desktop entry.
 

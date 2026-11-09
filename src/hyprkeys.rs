@@ -12,7 +12,7 @@ const END: &str = "-- filefinder --default: end.";
 const FLOAT_BEGIN: &str = "-- filefinder --picker: begin. Written by `filefinder --picker`; `filefinder --picker off` removes the block whole.";
 const FLOAT_END: &str = "-- filefinder --picker: end.";
 // The picker's own app id, ui/boot/picker.qml's AppId pragma, which is not the window's.
-const PICKER_APP_ID: &str = "com.thisisgm.filefinder.picker";
+const PICKER_APP_ID: &str = "filefinder.picker";
 // Omarchy binds both to Nautilus in default/hypr/bindings/applications.lua; the cwd one opens on the active terminal's directory.
 const BINDS: [(&str, &str, &str); 2] = [
     ("SUPER + SHIFT + F", "File manager", "filefinder --gui"),
@@ -254,9 +254,9 @@ mod tests {
     #[test]
     fn the_float_block_asks_for_omarchys_own_tag_and_names_only_the_picker() {
         let b = float_block();
-        assert!(b.contains("o.window(\"com.thisisgm.filefinder.picker\", { tag = \"+floating-window\" })"));
+        assert!(b.contains("o.window(\"filefinder.picker\", { tag = \"+floating-window\" })"));
         // The window's own app id is a prefix of the picker's, so a rule naming it would take both.
-        assert!(!b.contains("\"com.thisisgm.filefinder\""));
+        assert!(!b.contains("\"filefinder\""));
         assert_eq!(b.matches("o.window(").count(), 1);
         // Its own markers, so filefinder --picker off cannot take filefinder --default's block with it.
         assert!(b.contains(FLOAT_BEGIN) && b.contains(FLOAT_END) && !b.contains(BEGIN));

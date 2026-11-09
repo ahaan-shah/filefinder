@@ -17,8 +17,6 @@ pub enum Effect {
     Close,
     /// A pinned shelf entry: the host opens it.
     Open(String),
-    /// The Pinned heading's Pin This Folder: the host pins the focused pane's folder.
-    PinFolder,
 }
 
 /// The palette roles the boards name; filled from Omarchy's theme by the host.

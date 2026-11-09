@@ -363,10 +363,10 @@ fn a_docked_rail_plates_grey_until_it_holds_the_keyboard() {
     assert!(rail.shown() && rail.drawn(at(origin, 10)));
 }
 
-// ci/visual/g1/11.json g1/rail-reveal: the pointer rests on the strip until the slide lands, so the capture sees x 0.
+// tests/fixtures/visual/g1-11.json g1/rail-reveal: the pointer rests on the strip until the slide lands, so the capture sees x 0.
 #[test]
 fn the_rail_reveal_scene_rests_until_the_slide_lands() {
-    let manifest = filefinder::jsondoc::parse(include_str!("../../../../ci/visual/g1/11.json")).unwrap();
+    let manifest = filefinder::jsondoc::parse(include_str!("../fixtures/visual/g1-11.json")).unwrap();
     let scenes = manifest.get("scenes").and_then(|s| s.as_array()).unwrap();
     let reveal = scenes
         .iter()

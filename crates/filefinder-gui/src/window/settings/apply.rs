@@ -221,9 +221,7 @@ impl Shell {
     ) {
         let old = &self.launch.settings.data;
         let preset_changed = old.get("keys") != data.get("keys");
-        let plugins_changed = ["plugins", "shelf"]
-            .iter()
-            .any(|key| old.get(key) != data.get(key));
+        let plugins_changed = old.get("plugins") != data.get("plugins");
         let relist = [
             "hidden",
             "foldersFirst",

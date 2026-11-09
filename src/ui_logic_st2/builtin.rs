@@ -1,24 +1,11 @@
-//! The four features that ship as plugins inside Filefinder's package, in the order and states 0.3.12 ships them.
+//! The features that ship as plugins inside Filefinder's package.
 use super::manifest::{self, Manifest};
 
-pub const SHELF: &str = "filefinder.shelf";
-
-// The Shelf ships off as shelf.enabled does; the other three ship on and still show their rows only where their app is.
-pub const BUILTINS: [(&str, bool); 4] = [
-    (r#"{"schemaVersion":1,"id":"filefinder.shelf","name":"Shelf","version":"0.4.0","author":"Filefinder","license":"MIT",
-"description":"Collect files from anywhere into one pile on the bar.","kinds":["shelf"],
-"shelf":{"omarchyPlugin":"io.github.thisisgm.filefinder-shelf","glyph":"shelf"},
-"access":["shelf:pile","shelf:bar","shelf:captures"]}"#, false),
+// Each ships on and still shows its rows only where its app is.
+pub const BUILTINS: [(&str, bool); 1] = [
     (r#"{"schemaVersion":1,"id":"filefinder.localsend","name":"LocalSend","version":"0.4.0","author":"Filefinder","license":"MIT",
 "description":"Send files to nearby devices with LocalSend.","kinds":["send-target"],
 "sendTargets":{"label":"LocalSend","glyph":"localsend"},"access":["selection","network","exec:localsend"]}"#, true),
-    (r#"{"schemaVersion":1,"id":"filefinder.tailscale","name":"Tailscale","version":"0.4.0","author":"Filefinder","license":"MIT",
-"description":"Send files to your devices with Taildrop.","kinds":["send-target"],
-"sendTargets":{"label":"Taildrop","glyph":"tailscale"},"access":["selection","network","exec:tailscale"]}"#, true),
-    (r#"{"schemaVersion":1,"id":"filefinder.dropbox","name":"Dropbox","version":"0.4.0","author":"Filefinder","license":"MIT",
-"description":"Move files into your Dropbox folder.","kinds":["send-target","place"],
-"sendTargets":{"label":"Dropbox","glyph":"dropbox"},"place":{"label":"Dropbox","glyph":"dropbox"},
-"access":["write:selection","folder"]}"#, true),
 ];
 
 pub fn manifests() -> Vec<(Manifest, bool)> {

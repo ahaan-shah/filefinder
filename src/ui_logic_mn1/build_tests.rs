@@ -738,17 +738,9 @@ fn optional_rows_and_counts() {
         true,
     );
     check(
-        "with nothing stored the shipped set hides, and Add to Shelf waits for the shelf's switch",
-        (
-            effective_hidden(None, false).len(),
-            effective_hidden(None, false).contains(&"shelf".to_owned()),
-        ),
-        (SHIPPED_HIDDEN.len() + 1, true),
-    );
-    check(
-        "a stored shelf id never outranks the shelf's own switch",
-        effective_hidden(Some(&strings(&["shelf"])), true),
-        Vec::<String>::new(),
+        "with nothing stored the shipped set hides",
+        effective_hidden(None).len(),
+        SHIPPED_HIDDEN.len(),
     );
 }
 

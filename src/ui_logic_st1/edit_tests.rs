@@ -1,6 +1,7 @@
 // The writers ui/SettingsPanel.qml calls through ui/ViewState.qml, each as the patch it sends.
 use super::super::pages::{self, State};
 use super::*;
+use super::super::rows::Master;
 use crate::jsondoc::{parse, render};
 use crate::ui_logic_st1::test_support::say;
 

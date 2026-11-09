@@ -59,7 +59,6 @@ pub fn glyph(name: &str) -> Option<(SharedString, &'static [u8])> {
             "filefinder-st2:hash",
             cut!("M4 9h16 M4 15h16 M10 3 8 21 M16 3l-2 18"),
         ),
-        "shelf" => ("filefinder-st2:shelf", cut!("M21 21H3V3h18v14H7V7h10v6h-6")),
         "localsend" => ("filefinder-st2:localsend", LOCALSEND),
         "tailscale" => ("filefinder-st2:tailscale", TAILSCALE),
         "dropbox" => ("filefinder-st2:dropbox", DROPBOX),

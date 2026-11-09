@@ -10,7 +10,7 @@ other check to `ViewState.changeSetting`, so Enter, Space and a click all reach 
 reaches the writer.
 
 **The box is the truth, not the last click.** It is ticked exactly when `xdg-mime query default
-inode/directory` answers `com.thisisgm.filefinder.desktop`, the same answer the File manager fact states.
+inode/directory` answers `filefinder.desktop`, the same answer the File manager fact states.
 `ui/DefaultClaim.qml`, a singleton so one run is in flight per process whatever window pressed it,
 reads that answer when About first opens, the read `ui/AboutFacts.qml` used to make itself, and again
 after every run; a run that started counts as in flight until that re-read lands, and after a switch
@@ -68,7 +68,7 @@ applications directory` is Unpackaged, and `defaults::claim()` prints it having 
 Unpackaged greys the row and says "Install a Filefinder package to make it
 the default.": it is known up front from a probe that walks `src/userfile.rs` `data_file()`'s ladder
 (`$XDG_DATA_HOME` or `~/.local/share`, then `$XDG_DATA_DIRS` or `/usr/local/share:/usr/share`, an
-empty variable read as unset) for `applications/com.thisisgm.filefinder.desktop` with `sh -c`'s `[ -f ]`,
+empty variable read as unset) for `applications/filefinder.desktop` with `sh -c`'s `[ -f ]`,
 each path its own argument, and from `defaults::claim()`'s refusal if the probe and the binary ever
 disagree. Every note is one caption line, 11 px at the base size, that elides rather than wraps
 (`elide: "right"` on the hint), so a long failure never pushes the rows under it down.

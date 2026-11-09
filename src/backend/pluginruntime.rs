@@ -186,7 +186,7 @@ fn request_with_progress(
         return Err(Invalid::new("start", id));
     }
     if found.folder.is_none() {
-        return super::pluginshelf::builtin(env, &found, message);
+        return Err(Invalid::new("request", "a built-in plugin answers no requests"));
     }
     if message.get("op").and_then(Json::as_str) == Some("ready") {
         start(env, &found)?;

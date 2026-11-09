@@ -2,7 +2,6 @@
 use super::page::{Card, PluginsPage};
 use super::seam::{Effect, PluginsWire};
 use filefinder::jsondoc::Json;
-use filefinder::ui_logic_st2::builtin::SHELF;
 use filefinder::ui_logic_st2::pages::{
     self, AddCard, Row, Update, ADD_ID, BACK_ID, REMOVE_ID, UPDATE_ID,
 };
@@ -58,14 +57,10 @@ impl PluginsPage {
         );
     }
 
-    // A row id names its plugin and key: shelf.<key> for the Shelf, <plugin>:<key> for a schema field.
+    // A row id names its plugin and key: <plugin>:<key> for a schema field.
     fn set(&mut self, row: &str, value: Value, wire: &dyn PluginsWire) {
-        let (plugin, key) = match row.strip_prefix("shelf.") {
-            Some(key) => (SHELF.to_string(), key.to_string()),
-            None => match row.rsplit_once(':') {
-                Some((plugin, key)) => (plugin.to_string(), key.to_string()),
-                None => return,
-            },
+        let Some((plugin, key)) = row.rsplit_once(':').map(|(p, k)| (p.to_string(), k.to_string())) else {
+            return;
         };
         self.request(
             wire,
@@ -83,7 +78,6 @@ impl PluginsPage {
             Row::Group { id, .. } if id == ADD_ID => {
                 self.card = Card::Add(AddCard::default());
             }
-            Row::Group { id, .. } if id == "pinFolder" => return Effect::PinFolder,
             Row::Group {
                 switch: Some(on), ..
             } => {

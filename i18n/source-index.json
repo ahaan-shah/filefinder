@@ -165189,9 +165189,9 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "const OMARCHY_SHAPE: &str = \"[Default Applications]\\ninode/directory=com.thisisgm.filefinder.desktop\\nimage/png=imv.desktop\\n\\n[Added Associations]\\ninode/directory=com.thisisgm.filefinder.desktop;\\n\";",
+      "excerpt": "const OMARCHY_SHAPE: &str = \"[Default Applications]\\ninode/directory=filefinder.desktop\\nimage/png=imv.desktop\\n\\n[Added Associations]\\ninode/directory=filefinder.desktop;\\n\";",
       "line": 303,
-      "literal": "[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=com.thisisgm.filefinder.desktop;\n",
+      "literal": "[Default Applications]\ninode/directory=filefinder.desktop\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=filefinder.desktop;\n",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -165225,9 +165225,9 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "assert_eq!(finished.text, \"xdg-mime default com.thisisgm.filefinder.desktop inode/directory could not finish (exit status 3)\");",
+      "excerpt": "assert_eq!(finished.text, \"xdg-mime default filefinder.desktop inode/directory could not finish (exit status 3)\");",
       "line": 317,
-      "literal": "xdg-mime default com.thisisgm.filefinder.desktop inode/directory could not finish (exit status 3)",
+      "literal": "xdg-mime default filefinder.desktop inode/directory could not finish (exit status 3)",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -165297,9 +165297,9 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "assert_eq!(out, \"[Default Applications]\\nimage/png=imv.desktop\\n\\n[Added Associations]\\ninode/directory=com.thisisgm.filefinder.desktop;\\n\");",
+      "excerpt": "assert_eq!(out, \"[Default Applications]\\nimage/png=imv.desktop\\n\\n[Added Associations]\\ninode/directory=filefinder.desktop;\\n\");",
       "line": 364,
-      "literal": "[Default Applications]\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=com.thisisgm.filefinder.desktop;\n",
+      "literal": "[Default Applications]\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=filefinder.desktop;\n",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -165315,16 +165315,16 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "assert_eq!(drop_default(\"[Default Applications]\\ninode/directory=com.thisisgm.filefinder.desktop;\\n\", MIME, DESKTOP_ID), Some(\"[Default Applications]\\n\".to_string()));",
+      "excerpt": "assert_eq!(drop_default(\"[Default Applications]\\ninode/directory=filefinder.desktop;\\n\", MIME, DESKTOP_ID), Some(\"[Default Applications]\\n\".to_string()));",
       "line": 377,
-      "literal": "[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop;\n",
+      "literal": "[Default Applications]\ninode/directory=filefinder.desktop;\n",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
       "surface": "core/backend"
     },
     {
-      "excerpt": "assert_eq!(drop_default(\"[Default Applications]\\ninode/directory=com.thisisgm.filefinder.desktop;\\n\", MIME, DESKTOP_ID), Some(\"[Default Applications]\\n\".to_string()));",
+      "excerpt": "assert_eq!(drop_default(\"[Default Applications]\\ninode/directory=filefinder.desktop;\\n\", MIME, DESKTOP_ID), Some(\"[Default Applications]\\n\".to_string()));",
       "line": 377,
       "literal": "[Default Applications]\n",
       "owner": "controller",
@@ -165333,9 +165333,9 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "drop_default(\"[Default Applications]\\ninode/directory=com.thisisgm.filefinder.desktop;thunar.desktop;\\n\", MIME, DESKTOP_ID),",
+      "excerpt": "drop_default(\"[Default Applications]\\ninode/directory=filefinder.desktop;thunar.desktop;\\n\", MIME, DESKTOP_ID),",
       "line": 379,
-      "literal": "[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop;thunar.desktop;\n",
+      "literal": "[Default Applications]\ninode/directory=filefinder.desktop;thunar.desktop;\n",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -165351,9 +165351,9 @@
       "surface": "core/backend"
     },
     {
-      "excerpt": "let out = drop_default(\"[Default Applications]\\ninode/directory=com.thisisgm.filefinder.desktop\\nimage/png=imv.desktop\", MIME, DESKTOP_ID);",
+      "excerpt": "let out = drop_default(\"[Default Applications]\\ninode/directory=filefinder.desktop\\nimage/png=imv.desktop\", MIME, DESKTOP_ID);",
       "line": 386,
-      "literal": "[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop\nimage/png=imv.desktop",
+      "literal": "[Default Applications]\ninode/directory=filefinder.desktop\nimage/png=imv.desktop",
       "owner": "controller",
       "path": "src/defaults.rs",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -187761,7 +187761,7 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "LC_ALL=C.UTF-8 LANGUAGE= omarchy-drive focus \"$DRIVE_WINDOW_ADDRESS\"\n}\n\nkeycase_windowNew() {\n  local before after pid\n  reset_state || return 1\n  before=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"com.thisisgm.filefinder\")] | length')",
+      "excerpt": "LC_ALL=C.UTF-8 LANGUAGE= omarchy-drive focus \"$DRIVE_WINDOW_ADDRESS\"\n}\n\nkeycase_windowNew() {\n  local before after pid\n  reset_state || return 1\n  before=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"filefinder\")] | length')",
       "line": 1673,
       "literal": "\n}\n\nkeycase_windowNew() {\n  local before after pid\n  reset_state || return 1\n  before=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == ",
       "owner": "controller",
@@ -187770,7 +187770,7 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "k \"$@\"\n  local end=$((SECONDS + 15))\n  while (( SECONDS < end )); do\n    after=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"com.thisisgm.filefinder\")] | length')",
+      "excerpt": "k \"$@\"\n  local end=$((SECONDS + 15))\n  while (( SECONDS < end )); do\n    after=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"filefinder\")] | length')",
       "line": 1680,
       "literal": "\n  local end=$((SECONDS + 15))\n  while (( SECONDS < end )); do\n    after=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == ",
       "owner": "controller",
@@ -187779,7 +187779,7 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "[[ \"$after\" == \"$((before + 1))\" ]] || { WHY=\"New window did not create another native window\"; return 1; }\n  local second\n  second=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -er --arg first \"$DRIVE_WINDOW_ADDRESS\" '.[] | select(.class == \"com.thisisgm.filefinder\" and .address != $first) | .address') || return 1",
+      "excerpt": "[[ \"$after\" == \"$((before + 1))\" ]] || { WHY=\"New window did not create another native window\"; return 1; }\n  local second\n  second=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -er --arg first \"$DRIVE_WINDOW_ADDRESS\" '.[] | select(.class == \"filefinder\" and .address != $first) | .address') || return 1",
       "line": 1687,
       "literal": "; return 1; }\n  local second\n  second=$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -er --arg first ",
       "owner": "controller",
@@ -187806,7 +187806,7 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "[[ \"$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"com.thisisgm.filefinder\")] | length')\" == \"$before\" ]] || return 1\n  LC_ALL=C.UTF-8 LANGUAGE= omarchy-drive focus \"$DRIVE_WINDOW_ADDRESS\" || return 1",
+      "excerpt": "[[ \"$(LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq '[.[] | select(.class == \"filefinder\")] | length')\" == \"$before\" ]] || return 1\n  LC_ALL=C.UTF-8 LANGUAGE= omarchy-drive focus \"$DRIVE_WINDOW_ADDRESS\" || return 1",
       "line": 1698,
       "literal": " ]] || return 1\n  LC_ALL=C.UTF-8 LANGUAGE= omarchy-drive focus ",
       "owner": "controller",
@@ -201135,9 +201135,9 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "Sample row: {\"journey\": \"nav.list.down\", \"row\": 1, \"view\": \"list\", \"fixture\": \"local\", \"first_ms\": 6.1, \"settled_ms\": 30.2}.\nA journey on the USB stick or the NAS share is row 5 whatever its local row; under load it keeps its local row.\nCursor chords are the default preset's (keys.toml [[code]] Down Up Home End PageUp PageDown, [[ctrl]] D U, [[text]]\nj k g G); the grid alone steps sideways on the bare arrows and on h and l.\nParts are sessions of fixture, view, region and series from fixtures.json, so --dry checks a part with no display.\n--dry also prints, per session, where the pointer goes for a wheel or a stroke and which row an Enter series lands on.\n\nJourney filter. run PART --only REGEX keeps the series with a journey that matches REGEX (re.search over the journey\nids journeys_of lists) and drops a session left with none, so a re-measure of a few journeys costs only those sessions.\nA series is kept whole: a cycle that times enter and back runs both. gate JSONL... --only REGEX plans only the\njourneys that match, so a filtered run is not reported MISSING for the journeys it left out; rows in the files are\njudged as they are. The manifest of a filtered run names its filter under plan.only.\n\nTargets. A wheel notch or a stroke goes to the centre of the left pane in dual: the content centre falls on the one\npixel gap between the two panes (or within a pixel of it), which belongs to neither, so no view received the input.\nEnter in a cycle goes to the first folder of the session fixture, found by Home alone with no Down press, because the\nui-state patch pins foldersFirst true and folders sort first, so the first folder is row 0. A window that is not this session's Filefinder (class com.thisisgm.filefinder under the launched process)\nmapping during a timed sample ends the series with an error row, \"an external window opened\", never a miss; nothing",
+      "excerpt": "Sample row: {\"journey\": \"nav.list.down\", \"row\": 1, \"view\": \"list\", \"fixture\": \"local\", \"first_ms\": 6.1, \"settled_ms\": 30.2}.\nA journey on the USB stick or the NAS share is row 5 whatever its local row; under load it keeps its local row.\nCursor chords are the default preset's (keys.toml [[code]] Down Up Home End PageUp PageDown, [[ctrl]] D U, [[text]]\nj k g G); the grid alone steps sideways on the bare arrows and on h and l.\nParts are sessions of fixture, view, region and series from fixtures.json, so --dry checks a part with no display.\n--dry also prints, per session, where the pointer goes for a wheel or a stroke and which row an Enter series lands on.\n\nJourney filter. run PART --only REGEX keeps the series with a journey that matches REGEX (re.search over the journey\nids journeys_of lists) and drops a session left with none, so a re-measure of a few journeys costs only those sessions.\nA series is kept whole: a cycle that times enter and back runs both. gate JSONL... --only REGEX plans only the\njourneys that match, so a filtered run is not reported MISSING for the journeys it left out; rows in the files are\njudged as they are. The manifest of a filtered run names its filter under plan.only.\n\nTargets. A wheel notch or a stroke goes to the centre of the left pane in dual: the content centre falls on the one\npixel gap between the two panes (or within a pixel of it), which belongs to neither, so no view received the input.\nEnter in a cycle goes to the first folder of the session fixture, found by Home alone with no Down press, because the\nui-state patch pins foldersFirst true and folders sort first, so the first folder is row 0. A window that is not this session's Filefinder (class filefinder under the launched process)\nmapping during a timed sample ends the series with an error row, \"an external window opened\", never a miss; nothing",
       "line": 56,
-      "literal": ": 30.2}.\nA journey on the USB stick or the NAS share is row 5 whatever its local row; under load it keeps its local row.\nCursor chords are the default preset's (keys.toml [[code]] Down Up Home End PageUp PageDown, [[ctrl]] D U, [[text]]\nj k g G); the grid alone steps sideways on the bare arrows and on h and l.\nParts are sessions of fixture, view, region and series from fixtures.json, so --dry checks a part with no display.\n--dry also prints, per session, where the pointer goes for a wheel or a stroke and which row an Enter series lands on.\n\nJourney filter. run PART --only REGEX keeps the series with a journey that matches REGEX (re.search over the journey\nids journeys_of lists) and drops a session left with none, so a re-measure of a few journeys costs only those sessions.\nA series is kept whole: a cycle that times enter and back runs both. gate JSONL... --only REGEX plans only the\njourneys that match, so a filtered run is not reported MISSING for the journeys it left out; rows in the files are\njudged as they are. The manifest of a filtered run names its filter under plan.only.\n\nTargets. A wheel notch or a stroke goes to the centre of the left pane in dual: the content centre falls on the one\npixel gap between the two panes (or within a pixel of it), which belongs to neither, so no view received the input.\nEnter in a cycle goes to the first folder of the session fixture, found by Home alone with no Down press, because the\nui-state patch pins foldersFirst true and folders sort first, so the first folder is row 0. A window that is not this session's Filefinder (class com.thisisgm.filefinder under the launched process)\nmapping during a timed sample ends the series with an error row, ",
+      "literal": ": 30.2}.\nA journey on the USB stick or the NAS share is row 5 whatever its local row; under load it keeps its local row.\nCursor chords are the default preset's (keys.toml [[code]] Down Up Home End PageUp PageDown, [[ctrl]] D U, [[text]]\nj k g G); the grid alone steps sideways on the bare arrows and on h and l.\nParts are sessions of fixture, view, region and series from fixtures.json, so --dry checks a part with no display.\n--dry also prints, per session, where the pointer goes for a wheel or a stroke and which row an Enter series lands on.\n\nJourney filter. run PART --only REGEX keeps the series with a journey that matches REGEX (re.search over the journey\nids journeys_of lists) and drops a session left with none, so a re-measure of a few journeys costs only those sessions.\nA series is kept whole: a cycle that times enter and back runs both. gate JSONL... --only REGEX plans only the\njourneys that match, so a filtered run is not reported MISSING for the journeys it left out; rows in the files are\njudged as they are. The manifest of a filtered run names its filter under plan.only.\n\nTargets. A wheel notch or a stroke goes to the centre of the left pane in dual: the content centre falls on the one\npixel gap between the two panes (or within a pixel of it), which belongs to neither, so no view received the input.\nEnter in a cycle goes to the first folder of the session fixture, found by Home alone with no Down press, because the\nui-state patch pins foldersFirst true and folders sort first, so the first folder is row 0. A window that is not this session's Filefinder (class filefinder under the launched process)\nmapping during a timed sample ends the series with an error row, ",
       "owner": "controller",
       "path": "tools/filefinder-field-instant",
       "reason": "untranslated-literal-candidate-needs-owner-verification",
@@ -217947,7 +217947,7 @@
       "surface": "generated/tooling"
     },
     {
-      "excerpt": "\"$(LC_ALL=C.UTF-8 LANGUAGE= omarchy theme current 2>/dev/null)\" \"$surface\" \"$accent\" \"$colors_toml\"\n}\n\nwindow_json() { LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -c '.[] | select(.class == \"com.thisisgm.filefinder\")'; }",
+      "excerpt": "\"$(LC_ALL=C.UTF-8 LANGUAGE= omarchy theme current 2>/dev/null)\" \"$surface\" \"$accent\" \"$colors_toml\"\n}\n\nwindow_json() { LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -c '.[] | select(.class == \"filefinder\")'; }",
       "line": 534,
       "literal": "\n}\n\nwindow_json() { LC_ALL=C.UTF-8 LANGUAGE= hyprctl clients -j | jq -c '.[] | select(.class == ",
       "owner": "controller",

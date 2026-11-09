@@ -11,7 +11,7 @@ meets its flag's own usage error just below (`--prewarm takes a path, a first in
 sentence, and `3` where the resolved target is a directory, carrying no output at all; the window's path adds `4` and `5` below. A
 directory is refused rather than handed on because the desktop default for `inode/directory` is a
 file manager either way, `org.gnome.Nautilus.desktop` on an unclaimed box and
-`com.thisisgm.filefinder.desktop` once `--default` has claimed it, so handing one on opens a file manager
+`filefinder.desktop` once `--default` has claimed it, so handing one on opens a file manager
 from inside a file manager; the caller navigates instead. On the `main.rs` `--open` path two more
 answers ride beside that contract: `4` asks the run card, with one JSON line on stdout carrying the
 kind, the size, an AppImage's handler id and name, the R3 identity with dev and ino as strings, and the
@@ -66,7 +66,7 @@ carries a Filefinder with no chooser routing at all, so one command finishes the
 and `--open`, a malformed `--default` does not fall through to the unknown-flag branch: a third
 check catches any argv with `args[1] == "--default"` that matched neither shape and names its own
 usage error, `--default takes nothing, or off`, before exiting 2. `defaults::claim()` refuses and
-writes nothing when Filefinder's own desktop entry, `com.thisisgm.filefinder.desktop` (`defaults::DESKTOP_ID`),
+writes nothing when Filefinder's own desktop entry, `filefinder.desktop` (`defaults::DESKTOP_ID`),
 is not installed under `$XDG_DATA_HOME` (or `~/.local/share`) or any of `$XDG_DATA_DIRS` (default
 `/usr/local/share:/usr/share`): the packaged entry is the proof the pacman package landed, and
 pointing `xdg-mime` or Hyprland's bindings at an uninstalled binary would be a claim on nothing.
@@ -80,7 +80,7 @@ its own file with `userfile::create_file`, so a symlink planted at that path is 
 followed.
 
 **The registration half refuses rather than skipping.** `claim_service()` reads its `Exec` out of
-the packaged `com.thisisgm.filefinder.FileManager1.service` found on the same XDG ladder
+the packaged `filefinder.FileManager1.service` found on the same XDG ladder
 `installed_entry()` reads, and with none installed it returns an `Err` naming what is missing rather
 than writing a path of its own. That `Err` makes `defaults::claim()` non-zero, so `claim_both()`
 stops before the chooser step. The box that reaches it is the same one the chooser step skips: a

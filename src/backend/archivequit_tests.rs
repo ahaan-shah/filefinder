@@ -8,7 +8,7 @@ use crate::backend::dirsizeworker::Worker;
 use crate::backend::events::Event;
 use crate::backend::opsdispatch::{report_op, Ops};
 use crate::backend::opsreq::OpMsg;
-use crate::backend::run::{drain, DRAIN_LIMIT, UI_QUIT_DEADLINE_SECS};
+use crate::backend::run::{drain, DRAIN_LIMIT};
 use crate::backend::sandbox;
 use crate::backend::state::{State, Tables};
 use crate::backend::thumbcache::Cache;
@@ -146,17 +146,6 @@ fn a_drain_writes_every_detached_line_before_the_registry_reads_empty() {
     assert!(text.contains(r#""id":61"#) && text.contains(r#""id":62"#), "a drain left a terminal line unwritten: {}", text);
     assert!(ops.detached.is_empty(), "a drain returned with a job still tracked");
     assert!(began.elapsed() < Duration::from_secs(5), "a drain waited out its budget with every line already queued");
-}
-
-// The backend's shutdown budget is measured against ui/Backend.qml's quitDeadline, so a lowered UI deadline goes red here.
-// Sample input: a Timer block `id: quitDeadline` followed by `interval: 30000`.
-#[test]
-fn the_ui_quit_deadline_is_the_one_the_shutdown_budget_stays_under() {
-    let qml = include_str!("../../ui/Backend.qml");
-    let timer = &qml[qml.find("id: quitDeadline").expect("Backend.qml names quitDeadline")..];
-    let interval = timer.lines().find_map(|line| line.trim().strip_prefix("interval:")).expect("quitDeadline has an interval");
-    let millis: u64 = interval.trim().parse().expect("quitDeadline's interval is milliseconds");
-    assert_eq!(millis, UI_QUIT_DEADLINE_SECS * 1000, "ui/Backend.qml quitDeadline and run.rs UI_QUIT_DEADLINE_SECS must agree");
 }
 
 // Convert runs under a finite cap equal to its own, and a failure there names convert.

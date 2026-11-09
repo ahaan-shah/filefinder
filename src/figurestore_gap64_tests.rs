@@ -3,7 +3,7 @@ use super::*;
 
 #[test]
 fn sol_gap64_format_one_cache_misses_then_accepts_a_new_render_without_touching_input() {
-    let fixture = include_bytes!("../tests/compat/state-v0312.json");
+    let fixture = include_bytes!("../tests/fixtures/compat/state-v0312.json");
     for (kind, source) in [("math", "x^2"), ("mermaid", "flowchart TD\n A --> B")] {
         let dir = TestDir::new("gap64-figure-compat");
         let input = dir.file("document-source", source);

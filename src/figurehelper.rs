@@ -139,7 +139,7 @@ fn warm_kinds(arg: Option<&str>) -> Vec<&'static str> {
 
 // The thin env-reading wrapper run() calls; the refusals come first, so a missing engine never reads the cache.
 fn resolve(warm: &[&str]) -> Result<Vec<String>, String> {
-    let (qjs, ui) = (qjs_path(), paths::ui_dir());
+    let (qjs, ui) = (qjs_path(), paths::figures_dir());
     let source = resolve_with(sandbox::available(), &qjs, ui.as_deref(), None, warm)?;
     // The checks above already ran on this engine and tree, so a verified bytecode directory only rebuilds the argv.
     let argv = match ui.as_deref() {

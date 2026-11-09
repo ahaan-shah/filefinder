@@ -30,7 +30,6 @@
     {"op": "rename", "kind": "place", "response": "done"},
     {"op": "delete", "kind": "place", "response": "done"},
     {"op": "preview", "kind": "previewer", "response": "preview"},
-    {"op": "shelf", "kind": "shelf", "response": "done"},
     {"op": "settings", "kind": "", "response": "done"}
   ]
 }

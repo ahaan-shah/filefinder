@@ -21,11 +21,7 @@ impl Shell {
                     .map(str::to_owned)
                     .collect::<Vec<_>>()
             });
-        // Add to Shelf follows any shelf plugin switched on and ready, the built-in Shelf (shelf.enabled) or one added.
-        inventory::effective_hidden(
-            stored.as_deref(),
-            self.declared_menu_plugins("shelf").next().is_some(),
-        )
+        inventory::effective_hidden(stored.as_deref())
     }
 
     /// The menu's context for these rows of a side before any producer answers, as the menu and the keyboard sheet read it.

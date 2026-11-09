@@ -62,7 +62,7 @@ echo ANSWERED >> "$GH123_ROOT/events.log"
 if [ "$GH123_CASE" = release ]; then
     printf '%s\n' org.example.Files.desktop
 else
-    printf '%s\n' com.thisisgm.filefinder.desktop
+    printf '%s\n' filefinder.desktop
 fi"#,
     );
     script(

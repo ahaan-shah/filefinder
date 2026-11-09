@@ -17,16 +17,11 @@ pub(crate) fn parse(text: &str, shape: Shape) -> Result<Json, String> {
 }
 
 // What a refused shelf document read or write leaves behind, named in every refusal.
-const LEFT: &str = "the shelf document was left unchanged";
+const LEFT: &str = "the document was left unchanged";
 
 // Missing is the only disk state a writer may interpret as an empty document.
 pub(crate) fn read(path: &Path, shape: Shape) -> Result<Json, String> {
     read_text(path, shape, |_| false)
-}
-
-// The pile file alone: 0.3.12 read an empty or blank shelf.json as an empty pile.
-pub(crate) fn read_pile(path: &Path) -> Result<Json, String> {
-    read_text(path, shelf, |text| text.trim().is_empty())
 }
 
 fn read_text(path: &Path, shape: Shape, blank: fn(&str) -> bool) -> Result<Json, String> {
@@ -74,66 +69,10 @@ pub(crate) fn fields(doc: &Json, required: &[&str], optional: &[&str]) -> bool {
     })
 }
 
-fn array(doc: &Json, name: &str, item: Shape) -> bool {
-    doc.get(name)
-        .and_then(Json::as_array)
-        .is_some_and(|items| items.iter().all(item))
-}
-
-fn text(doc: &Json, name: &str) -> bool {
-    doc.get(name).and_then(Json::as_str).is_some()
-}
-
 pub(crate) fn count(doc: &Json, name: &str) -> bool {
     doc.get(name)
         .and_then(Json::as_f64)
         .is_some_and(|n| n.is_finite() && n >= 0.0 && n.fract() == 0.0)
-}
-
-fn item(doc: &Json) -> bool {
-    text(doc, "path")
-        && doc.as_object().is_some()
-        && doc.get("folder").map_or(true, |v| v.as_bool().is_some())
-        && doc.get("pinned").map_or(true, |v| v.as_bool().is_some())
-}
-
-pub(crate) fn shelf(doc: &Json) -> bool {
-    fields(doc, &["items"], &[]) && array(doc, "items", item)
-}
-
-pub(crate) fn piles(doc: &Json) -> bool {
-    fields(doc, &["piles"], &[])
-        && array(doc, "piles", |pile| {
-            fields(pile, &["at", "items"], &[]) && count(pile, "at") && array(pile, "items", item)
-        })
-}
-
-pub(crate) fn summon(doc: &Json) -> bool {
-    fields(doc, &["summon"], &[]) && count(doc, "summon")
-}
-
-pub(crate) fn drags(doc: &Json) -> bool {
-    fields(doc, &["drags"], &[])
-        && array(doc, "drags", |drag| {
-            fields(drag, &["token", "intent", "created", "entries"], &[])
-                && text(drag, "token")
-                && matches!(
-                    drag.get("intent").and_then(Json::as_str),
-                    Some("move" | "copy")
-                )
-                && count(drag, "created")
-                && array(drag, "entries", |entry| {
-                    fields(entry, &["path", "dev", "ino", "bytes"], &[])
-                        && text(entry, "path")
-                        && count(entry, "dev")
-                        && count(entry, "ino")
-                        && count(entry, "bytes")
-                })
-        })
-}
-
-pub(crate) fn dests(doc: &Json) -> bool {
-    fields(doc, &["dests"], &[]) && array(doc, "dests", |v| v.as_str().is_some())
 }
 
 // The legacy picker uses -1 for an unfiltered chooser and for the All files option.

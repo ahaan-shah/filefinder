@@ -172,7 +172,6 @@ pub const MARK_NAMES: &[&str] = &[
     "rename",
     "scissors",
     "server",
-    "shelf",
     "sliders",
     "sort",
     "star",

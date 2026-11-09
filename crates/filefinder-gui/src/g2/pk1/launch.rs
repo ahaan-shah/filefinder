@@ -13,7 +13,7 @@ use gpui::{
 use std::path::PathBuf;
 
 // The app id one Hyprland rule floats, the one filefinder --picker writes.
-pub const APP_ID: &str = "com.thisisgm.filefinder.picker";
+pub const APP_ID: &str = "filefinder.picker";
 // Theme.space(640) times the dialog width ratio 9/8, and Theme.space(440), at the base text size.
 const WIDTH: f32 = 720.;
 const HEIGHT: f32 = 440.;

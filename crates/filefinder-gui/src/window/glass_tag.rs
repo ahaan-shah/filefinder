@@ -140,7 +140,7 @@ pub fn valid_address(text: &str) -> bool {
 }
 
 /// The addresses of this process's windows in `hyprctl clients -j` output, valid addresses only.
-/// Sample input: `[{"address":"0x55bacb0a1f80","pid":4211,"class":"com.thisisgm.filefinder"}]`.
+/// Sample input: `[{"address":"0x55bacb0a1f80","pid":4211,"class":"filefinder"}]`.
 pub fn own_addresses(json: &str, pid: u32) -> Vec<String> {
     let Ok(clients) = jsondoc::parse(json) else {
         return Vec::new();
@@ -290,7 +290,7 @@ pub fn uses_default(user_shell: &str, theme_shell: &str) -> bool {
 }
 
 /// Whether a Hyprland socket2 line asks for a pass, as a config reload or this app's window opening does.
-/// Sample input: `openwindow>>55bacb0a1f80,1,com.thisisgm.filefinder,Filefinder` or `configreloaded>>`.
+/// Sample input: `openwindow>>55bacb0a1f80,1,filefinder,Filefinder` or `configreloaded>>`.
 pub fn retags(line: &str) -> bool {
     let Some((event, data)) = line.split_once(">>") else {
         return false;

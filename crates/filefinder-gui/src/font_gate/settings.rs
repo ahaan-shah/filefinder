@@ -16,7 +16,6 @@ fn listing() -> Listing {
             source: Source::Builtin,
             failure: None,
             mark_path: String::new(),
-            shelf: None,
         })
         .collect();
     let manifest = filefinder::ui_logic_st2::manifest::parse(r#"{"schemaVersion":1,"id":"font.gate","name":"Font gate plugin","version":"0.1.0","author":"Test","license":"MIT","description":"Font gate settings","kinds":["menu-action"],"entryPoints":{"run":"bin/test"},"menuActions":[{"id":"run","label":"Run","glyph":"file","when":{"minItems":1}}],"access":["selection"],"schema":[{"key":"choice","type":"choice","label":"Font gate choice","options":[{"value":"one","label":"One"},{"value":"two","label":"Two"}],"defaultValue":"one"}]}"#, false).unwrap();
@@ -27,7 +26,6 @@ fn listing() -> Listing {
         source: Source::Git("https://example.invalid/font-gate".into()),
         failure: None,
         mark_path: String::new(),
-        shelf: None,
     });
     Listing { id: 1, plugins }
 }

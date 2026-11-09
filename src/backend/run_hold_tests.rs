@@ -224,11 +224,3 @@ fn a_landing_wait_skips_walk_progress_while_the_walk_is_still_out() {
         "with its own gen, landed"
     );
 }
-
-// The cap is the listing swap's own, read from the client that holds a listing.
-#[test]
-fn the_search_hold_is_the_listing_swap_cap() {
-    let swap = include_str!("../../ui/js/Swap.js");
-    let line = swap.lines().find(|line| line.starts_with("var HOLD_MS = ")).expect("Swap.js names HOLD_MS");
-    assert_eq!(line, format!("var HOLD_MS = {}", crate::backend::searchhold::HOLD.as_millis()));
-}

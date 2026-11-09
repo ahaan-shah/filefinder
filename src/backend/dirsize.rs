@@ -54,7 +54,7 @@ pub fn sort_walk(base: &Path, class: &str, l: &Listing, stats: &[Stat], deadline
     (0..l.len()).map(|i| l.is_dir(i).then(|| DirSize { bytes: stats[i].size, partial: true })).collect()
 }
 
-// walk_until is the testable core: a test passes an already-past deadline to force partial without waiting 2000 ms.
+#[cfg(test)]
 pub fn walk(path: &Path) -> DirSize {
     walk_until(path, Instant::now() + Duration::from_millis(DEADLINE_MS))
 }

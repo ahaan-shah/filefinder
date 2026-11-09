@@ -21,7 +21,7 @@ still describes Omarchy and the old QML front end in places.
 - Commit only when asked. Work is on branch **`filefinder`** (off upstream `main`).
 - **Do not** try a private headless Hyprland for screenshots: it grabbed the real DRM connectors and
   aborted. To check visuals, screenshot the real window:
-  `grim -g "$(hyprctl clients -j | jq -r '.[]|select(.class=="com.thisisgm.filefinder")|"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" out.png`
+  `grim -g "$(hyprctl clients -j | jq -r '.[]|select(.class=="filefinder")|"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" out.png`
 
 ## Build / run / install
 
@@ -43,7 +43,7 @@ sudo pacman -U packaging/local/filefinder-0.4.0-1-x86_64.pkg.tar.zst   # needs A
 ## What has been done (all in commit `d5f2c6bb1`)
 
 **Rename.** Every `flea`/`Flea`/`FLEA` became `filefinder`/`Filefinder`/`FILEFINDER` across code,
-paths, file names, app id (`com.thisisgm.filefinder`), env vars and text. `startup-order.txt` holds
+paths, file names, app id (`filefinder`), env vars and text. `startup-order.txt` holds
 mangled symbols with fixed length prefixes (`14filefinder_gui`, `10filefinder`).
 
 **Palette.** All colour loaders go through `filefinder::theme::colors_file()` (`src/theme/source.rs`):
@@ -71,7 +71,7 @@ palette — Material folder family (`md-folder` + emblem variants for Desktop/Do
 Music/Pictures/Videos/…), per-extension file glyphs. Used in list, columns and grid views; falls
 back to the old SVG marks if no Nerd Font is installed. The sidebar still uses the old outline icons.
 
-**Logo.** Folder + magnifying glass. Colour: `packaging/com.thisisgm.filefinder.svg` (also
+**Logo.** Folder + magnifying glass. Colour: `packaging/filefinder.svg` (also
 `docs/images/icon.svg`); monochrome: `g2/st1/glyphs.rs` "filefinder" and `g2/fb1/mark.rs` `LOGO`
 (empty-folder hero).
 

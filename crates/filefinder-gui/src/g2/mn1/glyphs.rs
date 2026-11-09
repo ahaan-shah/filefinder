@@ -54,7 +54,6 @@ pub(super) const CUT: &[(&str, &str, &[u8])] = &[
     ("rename", "filefinder-menu:rename", cut!("M3 21l1-4L17 4l3 3L7 20l-4 1z M14 7l3 3")),
     ("scissors", "filefinder-menu:scissors", cut!("M5 3l14 14 M19 3L5 17 M2 17h5v5H2z M17 17h5v5h-5z")),
     ("server", "filefinder-menu:server", cut!("M2 2h20v8H2z M2 14h20v8H2z M6 6L6.01 6 M6 18L6.01 18")),
-    ("shelf", "filefinder-menu:shelf", cut!("M21 21H3V3h18v14H7V7h10v6h-6")),
     ("sliders", "filefinder-menu:sliders", cut!("M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M2 14h4 M10 8h4 M18 16h4")),
     ("sort", "filefinder-menu:sort", cut!("M11 5h10 M11 9h7 M11 13h4 M7 5v14 M7 19l-3-3 M7 19l3-3")),
     ("star", "filefinder-menu:star", cut!("M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3l-6.2 3.6 1.6-7L2 9.2l7.1-.6z")),

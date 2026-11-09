@@ -120,9 +120,6 @@ pub fn access_lines(access: &[String], i18n: &I18n) -> Vec<String> {
             "folder" => "plugins.access.folder",
             "network" => "plugins.access.network",
             "notify" => "plugins.access.notify",
-            "shelf:pile" => "plugins.access.shelf_pile",
-            "shelf:bar" => "plugins.access.shelf_bar",
-            "shelf:captures" => "plugins.access.shelf_captures",
             e if e.starts_with("exec:") && !ran && !programs.is_empty() => {
                 ran = true;
                 lines.push(i18n.tr_args("plugins.access.exec", &[&joined(&programs, i18n)]));
@@ -182,13 +179,8 @@ fn update_value(update: &Update, i18n: &I18n) -> (String, bool) {
 pub fn page_rows(plugin: &Plugin, update: &Update, i18n: &I18n) -> Vec<Row> {
     let mut rows = vec![Row::Description { text: description(plugin, i18n) }];
     let id = &plugin.manifest.id;
-    match &plugin.shelf {
-        Some(input) => rows.extend(super::shelf::rows(input, i18n)),
-        _ => {
-            rows.push(Row::Group { id: format!("{id}:enabled"), label: name(plugin, i18n), switch: Some(plugin.enabled), action: None });
-            rows.extend(schema_rows(plugin));
-        }
-    }
+    rows.push(Row::Group { id: format!("{id}:enabled"), label: name(plugin, i18n), switch: Some(plugin.enabled), action: None });
+    rows.extend(schema_rows(plugin));
     let access = access_lines(&plugin.manifest.access, i18n);
     if !access.is_empty() {
         rows.push(Row::Group { id: "plugins.access".into(), label: i18n.tr("plugins.access.heading"), switch: None, action: None });

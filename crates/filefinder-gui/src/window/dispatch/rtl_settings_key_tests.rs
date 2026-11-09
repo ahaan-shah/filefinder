@@ -87,7 +87,6 @@ fn plugin() -> filefinder::ui_logic_st2::wire::Plugin {
         failure: None,
         mark_path: String::new(),
         settings,
-        shelf: None,
     }
 }
 

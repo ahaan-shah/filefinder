@@ -2,7 +2,7 @@
 use super::fixture::{number, update, Fixture};
 use crate::g2::mn1::join_tests::read;
 use filefinder::jsondoc::{self, Json};
-use filefinder::protocol::{Reply, RowFacts};
+use filefinder::protocol::Reply;
 use gpui::TestAppContext;
 
 // Fires one row or leaf on the open menu and answers its validate with the given paths; returns the requests sent after.
@@ -51,12 +51,6 @@ fn said(cx: &mut TestAppContext, fixture: &Fixture) -> String {
         .stdout
         .trim_end()
         .to_owned()
-}
-
-fn settings(cx: &mut TestAppContext, fixture: &Fixture, data: &str) {
-    update(cx, fixture.handle, |shell, _, _| {
-        shell.launch.settings.data = jsondoc::parse(data).unwrap();
-    });
 }
 
 fn keys(cx: &mut TestAppContext, fixture: &Fixture, keys: &str) {
@@ -233,107 +227,6 @@ fn ey222_paste_as_letters_send_the_link(cx: &mut TestAppContext) {
             "{letter} sent no link request into the folder: {sent:?}; said {words:?}"
         );
     }
-}
-
-// EY-195: Add to Shelf on a file, a folder, in Columns and from the cursor row asks the shelf plugin once over the item and says "Added it to the shelf".
-fn shelf_plugin() -> filefinder::ui_logic_st2::wire::Plugin {
-    let (manifest, _) = filefinder::ui_logic_st2::builtin::manifests()
-        .into_iter()
-        .find(|(m, _)| m.id == filefinder::ui_logic_st2::builtin::SHELF)
-        .unwrap();
-    filefinder::ui_logic_st2::wire::Plugin {
-        manifest,
-        enabled: true,
-        source: filefinder::ui_logic_st2::wire::Source::Builtin,
-        failure: None,
-        mark_path: String::new(),
-        settings: Vec::new(),
-        shelf: None,
-    }
-}
-
-#[gpui::test]
-fn ey195_add_to_shelf_adds_the_item(cx: &mut TestAppContext) {
-    for case in ["file", "folder", "columns", "cursor"] {
-        let mut fixture = Fixture::new(cx, 0o644);
-        settings(cx, &fixture, r#"{"shelf":{"enabled":true}}"#);
-        let name = if case == "folder" {
-            "docs"
-        } else {
-            "notes.txt"
-        };
-        let (owner, mut owner_lines) = crate::backend::Backend::test_lines();
-        let answers = owner.test_output();
-        update(cx, fixture.handle, |shell, window, cx| {
-            // The row shows only while the owner lists an enabled shelf plugin.
-            shell.follow_plugins(window, cx);
-            let host = shell.plugins.host.clone().unwrap();
-            host.update(cx, |host, cx| {
-                host.test_attach(owner, cx);
-                host.plugins = vec![shelf_plugin()];
-            });
-            if case == "columns" {
-                shell.view = crate::window::startup::View::Columns;
-            }
-            if case == "folder" {
-                std::fs::create_dir(fixture_root(shell).join("docs")).unwrap();
-                let host = shell.panes[0].as_mut().unwrap();
-                host.pane
-                    .receive(Reply::Rows {
-                        start: 1,
-                        rows: vec![RowFacts {
-                            name: "docs".into(),
-                            mode: 0o040755,
-                            ..RowFacts::default()
-                        }],
-                        listing: 2,
-                    })
-                    .unwrap();
-            }
-        });
-        fixture.open(cx, 1, vec![]);
-        let path = fixture.root.join(name).to_string_lossy().into_owned();
-        // The cursor case validates no paths, so the cursor row under the listing's base is the target.
-        let validated = if case == "cursor" {
-            Vec::new()
-        } else {
-            vec![path.clone()]
-        };
-        fire(cx, &mut fixture, "addToShelf", "", &validated);
-        let asked: Vec<Json> = std::iter::from_fn(&mut owner_lines)
-            .map(|line| jsondoc::parse(&line).unwrap())
-            .filter(|line| line.get("op").and_then(Json::as_str) == Some("runtime"))
-            .collect();
-        assert_eq!(asked.len(), 1, "{case} asked the owner once: {asked:?}");
-        let request = asked[0].get("request").unwrap();
-        assert_eq!(
-            asked[0].get("plugin").and_then(Json::as_str),
-            Some(filefinder::ui_logic_st2::builtin::SHELF)
-        );
-        assert_eq!(request.get("action").and_then(Json::as_str), Some("add"));
-        assert_eq!(
-            request.get("paths"),
-            Some(&Json::Arr(vec![Json::Str(path)])),
-            "{case} shelved the item"
-        );
-        answers
-            .send_blocking(crate::backend::Backend::test_reply_line(&format!(
-                r#"{{"t":"pluginruntime","id":{},"plugin":"filefinder.shelf","ok":true,"message":{{"op":"shelf"}},"progress":[],"code":"","error":""}}"#,
-                number(&asked[0])
-            )))
-            .unwrap();
-        cx.run_until_parked();
-        let words = said(cx, &fixture);
-        assert!(
-            !words.contains("no longer available"),
-            "{case} refused: {words:?}"
-        );
-        assert_eq!(words, "Added it to the shelf", "{case}");
-    }
-}
-
-fn fixture_root(shell: &crate::state::Shell) -> std::path::PathBuf {
-    std::path::PathBuf::from(&shell.panes[0].as_ref().unwrap().path)
 }
 
 // EY-224: Red chosen in the Tags flyout sends one settags toggle over the row and words the answer; it never refuses.

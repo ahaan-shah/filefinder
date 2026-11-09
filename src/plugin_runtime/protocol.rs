@@ -27,7 +27,7 @@ pub fn place_path(uri: &str) -> Option<(&str, &str)> {
     Some((id, &uri["plugin://".len() + id.len()..]))
 }
 
-pub const OPERATIONS: [(&str, &str, &str); 12] = [
+pub const OPERATIONS: [(&str, &str, &str); 11] = [
     ("targets", "send-target", "targets"),
     ("send", "send-target", "done"),
     ("run", "menu-action", "done"),
@@ -38,7 +38,6 @@ pub const OPERATIONS: [(&str, &str, &str); 12] = [
     ("rename", "place", "done"),
     ("delete", "place", "done"),
     ("preview", "previewer", "preview"),
-    ("shelf", "shelf", "done"),
     ("settings", "", "done"),
 ];
 

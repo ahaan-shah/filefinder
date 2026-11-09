@@ -1,8 +1,8 @@
 use super::manifest::{self, Invalid};
 use super::pages::{self, Row, Update};
 use super::schema::{self, Kind, Value};
-use super::wire::{self, Listing, Outcome, Plugin, Reply, Source};
-use super::{builtin, shelf, store};
+use super::wire::{self, Plugin, Source};
+use super::{builtin, store};
 use crate::i18n::{I18n, Paths};
 use crate::jsondoc::{self, Json};
 use std::path::PathBuf;
@@ -23,7 +23,7 @@ pub const CHECKSUMS: &str = r#"{"schemaVersion":1,"id":"mtorvik.checksums","name
 fn checksums(enabled: bool, failure: Option<Invalid>) -> Plugin {
     let m = manifest::parse(CHECKSUMS, false).unwrap();
     let settings = schema::settings(&m.schema, None);
-    Plugin { manifest: m, source: Source::Git("https://github.com/mtorvik/filefinder-checksums".into()), enabled, failure, mark_path: String::new(), settings, shelf: None }
+    Plugin { manifest: m, source: Source::Git("https://github.com/mtorvik/filefinder-checksums".into()), enabled, failure, mark_path: String::new(), settings }
 }
 
 fn builtins(state: &Json) -> Vec<Plugin> {
@@ -31,7 +31,7 @@ fn builtins(state: &Json) -> Vec<Plugin> {
         .into_iter()
         .map(|(m, on)| Plugin {
             enabled: store::enabled(state, &m.id, on), source: Source::Builtin, failure: None, mark_path: String::new(),
-            settings: Vec::new(), shelf: (m.id == builtin::SHELF).then(|| shelf::input(state, Vec::new())), manifest: m,
+            settings: Vec::new(), manifest: m,
         })
         .collect()
 }
@@ -86,47 +86,6 @@ fn st2_every_stored_value_is_clamped_on_read() {
                 r#"{"key":"x y","type":"boolean","label":"X","defaultValue":true}"#, r#"{"key":"x","type":"colour","label":"X","defaultValue":1}"#] {
         assert!(schema::field(&jsondoc::parse(bad).unwrap()).is_err(), "{bad}");
     }
-}
-
-#[test]
-fn st2_the_shelf_switch_is_shelf_enabled_and_the_rest_ship_as_drawn() {
-    let fresh = jsondoc::parse("{}").unwrap();
-    let states: Vec<(String, bool)> = builtins(&fresh).iter().map(|p| (p.manifest.name.clone(), p.enabled)).collect();
-    assert_eq!(states, [("Shelf".into(), false), ("LocalSend".into(), true), ("Tailscale".into(), true), ("Dropbox".into(), true)]);
-    let on = jsondoc::parse(r#"{"shelf":{"enabled":true},"plugins":{"filefinder.dropbox":{"enabled":false}}}"#).unwrap();
-    assert!(store::enabled(&on, builtin::SHELF, false));
-    assert!(!store::enabled(&on, "filefinder.dropbox", true));
-    assert!(!store::enabled(&fresh, "mtorvik.checksums", false), "an added plugin arrives off");
-    assert_eq!(wire::compact(&store::enable_patch(builtin::SHELF, true)), r#"{"shelf":{"enabled":true}}"#);
-    assert_eq!(wire::compact(&store::enable_patch("a.b", false)), r#"{"plugins":{"a.b":{"enabled":false}}}"#);
-    assert_eq!(wire::compact(&store::setting_patch("a.b", "n", &Value::Int(3))), r#"{"plugins":{"a.b":{"settings":{"n":3}}}}"#);
-    assert_eq!(wire::compact(&store::setting_patch(builtin::SHELF, "rail", &Value::Choice("left".into()))), r#"{"shelf":{"rail":"left"}}"#);
-    assert_eq!(wire::compact(&store::forget_patch("a.b")), r#"{"plugins":{"a.b":null}}"#);
-}
-
-#[test]
-fn st2_a_listing_and_an_outcome_survive_the_wire() {
-    let mut plugins = builtins(&jsondoc::parse(r#"{"shelf":{"recent":5,"rail":"left"}}"#).unwrap());
-    plugins[0].shelf.as_mut().unwrap().pins = shelf::pinned(r#"{"items":[{"path":"/home/gm/Invoices","folder":true,"pinned":true}]}"#);
-    plugins.push(checksums(true, Some(Invalid::new("start", "bin/filefinder-checksums"))));
-    let listing = Listing { id: 7, plugins };
-    let line = wire::listing_line(&listing);
-    assert!(!line.contains('\n'), "one wire line");
-    let Ok(Reply::Listing(back)) = wire::parse(&line) else { panic!("{line}") };
-    assert_eq!(back.id, 7);
-    assert_eq!(back.plugins.len(), 5);
-    assert_eq!(back.plugins[4].manifest.schema, listing.plugins[4].manifest.schema);
-    assert_eq!(back.plugins[4].failure, Some(Invalid::new("start", "bin/filefinder-checksums")));
-    assert_eq!(back.plugins[0].shelf, listing.plugins[0].shelf);
-    let outcome = Outcome { id: 8, op: "add".into(), plugin: "a.b".into(), error: Some(Invalid::new("exists", "a.b")), version: String::new() };
-    let Ok(Reply::Outcome(o)) = wire::parse(&wire::outcome_line(&outcome)) else { panic!() };
-    assert_eq!(o, outcome);
-    assert!(wire::parse(r#"{"t":"pluginop","id":1,"op":"add","plugin":"","ok":false,"code":"rm -rf","detail":"","version":""}"#).is_err(), "an unknown code is malformed");
-    assert!(wire::parse(r#"{"t":"plugins","id":-1,"plugins":[]}"#).is_err());
-    assert!(wire::parse(r#"{"t":"plugins","id":1,"plugins":[{"id":"a.b"}]}"#).is_err(), "a truncated plugin is malformed");
-    assert!(wire::parse(r#"{"t":"rows"}"#).is_err());
-    assert_eq!(wire::request_line(3, "set", "a.b", vec![("key", Json::Str("n".into())), ("value", Json::Num("4".into()))]),
-               r#"{"c":"plugins","op":"set","id":3,"plugin":"a.b","key":"n","value":4}"#);
 }
 
 #[test]

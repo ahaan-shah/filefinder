@@ -3,25 +3,14 @@ use super::pluginfs;
 use super::plugins::{check_start, find, read_manifest, record_start, write, Env};
 use filefinder::jsondoc::Json;
 use filefinder::ui_logic_st2::manifest::{self, Invalid};
-use filefinder::ui_logic_st2::{builtin, schema, shelf, store};
+use filefinder::ui_logic_st2::{schema, store};
 use std::path::Path;
 
 pub(super) fn switch(env: &Env, plugin: &str, on: bool) -> Result<(String, String), Invalid> {
     let found = find(env, plugin)?;
-    let was = found.plugin.enabled;
     write(env, &store::enable_patch(plugin, on))?;
     record_start(plugin, Ok(()));
-    let mut shelf_failure = None;
-    if found.plugin.manifest.block("shelf").is_some()
-        && (was != on || found.plugin.failure.is_some())
-    {
-        // The ui.json write is the switch; a bar that could not follow is said on stderr, as `filefinder --ui-state` says it.
-        if let Err(e) = super::pluginshelf::switch(env, &found, on) {
-            shelf_failure = Some(e);
-        }
-    }
     if on
-        && shelf_failure.is_none()
         && found
             .plugin
             .failure
@@ -34,9 +23,6 @@ pub(super) fn switch(env: &Env, plugin: &str, on: bool) -> Result<(String, Strin
         super::pluginruntime::stop(env, plugin);
         record_start(plugin, Ok(()));
     }
-    if let Some(error) = shelf_failure {
-        record_start(plugin, Err(error));
-    }
     Ok((plugin.to_string(), found.plugin.manifest.version))
 }
 
@@ -48,18 +34,14 @@ pub(super) fn set(
 ) -> Result<(String, String), Invalid> {
     let found = find(env, plugin)?;
     let refused = || Invalid::new("setting", key);
-    let value = if plugin == builtin::SHELF {
-        shelf::value(key, raw).ok_or_else(refused)?
-    } else {
-        let field = found
-            .plugin
-            .manifest
-            .schema
-            .iter()
-            .find(|f| f.key == key)
-            .ok_or_else(refused)?;
-        schema::clamp(field, Some(raw))
-    };
+    let field = found
+        .plugin
+        .manifest
+        .schema
+        .iter()
+        .find(|f| f.key == key)
+        .ok_or_else(refused)?;
+    let value = schema::clamp(field, Some(raw));
     write(env, &store::setting_patch(plugin, key, &value))?;
     super::pluginruntime::settings(env, plugin);
     Ok((plugin.to_string(), found.plugin.manifest.version))
@@ -67,9 +49,6 @@ pub(super) fn set(
 
 pub(super) fn remove(env: &Env, plugin: &str) -> Result<(String, String), Invalid> {
     let found = find(env, plugin)?;
-    if found.folder.is_some() && found.plugin.enabled {
-        super::pluginshelf::switch(env, &found, false)?;
-    }
     let folder = found
         .folder
         .ok_or_else(|| Invalid::new("builtin", plugin))?;

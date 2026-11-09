@@ -312,7 +312,7 @@ pub fn run_jailed(argv: &[String], input: &str) -> Result<String, String> {
 }
 
 pub fn run() -> i32 {
-    let (Some(root), Some(ui)) = (figurecache::root(), paths::ui_dir()) else { return 0 };
+    let (Some(root), Some(ui)) = (figurecache::root(), paths::figures_dir()) else { return 0 };
     match build(&root, &figurehelper::qjs_path(), &ui, &run_jailed) {
         Ok(()) => 0,
         Err(message) => {

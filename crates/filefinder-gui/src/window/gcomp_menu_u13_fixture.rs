@@ -36,15 +36,7 @@ fn settle(shell: &mut crate::state::Shell) {
                 .map(str::to_owned)
                 .collect::<Vec<_>>()
         });
-    let shelf = shell
-        .launch
-        .settings
-        .data
-        .get("shelf")
-        .and_then(|shelf| shelf.get("enabled"))
-        .and_then(Json::as_bool)
-        .unwrap_or(false);
-    let hidden = filefinder::ui_logic_mn1::inventory::effective_hidden(stored.as_deref(), shelf)
+    let hidden = filefinder::ui_logic_mn1::inventory::effective_hidden(stored.as_deref())
         .into_iter()
         .filter(|id| id != "copyto" && id != "moveto")
         .map(Json::Str)

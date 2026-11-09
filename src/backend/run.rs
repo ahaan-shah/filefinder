@@ -678,10 +678,8 @@ fn handle_line(
             st.dirsize_queue.clear();
             st.dirsize_worker.cancel();
         }
-        Request::Transfer { op, paths, rows, dest, menu_id, shelf, collide } => {
-            if !shelf.is_empty() {
-                crate::backend::shelfdrop::start(out, ops, &shelf, &dest, collide)
-            } else if menu_id != 0 {
+        Request::Transfer { op, paths, rows, dest, menu_id, collide } => {
+            if menu_id != 0 {
                 start_menu_transfer(out, ops, &op, menu_id, &dest, collide)
             } else {
                 let named = resolve_rows(paths, &rows, &st.base, &st.listing);

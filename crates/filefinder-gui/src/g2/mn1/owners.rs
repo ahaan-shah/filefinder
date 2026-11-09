@@ -27,24 +27,6 @@ impl Shell {
             .collect()
     }
 
-    pub(super) fn menu_shelve(
-        &mut self,
-        capture: &Captured,
-        paths: &[String],
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let side = capture.side;
-        let paths = self.menu_targets(capture, paths);
-        self.retire_menu(window, cx);
-        if paths.is_empty() {
-            let sentence = self.locale.catalog.tr("menu.shelf.nothing");
-            self.owner_notice(side, &sentence, true, Hint::None, cx);
-            return;
-        }
-        self.plugin_shelve(side, paths, window, cx);
-    }
-
     // PaneMenuActions.qml validateActivation: a flyout application launches through the registry op the card submits, and the tail row opens the card.
     pub(super) fn menu_open_with(
         &mut self,

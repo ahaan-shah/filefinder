@@ -36,7 +36,6 @@ fn plugin_runtime_preserves_blocks_through_settings_wire() {
         failure: None,
         mark_path: String::new(),
         settings: Vec::new(),
-        shelf: None,
     };
     let line = wire::listing_line(&wire::Listing {
         id: 1,

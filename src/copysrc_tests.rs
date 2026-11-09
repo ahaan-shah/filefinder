@@ -1,5 +1,5 @@
 // COPY-SRC (0.3.10): the sentences the top-level files print, pinned as written, for the lines no function can be called to reach.
-const SOURCES: [(&str, &str); 20] = [
+const SOURCES: [(&str, &str); 12] = [
     ("chooser.rs", include_str!("chooser.rs")),
     ("defaults.rs", include_str!("defaults.rs")),
     ("favourites.rs", include_str!("favourites.rs")),
@@ -10,14 +10,6 @@ const SOURCES: [(&str, &str); 20] = [
     ("main.rs", include_str!("main.rs")),
     ("open.rs", include_str!("open.rs")),
     ("paths.rs", include_str!("paths.rs")),
-    ("shelf.rs", include_str!("shelf.rs")),
-    ("shelfcli.rs", include_str!("shelfcli.rs")),
-    ("shelfdrag.rs", include_str!("shelfdrag.rs")),
-    ("shelfops.rs", include_str!("shelfops.rs")),
-    ("shelfplaces.rs", include_str!("shelfplaces.rs")),
-    ("shelfundo.rs", include_str!("shelfundo.rs")),
-    ("shelfzip.rs", include_str!("shelfzip.rs")),
-    ("summon.rs", include_str!("summon.rs")),
     ("terminal.rs", include_str!("terminal.rs")),
     ("uistatecli.rs", include_str!("uistatecli.rs")),
 ];

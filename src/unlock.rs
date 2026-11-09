@@ -34,9 +34,6 @@ pub fn run(device: &str) -> i32 {
             return 2;
         }
     };
-    if gui::reject_legacy_frontend() {
-        return 2;
-    }
     if !paths::has_display() {
         eprintln!("filefinder: there is no graphical session to open a window in");
         return 2;

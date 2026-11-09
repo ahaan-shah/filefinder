@@ -1,7 +1,7 @@
 // What Enter, Space, h and l do to a Settings row, from ui/SettingsPanel.qml activate and stepRowValue with ui/ViewState.qml's writers.
-use super::menus::{master_state, toggle_id, toggle_master};
-use super::pages::{at, columns, hidden, is_true, shelf_enabled};
-use super::rows::{focusable, Kind, Master, Row};
+use super::menus::{toggle_id, toggle_master};
+use super::pages::{at, columns, hidden, is_true};
+use super::rows::{focusable, Kind, Row};
 use super::textsize::{following, parse, pin, stepped, to_json, Stored};
 use crate::jsondoc::Json;
 use crate::keys::PRESETS;
@@ -37,22 +37,13 @@ pub fn setting(id: &str, value: Json) -> Json {
     }
 }
 
-// The Menus writer keeps the shelf out of the hidden set, since the shelf is one stored boolean of its own.
 fn menu_hidden(list: Vec<String>) -> Json {
-    let kept: Vec<String> = list.into_iter().filter(|id| id != "shelf").collect();
-    object(vec![("menu", object(vec![("hidden", strings(&kept))]))])
+    object(vec![("menu", object(vec![("hidden", strings(&list))]))])
 }
 
 // ViewState.setStartFolder: choosing a folder also selects the folder start mode, so both keys go in one write.
 pub fn start_folder(path: &str) -> Json {
     object(vec![("startIn", Json::Str("folder".into())), ("startFolder", Json::Str(path.into()))])
-}
-
-fn merged(mut first: Json, second: Json) -> Json {
-    if let (Json::Obj(into), Json::Obj(from)) = (&mut first, second) {
-        into.extend(from);
-    }
-    first
 }
 
 fn text_size(stored: Stored) -> Json {
@@ -76,12 +67,7 @@ pub fn activate(section: &str, row: &Row, data: &Json, base: u32) -> Edit {
             return Edit::Host(row.action.to_owned());
         }
         let stored = hidden(data);
-        let patch = menu_hidden(toggle_master(&stored, &row.ids));
-        if row.ids.contains(&"shelf") {
-            let on = master_state(&stored, &row.ids) != Master::All;
-            return Edit::Patch(merged(object(vec![("shelf", object(vec![("enabled", Json::Bool(on))]))]), patch));
-        }
-        return Edit::Patch(patch);
+        return Edit::Patch(menu_hidden(toggle_master(&stored, &row.ids)));
     }
     match row.id.as_str() {
         "columns" => return Edit::Open("columns"),
@@ -126,9 +112,6 @@ pub fn activate(section: &str, row: &Row, data: &Json, base: u32) -> Edit {
         return Edit::Patch(object(vec![("keyHints", Json::Bool(!is_true(data, &["keyHints"])))]));
     }
     if row.kind == Kind::Check {
-        if row.id == "shelf" {
-            return Edit::Patch(object(vec![("shelf", object(vec![("enabled", Json::Bool(!shelf_enabled(data)))]))]));
-        }
         return Edit::Patch(menu_hidden(toggle_id(&hidden(data), &row.id)));
     }
     step(row, data, base, 1)

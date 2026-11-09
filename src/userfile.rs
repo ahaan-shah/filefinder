@@ -74,7 +74,7 @@ fn data_dirs_from(get: Get) -> Vec<PathBuf> {
 
 // Where an installed package's own file is looked for, and the one ladder both install proofs read:
 // filefinder --default's desktop entry and filefinder --picker's portal file, which answered differently about
-// the same package until they shared this. Sample input: "applications/com.thisisgm.filefinder.desktop".
+// the same package until they shared this. Sample input: "applications/filefinder.desktop".
 pub fn data_file(relative: &str) -> Option<PathBuf> {
     data_file_from(&process_env, relative)
 }

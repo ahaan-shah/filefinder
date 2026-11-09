@@ -28,8 +28,6 @@ pub struct Plugin {
     pub failure: Option<Invalid>,
     pub mark_path: String,
     pub settings: Vec<(String, Value)>,
-    // The Shelf's page holds the shelf group and its pins rather than a schema.
-    pub shelf: Option<super::shelf::Input>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -109,26 +107,6 @@ fn source_json(source: &Source) -> (Json, Json) {
     }
 }
 
-fn shelf_json(input: &super::shelf::Input) -> Json {
-    let pins = input.pins.iter().map(|p| obj(vec![("path", s(&p.path)), ("folder", Json::Bool(p.folder)), ("missing", Json::Bool(p.missing))]));
-    obj(vec![
-        ("enabled", Json::Bool(input.enabled)), ("bar", Json::Bool(input.bar)), ("rail", s(&input.rail)),
-        ("screenshots", Json::Bool(input.screenshots)), ("recordings", Json::Bool(input.recordings)),
-        ("recent", num(input.recent)), ("pins", Json::Arr(pins.collect())),
-    ])
-}
-
-// The pins ride the same shape the pile file gives them, so the one reader in shelf.rs reads both.
-fn shelf_input(doc: &Json) -> super::shelf::Input {
-    let pins: Vec<Json> = doc.get("pins").and_then(Json::as_array).unwrap_or(&[]).iter().map(|p| {
-        let mut pairs = p.as_object().map(<[(String, Json)]>::to_vec).unwrap_or_default();
-        pairs.push(("pinned".into(), Json::Bool(true)));
-        Json::Obj(pairs)
-    }).collect();
-    let pile = compact(&obj(vec![("items", Json::Arr(pins))]));
-    super::shelf::input(&obj(vec![("shelf", doc.clone())]), super::shelf::pinned(&pile))
-}
-
 fn plugin_json(p: &Plugin) -> Json {
     let m = &p.manifest;
     let (source, origin) = source_json(&p.source);
@@ -145,7 +123,6 @@ fn plugin_json(p: &Plugin) -> Json {
         ("schema", Json::Arr(m.schema.iter().map(field_json).collect())),
         ("blocks", Json::Obj(m.blocks.clone())),
         ("settings", Json::Obj(p.settings.iter().map(|(k, v)| (k.clone(), v.to_json())).collect())),
-        ("shelf", p.shelf.as_ref().map_or(Json::Null, shelf_json)),
     ])
 }
 
@@ -227,7 +204,6 @@ fn plugin(doc: &Json) -> Result<Plugin, String> {
         failure: failure(&text(doc, "failure")?, text(doc, "detail")?)?,
         mark_path: text(doc, "mark")?,
         settings,
-        shelf: doc.get("shelf").filter(|v| v.as_object().is_some()).map(shelf_input),
     })
 }
 

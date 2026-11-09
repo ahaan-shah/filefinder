@@ -8,7 +8,7 @@ All notable changes to filefinder are documented here. The format follows
 
 The first release: [Flea](https://github.com/thisisgm/flea) 0.4.0 without
 Omarchy, themed from pywal and restyled to sit beside Spotsie and Magpie.
-Flea's own history is in [docs/flea-changelog.md](docs/flea-changelog.md).
+
 
 ### Added
 - Colours from your pywal palette (`packaging/wal/filefinder-colors.toml`).

@@ -69,7 +69,6 @@ pub(super) fn check(cx: &mut TestAppContext, corner: f32) {
             failure: None,
             mark_path: String::new(),
             settings: schema::settings(&m.schema, None),
-            shelf: None,
             manifest: m,
         })
         .collect();
@@ -81,7 +80,6 @@ pub(super) fn check(cx: &mut TestAppContext, corner: f32) {
         enabled: true,
         failure: None,
         mark_path: String::new(),
-        shelf: None,
     });
     let listing = wire::listing_line(&Listing { id: 1, plugins });
     let (shell, panel, vcx) = mounted(cx, corner, |shell, window, cx| {

@@ -23,7 +23,7 @@ pub const GROUPS: &[Group] = &[
     },
     Group {
         id: "extras", label: "settings.menus.group_extras", features: &["placeMenu"],
-        ids: &["shelf", "compress", "extract", "convert", "flashDrive", "taildrop", "localsend", "rclone", "dropbox",
+        ids: &["compress", "extract", "convert", "flashDrive", "localsend", "rclone",
             "sharelink", "actions", "placeMenu", "updateFilefinder", "toggleLangMarks", "extThumbs", "pasteAs", "invertSelection"],
     },
 ];
@@ -44,7 +44,7 @@ const LABELS: &[(&str, &str)] = &[
     ("moveto", "settings.menus.moveto"), ("copyto", "settings.menus.copyto"), ("properties", "settings.menus.properties"),
     ("permissions", "settings.menus.permissions"), ("makeExecutable", "settings.menus.make_executable"),
     ("copyAs", "settings.menus.copy_as"), ("showOriginal", "settings.menus.show_original"), ("tags", "settings.menus.tags"),
-    ("shelf", "settings.menus.shelf"), ("compress", "settings.menus.compress"), ("extract", "settings.menus.extract"),
+    ("compress", "settings.menus.compress"), ("extract", "settings.menus.extract"),
     ("convert", "settings.menus.convert"), ("flashDrive", "settings.menus.flash_drive"),
     ("taildrop", "settings.menus.taildrop"), ("localsend", "settings.menus.localsend"), ("rclone", "settings.menus.rclone"),
     ("dropbox", "settings.menus.dropbox"), ("sharelink", "settings.menus.sharelink"), ("actions", "settings.menus.run_script"),
@@ -63,7 +63,7 @@ pub const GLYPHS: &[(&str, &str)] = &[
     ("copyto", "copy"), ("properties", "info"), ("extract", "archive-out"), ("convert", "sliders"),
     ("flashDrive", "drive"), ("sharelink", "network"), ("open", "folder-open"), ("toggleHidden", "eye"),
     ("placeMenu", "folder-open"), ("actions", "zap"), ("updateFilefinder", "download"), ("toggleLangMarks", "code"),
-    ("extThumbs", "image"), ("shelf", "shelf"), ("run", "play"), ("openAsText", "file-text"), ("tags", "tag"),
+    ("extThumbs", "image"), ("run", "play"), ("openAsText", "file-text"), ("tags", "tag"),
     ("print", "printer"), ("openAgent", "bot"), ("rclone", "cloud-upload"),
 ];
 

@@ -53,7 +53,6 @@ fn open(
             failure: None,
             mark_path: String::new(),
             settings: vec![],
-            shelf: None,
         })
         .collect();
     plugins.update(cx, |view, cx| {

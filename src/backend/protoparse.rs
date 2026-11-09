@@ -144,8 +144,6 @@ pub fn parse_request(line: &str) -> Request {
             rows: field_usize_array(line, "rows"),
             dest: field_str(line, "dest").unwrap_or_default(),
             menu_id: field_usize(line, "menuId").unwrap_or(0),
-            // A drop out of the shelf carries its single-use token here and names no paths of its own.
-            shelf: field_str(line, "shelf").unwrap_or_default(),
             // Absent is today's refusal of an existing name, so an older client's transfer is unchanged.
             collide: crate::backend::collide::Ask::parse(line),
         },

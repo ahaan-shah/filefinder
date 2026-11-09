@@ -32,7 +32,6 @@ fn pile(root: &Path, run: &str) -> (Plugin, PathBuf) {
         failure: None,
         mark_path: String::new(),
         settings: Vec::new(),
-        shelf: None,
     };
     (plugin, folder)
 }
@@ -129,7 +128,6 @@ fn add_to_shelf_follows_the_builtin_switch_even_when_the_listing_says_on(cx: &mu
             failure: None,
             mark_path: String::new(),
             settings: Vec::new(),
-            shelf: None,
         }];
         shell.launch.settings.data = filefinder::uistate::from_file(r#"{"shelf":{"enabled":false}}"#);
         assert!(shell.menu_hidden().contains(&"shelf".to_owned()));

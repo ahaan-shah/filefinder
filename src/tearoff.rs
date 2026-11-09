@@ -28,22 +28,6 @@ mod tests {
     }
 
     #[test]
-    fn the_hand_off_names_exactly_what_the_tab_bar_sets() {
-        assert_eq!(
-            hand_off_names(include_str!("../ui/TabBar.qml"), "\"FILEFINDER_TAB_"),
-            ENV
-        );
-    }
-
-    #[test]
-    fn a_fresh_qml_launch_drops_the_same_names() {
-        assert_eq!(
-            hand_off_names(include_str!("../ui/js/Tabs.js"), "var TEAR_OFF_ENV"),
-            ENV
-        );
-    }
-
-    #[test]
     fn a_name_in_one_list_only_is_told_apart() {
         let grown =
             "execDetached([\"env\", \"FILEFINDER_TAB_SOURCE_PID=\" + a, \"FILEFINDER_TAB_EXTRA=\" + b])";

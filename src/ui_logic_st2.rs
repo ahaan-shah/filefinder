@@ -4,7 +4,6 @@ pub mod contributions;
 pub mod manifest;
 pub mod pages;
 pub mod schema;
-pub mod shelf;
 pub mod store;
 pub mod wire;
 
@@ -22,7 +21,5 @@ pub fn sentence_key(code: &str) -> String {
     }
 }
 
-#[cfg(test)]
-mod shelf_tests;
 #[cfg(test)]
 mod tests;

@@ -247,7 +247,7 @@ fn read_text(path: &Path) -> Result<String, ()> {
 
 pub fn roots_for_production() -> (PathBuf, PathBuf) {
     let exe = std::env::current_exe().unwrap_or_default();
-    let ui = crate::paths::ui_dir().unwrap_or_default();
+    let ui = crate::paths::figures_dir().unwrap_or_default();
     (exe, ui)
 }
 

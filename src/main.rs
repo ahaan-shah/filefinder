@@ -27,11 +27,10 @@ mod launcher;
 mod launchargs;
 mod oflags;
 mod open;
+mod flashpick;
 mod paths;
 mod prefetch;
 mod procsignal;
-#[cfg(test)]
-mod qsregistry;
 mod tearoff;
 mod runfile;
 mod runid;
@@ -51,17 +50,6 @@ mod figurecache;
 mod figurehelper;
 mod figurestore;
 mod gvfsprefetch;
-mod captures;
-mod shelf;
-mod shelfcli;
-mod shelfdrag;
-mod shelfops;
-mod shelfplaces;
-mod shelfplugin;
-mod shelfthumb;
-mod shelfundo;
-mod shelfzip;
-mod summon;
 mod uistore;
 mod persistdoc;
 mod cachewrite;
@@ -263,12 +251,11 @@ fn main() {
         exit(uistatecli::ui_state(&args));
     }
 
-    // Verbs that parse their own arguments: shelf <verb> serves the shelf plugin, flash choose [start] the flasher's picker.
+    // Verbs that parse their own arguments: flash choose [start] is the flasher's picker.
     match args.get(1).map(String::as_str) {
         Some("--favourites") => exit(favourites::command(&args)),
-        Some("shelf") => exit(shelfcli::command(&args)),
         Some("plugin") if plugincli::is_command(&args) => exit(plugincli::command(&args)),
-        Some("flash") if flash_picker(&args) => exit(shelfplaces::flash_command(&args)),
+        Some("flash") if flash_picker(&args) => exit(flashpick::flash_command(&args)),
         _ => {}
     }
     let launchargs::Options { want_tui, print_target, tui_options, select_raw, start } =
@@ -304,9 +291,6 @@ fn main() {
         exit(tui::run(open_path.as_deref(), select_path.as_deref(), &tui_options));
     }
 
-    if gui::reject_legacy_frontend() {
-        exit(2);
-    }
     if !paths::has_display() {
         eprintln!("filefinder: there is no graphical session to open a window in");
         exit(2);

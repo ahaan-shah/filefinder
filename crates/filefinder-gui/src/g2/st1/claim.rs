@@ -4,7 +4,7 @@ use filefinder::ui_logic_st1::{
     Text,
 };
 
-pub const DESKTOP: &str = "com.thisisgm.filefinder.desktop";
+pub const DESKTOP: &str = "filefinder.desktop";
 #[derive(Clone, Default)]
 pub struct Claim {
     pub handler: String,

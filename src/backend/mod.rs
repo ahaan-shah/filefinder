@@ -70,7 +70,6 @@ mod pluginpreview;
 #[cfg(test)]
 mod pluginpreview_tests;
 pub mod pluginhost;
-mod pluginshelf;
 #[cfg(test)]
 mod pluginruntime_tests;
 #[cfg(test)]
@@ -214,7 +213,6 @@ mod menutags_io;
 pub mod tagsundo;
 pub mod filegen;
 pub mod run;
-pub mod shelfdrop;
 pub mod timing;
 pub mod md5;
 pub mod thumbspec;

@@ -4,9 +4,9 @@ use super::seam::{Effect, PluginsWire};
 use filefinder::i18n::{I18n, Paths};
 use filefinder::jsondoc;
 use filefinder::ui_logic_st2::manifest::{self, Invalid};
-use filefinder::ui_logic_st2::pages::{Row, BACK_ID, REMOVE_ID, UPDATE_ID};
+use filefinder::ui_logic_st2::pages::{Row, REMOVE_ID, UPDATE_ID};
 use filefinder::ui_logic_st2::wire::{self, Listing, Outcome, Plugin, Source};
-use filefinder::ui_logic_st2::{builtin, schema, shelf, store};
+use filefinder::ui_logic_st2::{builtin, schema, store};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -66,7 +66,6 @@ pub(super) fn checksums(enabled: bool, failure: Option<Invalid>) -> Plugin {
         failure,
         mark_path: String::new(),
         settings,
-        shelf: None,
     }
 }
 
@@ -80,7 +79,6 @@ pub(super) fn builtins(state: &str) -> Vec<Plugin> {
             failure: None,
             mark_path: String::new(),
             settings: Vec::new(),
-            shelf: (m.id == builtin::SHELF).then(|| shelf::input(&state, Vec::new())),
             manifest: m,
         })
         .collect()
@@ -510,58 +508,6 @@ fn st2_gui_a_failed_plugin_keeps_its_row_word_and_page() {
         page.rows().iter().any(|r| r.id() == UPDATE_ID)
             && page.rows().iter().any(|r| r.id() == REMOVE_ID)
     );
-}
-
-#[test]
-fn st2_gui_the_shelf_page_holds_its_rows_greyed_until_its_one_switch_is_on() {
-    let wire = Recorder::default();
-    let mut page = opened(&wire, builtins("{}"));
-    go(&mut page, &wire, "filefinder.shelf");
-    page.key(Key::Enter, &wire);
-    assert_eq!(
-        labels(&page),
-        [
-            "~Collect files from anywhere into one pile on the bar.",
-            "#Shelf",
-            "Show in bar",
-            "Edge rail",
-            "~Super+D opens it from anywhere once you add the bind from the README.",
-            "#Recent captures",
-            "Screenshots",
-            "Recordings",
-            "Show",
-            "#Pinned",
-            "#Access",
-            "Reads the files you put on the shelf",
-            "Adds the shelf to the Omarchy bar",
-            "Watches your screenshot and recording folders",
-            "--",
-            "Back to Plugins",
-        ]
-    );
-    go(&mut page, &wire, "shelf.bar");
-    let sent = wire.lines.borrow().len();
-    page.key(Key::Space, &wire);
-    assert_eq!(wire.lines.borrow().len(), sent, "a greyed row does nothing");
-    go(&mut page, &wire, "shelf.enabled");
-    page.key(Key::Space, &wire);
-    assert_eq!(
-        wire.last(),
-        r#"{"c":"plugins","op":"enable","id":2,"plugin":"filefinder.shelf"}"#,
-        "the SHELF heading's switch is the plugin's enable"
-    );
-    assert!(page.receive(&listing(2, builtins(r#"{"shelf":{"enabled":true}}"#))));
-    go(&mut page, &wire, "shelf.rail");
-    page.key(Key::Right, &wire);
-    assert_eq!(
-        wire.last(),
-        r#"{"c":"plugins","op":"set","id":3,"plugin":"filefinder.shelf","key":"rail","value":"left"}"#
-    );
-    go(&mut page, &wire, "pinFolder");
-    assert_eq!(page.key(Key::Enter, &wire), Effect::PinFolder);
-    go(&mut page, &wire, BACK_ID);
-    page.key(Key::Enter, &wire);
-    assert_eq!(cursor_id(&page), "filefinder.shelf");
 }
 
 #[test]

@@ -20,7 +20,6 @@ pub struct Section {
     pub glyph: &'static str,
 }
 
-// The Shelf section reads Plugins in 0.4.0, under the plug mark, because the Shelf becomes a plugin.
 pub const SECTIONS: &[Section] = &[
     Section { id: "view", label: "settings.section.view", glyph: "sliders" },
     Section { id: "places", label: "settings.section.places", glyph: "star" },
@@ -103,7 +102,7 @@ fn section_rows(section: &str, state: &State<'_>, plugins: Vec<Row>, about: impl
         "columns" => column_rows(state.data),
         "fonts" => super::fonts::rows(state.data),
         "places" => places_rows(state),
-        "plugins" | "shelf" => plugins,
+        "plugins" => plugins,
         "view" => view_rows(state),
         "preview" => preview_rows(state),
         "about" => about(),
@@ -113,22 +112,12 @@ fn section_rows(section: &str, state: &State<'_>, plugins: Vec<Row>, about: impl
     }
 }
 
-// ViewState.menuHidden: the stored ids or the shipped list, the shelf counted off unless shelf.enabled is true.
+// The stored menu ids to hide, or the shipped list when none are stored.
 pub fn hidden(data: &Json) -> Vec<String> {
-    let mut ids: Vec<String> = match at(data, &["menu", "hidden"]).and_then(Json::as_array) {
+    match at(data, &["menu", "hidden"]).and_then(Json::as_array) {
         Some(list) => list.iter().filter_map(Json::as_str).map(str::to_owned).collect(),
         None => super::menus::SHIPPED_HIDDEN.iter().map(|id| (*id).to_owned()).collect(),
-    };
-    ids.retain(|id| id != "shelf");
-    if !shelf_enabled(data) {
-        ids.push("shelf".to_owned());
     }
-    ids
-}
-
-// ViewState.shelfEnabled is === true, so an absent or malformed switch is off.
-pub fn shelf_enabled(data: &Json) -> bool {
-    at(data, &["shelf", "enabled"]).and_then(Json::as_bool) == Some(true)
 }
 
 // The stored columns, or the shipped three when none are stored.

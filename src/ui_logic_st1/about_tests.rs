@@ -295,11 +295,11 @@ fn a_failed_query_is_an_empty_answer() {
 // tests/js/settings.js: supplied facts read back as given, the handler with its head elided, and the support route takes focus.
 #[test]
 fn supplied_facts_read_back_and_the_support_route_takes_focus() {
-    let facts = Facts { version: "0.1.6".to_owned(), handler: "com.thisisgm.filefinder.desktop".to_owned(), ..Facts::default() };
+    let facts = Facts { version: "0.1.6".to_owned(), handler: "filefinder.desktop".to_owned(), ..Facts::default() };
     let rows = rows(&facts, true, "English", Vec::new());
     assert_eq!(say(&find_by_label(&rows, "settings.about.version").value), "0.1.6");
     let handler = find_by_label(&rows, "settings.about.file_manager");
-    assert_eq!(format!("{}|{}", say(&handler.value), handler.elide_head), "com.thisisgm.filefinder.desktop|true");
+    assert_eq!(format!("{}|{}", say(&handler.value), handler.elide_head), "filefinder.desktop|true");
     assert!(!focusable(find_by_label(&rows, "settings.about.version")));
     assert!(focusable(find(&rows, "support")));
 }

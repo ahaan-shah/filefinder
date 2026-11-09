@@ -37,7 +37,7 @@ with nothing to open answers `org.freedesktop.DBus.Error.InvalidArgs`.
 `GLib.Variant("(ass)", ...)` unpacked on this box gives a `list` of `str`, so `isinstance(uri, str)`
 is the right test here, and it is there because the check costs nothing and the last guess was wrong.
 
-**Registration is `packaging/com.thisisgm.filefinder.FileManager1.service`, named for Filefinder and not for the
+**Registration is `packaging/filefinder.FileManager1.service`, named for Filefinder and not for the
 interface.** Nautilus owns `/usr/share/dbus-1/services/org.freedesktop.FileManager1.service` on this
 box, so a file of that name is a pacman conflict; dolphin, thunar and nemo each ship their own
 vendor-named file carrying `Name=org.freedesktop.FileManager1`, which makes a vendor name the
@@ -49,7 +49,7 @@ there to collide with; D-Bus keys on `Name=` either way.
 D-Bus keeps the FIRST registration it reads, and inside one directory the two buses disagree about
 which that is. Measured on 2026-09-06 with all five files in one directory, every `Exec` rewritten
 to a marker: dbus-daemon 1.16.2 ran nautilus's, which is first in `ls -U` and third alphabetically;
-dbus-broker 37 kept `com.thisisgm.filefinder.FileManager1.service`, which is last in `ls -U` and first
+dbus-broker 37 kept `filefinder.FileManager1.service`, which is last in `ls -U` and first
 alphabetically, and logged the other four as duplicates. So dbus-daemon takes readdir order and
 dbus-broker sorts, neither is newest-wins, and an installer can steer neither. Omarchy ships
 nautilus in `omarchy-base.packages`, so a stock box always has a second claimant; on this box on

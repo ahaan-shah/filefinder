@@ -11,18 +11,10 @@ thread_local! {
     static SYNCED: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
 }
 
-fn synced(on: bool) -> Result<(), String> {
-    SYNCED.with(|s| s.borrow_mut().push(on));
-    Ok(())
-}
-
 pub(super) fn env(dir: &TestDir) -> Env {
     Env {
         dir: dir.join("config/filefinder/plugins"),
         store: Store::at(&dir.join("state"), &dir.join("config")),
-        pile: dir.join("state/omarchy/filefinder-shelf/shelf.json"),
-        shelf_sync: synced,
-        plugin_manager: PathBuf::from("omarchy"),
         ready_deadline: Duration::from_millis(1500),
         git_deadline: Duration::from_secs(30),
     }
@@ -64,38 +56,6 @@ pub(super) fn code(outcome: Option<Outcome>) -> &'static str {
 
 fn stored(env: &Env) -> String {
     crate::jsondoc::render(&env.store.read()).split_whitespace().collect()
-}
-
-#[test]
-fn st2_backend_a_fresh_list_is_the_four_built_ins_as_they_ship() {
-    let dir = TestDir::new("st2-list");
-    let (none, listing) = ask(&env(&dir), r#"{"c":"plugins","op":"list","id":4}"#);
-    assert!(none.is_none() && listing.id == 4);
-    let shipped: Vec<(&str, bool, &Source)> = listing.plugins.iter().map(|p| (p.manifest.id.as_str(), p.enabled, &p.source)).collect();
-    assert_eq!(shipped, [("filefinder.shelf", false, &Source::Builtin), ("filefinder.localsend", true, &Source::Builtin),
-                         ("filefinder.tailscale", true, &Source::Builtin), ("filefinder.dropbox", true, &Source::Builtin)]);
-    let shelf = get(&listing, "filefinder.shelf").shelf.clone().expect("the Shelf's page input");
-    assert_eq!((shelf.recent, shelf.rail.as_str(), shelf.pins.len()), (3, "off", 0));
-}
-
-#[test]
-fn st2_backend_the_shelf_checkbox_is_shelf_enabled_and_moves_the_bar() {
-    let dir = TestDir::new("st2-shelf");
-    let env = env(&dir);
-    SYNCED.with(|s| s.borrow_mut().clear());
-    let (done, listing) = ask(&env, r#"{"c":"plugins","op":"enable","id":1,"plugin":"filefinder.shelf"}"#);
-    assert_eq!(code(done), "");
-    assert!(get(&listing, "filefinder.shelf").enabled);
-    assert!(stored(&env).contains(r#""shelf":{"enabled":true"#), "{}", stored(&env));
-    let (_, listing) = ask(&env, r#"{"c":"plugins","op":"enable","id":2,"plugin":"filefinder.shelf"}"#);
-    assert!(get(&listing, "filefinder.shelf").enabled);
-    ask(&env, r#"{"c":"plugins","op":"disable","id":3,"plugin":"filefinder.shelf"}"#);
-    assert_eq!(SYNCED.with(|s| s.borrow().clone()), [true, false], "the bar follows a change of the switch, once each way");
-    let (done, _) = ask(&env, r#"{"c":"plugins","op":"set","id":4,"plugin":"filefinder.shelf","key":"rail","value":"left"}"#);
-    assert_eq!(code(done), "");
-    let (refused, listing) = ask(&env, r#"{"c":"plugins","op":"set","id":5,"plugin":"filefinder.shelf","key":"recent","value":4}"#);
-    assert_eq!(code(refused), "setting", "a count the row does not offer is refused");
-    assert_eq!(get(&listing, "filefinder.shelf").shelf.as_ref().unwrap().rail, "left");
 }
 
 #[test]

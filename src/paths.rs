@@ -1,13 +1,13 @@
 use std::os::unix::ffi::OsStrExt;
-use std::path::{Component, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
-// An empty FILEFINDER_UI would resolve the entry against the working directory, so it is no candidate.
-fn env_ui_dir() -> Option<PathBuf> {
-    ui_dir_from(std::env::var("FILEFINDER_UI").ok())
+// An empty FILEFINDER_FIGURES would resolve against the working directory, so it is no candidate.
+fn env_figures_dir() -> Option<PathBuf> {
+    figures_dir_from(std::env::var("FILEFINDER_FIGURES").ok())
 }
 
 // Split so a test names the value without writing this process's environment.
-fn ui_dir_from(value: Option<String>) -> Option<PathBuf> {
+fn figures_dir_from(value: Option<String>) -> Option<PathBuf> {
     let value = value?;
     if value.is_empty() {
         return None;
@@ -15,36 +15,24 @@ fn ui_dir_from(value: Option<String>) -> Option<PathBuf> {
     Some(PathBuf::from(value))
 }
 
-// The Quickshell entry, in its own directory so ui/qmldir's singletons stay off the startup path.
-pub const ENTRY: &str = "boot/shell.qml";
+// The file that marks a figures directory as whole.
+pub const FIGURES_ENTRY: &str = "vendor/figure-helper.mjs";
 
-// The ShellId pragmas in ui/boot/shell.qml and ui/boot/picker.qml; qsregistry prunes only these.
-#[cfg(test)]
-pub const SHELL_ID: &str = "filefinder";
-#[cfg(test)]
-pub const PICKER_SHELL_ID: &str = "filefinderpicker";
-
-// Issue 216: names the entry file sought, since a package missing ui/boot reads as a missing dir.
-#[cfg(test)]
-pub fn missing_ui_message() -> String {
-    format!("filefinder: Filefinder's interface files are missing (/usr/share/filefinder/ui/{}). Reinstall filefinder.", ENTRY)
-}
-
-// The UI ships as data, so it is found the same way FILEFINDER_BIN finds the binary.
-pub fn ui_dir() -> Option<PathBuf> {
-    if let Some(p) = env_ui_dir() {
-        if p.join(ENTRY).is_file() {
+// The Markdown figure engine's scripts (maths, Mermaid) ship as data beside the binary.
+pub fn figures_dir() -> Option<PathBuf> {
+    if let Some(p) = env_figures_dir() {
+        if p.join(FIGURES_ENTRY).is_file() {
             return Some(p);
         }
     }
-    let packaged = PathBuf::from("/usr/share/filefinder/ui");
-    if packaged.join(ENTRY).is_file() {
+    let packaged = PathBuf::from("/usr/share/filefinder/figures");
+    if packaged.join(FIGURES_ENTRY).is_file() {
         return Some(packaged);
     }
-    // The dev tree keeps ui/ beside target/, so walk up from the binary.
+    // The dev tree keeps figures/ beside target/, so walk up from the binary.
     let exe = std::env::current_exe().ok()?;
-    let dev = exe.parent()?.parent()?.parent()?.join("ui");
-    if dev.join(ENTRY).is_file() {
+    let dev = exe.parent()?.parent()?.parent()?.join("figures");
+    if dev.join(FIGURES_ENTRY).is_file() {
         return Some(dev);
     }
     None
@@ -89,12 +77,36 @@ fn hex_digit(b: u8) -> Option<u8> {
     }
 }
 
+// std::path::absolute needs Rust 1.79 over the 1.77 floor; this joins cwd, drops CurDir, and keeps // and one trailing slash.
+pub(crate) fn absolute(path: &str) -> std::io::Result<PathBuf> {
+    let joined = Path::new(path);
+    if joined.as_os_str().is_empty() {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "an empty path has no absolute form"));
+    }
+    let joined = if joined.is_absolute() { joined.to_path_buf() } else { std::env::current_dir()?.join(joined) };
+    let raw = joined.as_os_str().as_bytes();
+    let double_slash = raw.starts_with(b"//") && raw.get(2) != Some(&b'/');
+    let trailing_slash = raw.last() == Some(&b'/');
+    let mut out = if double_slash { PathBuf::from("//") } else { PathBuf::new() };
+    for component in joined.components() {
+        match component {
+            Component::CurDir => {}
+            Component::RootDir if double_slash => {}
+            other => out.push(other),
+        }
+    }
+    if trailing_slash && !out.as_os_str().as_bytes().ends_with(b"/") {
+        out.as_mut_os_string().push("/");
+    }
+    Ok(out)
+}
+
 // A relative argument made absolute and folded lexically, never above /, as g_file_new_for_commandline_arg reads one; anything else passes through.
 pub fn commandline_path(arg: &str) -> String {
     if arg.starts_with('/') || arg.contains("://") {
         return arg.to_string();
     }
-    let Ok(full) = crate::shelf::absolute(arg) else {
+    let Ok(full) = absolute(arg) else {
         return arg.to_string();
     };
     let trailing_slash = full.as_os_str().as_bytes().ends_with(b"/");
@@ -119,18 +131,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_missing_ui_message_names_the_entry_file_it_looked_for() {
-        assert_eq!(
-            missing_ui_message(),
-            "filefinder: Filefinder's interface files are missing (/usr/share/filefinder/ui/boot/shell.qml). Reinstall filefinder."
-        );
-    }
-
-    #[test]
     fn an_empty_filefinder_ui_is_not_a_candidate() {
-        assert_eq!(ui_dir_from(Some(String::new())), None);
-        assert_eq!(ui_dir_from(None), None);
-        assert_eq!(ui_dir_from(Some("/filefinder-test/ui".into())), Some(PathBuf::from("/filefinder-test/ui")));
+        assert_eq!(figures_dir_from(Some(String::new())), None);
+        assert_eq!(figures_dir_from(None), None);
+        assert_eq!(figures_dir_from(Some("/filefinder-test/figures".into())), Some(PathBuf::from("/filefinder-test/figures")));
     }
 
     #[test]
@@ -153,17 +157,6 @@ mod tests {
         assert_eq!(percent_decode("100%"), "100%");
         assert_eq!(percent_decode("100%2"), "100%2");
         assert_eq!(percent_decode("a%zzb"), "a%zzb");
-    }
-
-    // Sample file line: `//@ pragma ShellId filefinder` in ui/boot/shell.qml.
-    fn shell_id_of(text: &str) -> Option<&str> {
-        text.lines().find_map(|line| line.trim_start().strip_prefix("//@ pragma ShellId "))
-    }
-
-    #[test]
-    fn the_shell_ids_match_the_boot_pragmas() {
-        assert_eq!(shell_id_of(include_str!("../ui/boot/shell.qml")), Some(SHELL_ID));
-        assert_eq!(shell_id_of(include_str!("../ui/boot/picker.qml")), Some(PICKER_SHELL_ID));
     }
 
     // Relative cases read the cwd cargo gave the test, because changing it would race the other tests in the process.

@@ -64,7 +64,7 @@ pub fn parse(arguments: &[String]) -> Result<Options, Reply> {
 }
 
 /// The Hyprland client pids from most to least recently focused, read off `hyprctl -j clients`.
-// Sample input: [{"address":"0x55d1","pid":4242,"class":"com.thisisgm.filefinder","focusHistoryID":0}, ...]
+// Sample input: [{"address":"0x55d1","pid":4242,"class":"filefinder","focusHistoryID":0}, ...]
 pub fn focus_order(clients: &str) -> Vec<u32> {
     let Ok(Json::Arr(clients)) = jsondoc::parse(clients) else {
         return Vec::new();

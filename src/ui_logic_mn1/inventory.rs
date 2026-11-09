@@ -150,14 +150,6 @@ pub const INVENTORY: &[Spec] = &[
         "F",
         "archive",
     ),
-    acting(
-        "shelf",
-        "menu.row.add_to_shelf",
-        "shelf",
-        "F",
-        "share",
-        "addToShelf",
-    ),
     spec("taildrop", "menu.row.taildrop", "tailscale", "F", "share"),
     spec("localsend", "menu.row.localsend", "localsend", "F", "share"),
     spec(
@@ -288,17 +280,12 @@ pub const SHIPPED_HIDDEN: &[&str] = &[
     "openAgent",
 ];
 
-/// The set a menu hides: the stored list, or the shipped one when none is stored, with Add to Shelf under the shelf's own switch.
-pub fn effective_hidden(stored: Option<&[String]>, shelf_enabled: bool) -> Vec<String> {
-    let base = stored.map_or_else(
+/// The set a menu hides: the stored list, or the shipped one when none is stored.
+pub fn effective_hidden(stored: Option<&[String]>) -> Vec<String> {
+    stored.map_or_else(
         || SHIPPED_HIDDEN.iter().map(|id| (*id).to_owned()).collect(),
         <[String]>::to_vec,
-    );
-    let mut out: Vec<String> = base.into_iter().filter(|id| id != "shelf").collect();
-    if !shelf_enabled {
-        out.push("shelf".to_owned());
-    }
-    out
+    )
 }
 
 pub fn spec_of(id: &str) -> Option<&'static Spec> {

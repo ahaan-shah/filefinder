@@ -7,13 +7,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 // The entry packaging/ installs; the desktop resolves the id to that file, so a missing file is a claim on nothing.
-pub const DESKTOP_ID: &str = "com.thisisgm.filefinder.desktop";
+pub const DESKTOP_ID: &str = "filefinder.desktop";
 // Directories only: the entry registers nothing else, and a file manager that takes image or archive types is a bad citizen.
 const MIME: &str = "inode/directory";
 // The bus name a desktop's "Show in folder" calls, which nautilus, dolphin, thunar and nemo each register for too.
 const BUS_NAME: &str = "org.freedesktop.FileManager1";
 // Filefinder's own packaged registration, read for its Exec so this never invents an install path.
-const PACKAGED_SERVICE: &str = "dbus-1/services/com.thisisgm.filefinder.FileManager1.service";
+const PACKAGED_SERVICE: &str = "dbus-1/services/filefinder.FileManager1.service";
 // The provenance line, and the test for whether a file already there is Filefinder's to rewrite or remove.
 const MARK: &str = "# Written by `filefinder --default`; `filefinder --default off` removes it.";
 
@@ -258,7 +258,7 @@ fn installed_entry() -> Option<PathBuf> {
 
 // The per-user file xdg-mime writes, of which only the [Default Applications] section is ours to touch:
 //   [Default Applications]
-//   inode/directory=com.thisisgm.filefinder.desktop
+//   inode/directory=filefinder.desktop
 //   image/png=imv.desktop
 // Returns the file without Filefinder's claim on `mime`, or None when the file makes no such claim.
 pub fn drop_default(text: &str, mime: &str, id: &str) -> Option<String> {
@@ -300,7 +300,7 @@ pub fn drop_default(text: &str, mime: &str, id: &str) -> Option<String> {
 mod tests {
     use super::*;
 
-    const OMARCHY_SHAPE: &str = "[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=com.thisisgm.filefinder.desktop;\n";
+    const OMARCHY_SHAPE: &str = "[Default Applications]\ninode/directory=filefinder.desktop\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=filefinder.desktop;\n";
 
     const PACKAGED: &str = "[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/lib/filefinder/filefinder-filemanager1\n";
 
@@ -314,7 +314,7 @@ mod tests {
     #[test]
     fn an_xdg_mime_that_could_not_run_or_finish_exits_with_its_own_status() {
         let finished = exited(&["default", DESKTOP_ID, MIME], Some(3));
-        assert_eq!(finished.text, "xdg-mime default com.thisisgm.filefinder.desktop inode/directory could not finish (exit status 3)");
+        assert_eq!(finished.text, "xdg-mime default filefinder.desktop inode/directory could not finish (exit status 3)");
         assert_eq!(finished.status, EXIT_XDG_MIME);
         let missing = missing_xdg_mime();
         assert_eq!(missing.text, "xdg-mime is not installed. Install xdg-utils.");
@@ -361,29 +361,29 @@ mod tests {
     #[test]
     fn drop_default_removes_only_filefinders_line_in_the_default_section() {
         let out = drop_default(OMARCHY_SHAPE, MIME, DESKTOP_ID).expect("the file names Filefinder");
-        assert_eq!(out, "[Default Applications]\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=com.thisisgm.filefinder.desktop;\n");
+        assert_eq!(out, "[Default Applications]\nimage/png=imv.desktop\n\n[Added Associations]\ninode/directory=filefinder.desktop;\n");
     }
 
     #[test]
     fn drop_default_leaves_a_file_that_does_not_name_filefinder_alone() {
         assert_eq!(drop_default("[Default Applications]\ninode/directory=thunar.desktop\n", MIME, DESKTOP_ID), None);
-        assert_eq!(drop_default("inode/directory=com.thisisgm.filefinder.desktop\n", MIME, DESKTOP_ID), None);
+        assert_eq!(drop_default("inode/directory=filefinder.desktop\n", MIME, DESKTOP_ID), None);
         assert_eq!(drop_default("", MIME, DESKTOP_ID), None);
     }
 
     #[test]
     fn drop_default_keeps_the_rest_of_a_list_value() {
         // gio writes a trailing semicolon where xdg-mime writes none; both are one claim.
-        assert_eq!(drop_default("[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop;\n", MIME, DESKTOP_ID), Some("[Default Applications]\n".to_string()));
+        assert_eq!(drop_default("[Default Applications]\ninode/directory=filefinder.desktop;\n", MIME, DESKTOP_ID), Some("[Default Applications]\n".to_string()));
         assert_eq!(
-            drop_default("[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop;thunar.desktop;\n", MIME, DESKTOP_ID),
+            drop_default("[Default Applications]\ninode/directory=filefinder.desktop;thunar.desktop;\n", MIME, DESKTOP_ID),
             Some("[Default Applications]\ninode/directory=thunar.desktop\n".to_string())
         );
     }
 
     #[test]
     fn drop_default_keeps_a_last_line_with_no_newline_intact() {
-        let out = drop_default("[Default Applications]\ninode/directory=com.thisisgm.filefinder.desktop\nimage/png=imv.desktop", MIME, DESKTOP_ID);
+        let out = drop_default("[Default Applications]\ninode/directory=filefinder.desktop\nimage/png=imv.desktop", MIME, DESKTOP_ID);
         assert_eq!(out, Some("[Default Applications]\nimage/png=imv.desktop".to_string()));
     }
 }

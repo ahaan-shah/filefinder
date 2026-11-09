@@ -339,8 +339,6 @@ impl Shell {
             self.neighbour_open_with(&capture, &leaf, window, cx);
         } else if action == "makeExecutable" {
             self.make_executable(&capture, &paths, window, cx);
-        } else if action == "addToShelf" {
-            self.menu_shelve(&capture, &paths, window, cx);
         } else if action == "openWith" && !capture.background {
             self.menu_open_with(&capture, &leaf, &paths, window, cx);
         } else if action == "tags" && !capture.background {

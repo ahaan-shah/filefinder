@@ -133,11 +133,7 @@ impl Shell {
                     arrived.action,
                 )
                 .proposed;
-                let fixed = arrived
-                    .shelf
-                    .as_deref()
-                    .and_then(core::shelf)
-                    .map(|(_, copy)| if copy { Verb::Copy } else { Verb::Move });
+                let fixed: Option<Verb> = None;
                 Some((
                     paths.first()?.clone(),
                     paths.len(),

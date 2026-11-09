@@ -84,7 +84,7 @@ use root::Root;
 use startup::Launch;
 
 /// The app id, which Hyprland reports as the class of this app's windows.
-pub const APP_ID: &str = "com.thisisgm.filefinder";
+pub const APP_ID: &str = "filefinder";
 
 pub mod lingering;
 

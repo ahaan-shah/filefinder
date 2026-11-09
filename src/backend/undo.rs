@@ -580,11 +580,6 @@ impl Journal {
     }
 }
 
-// The shelf's one step back shares this no-clobber rename, its process having exited by then.
-pub fn move_back(to: &std::path::Path, from: &std::path::Path) -> Result<(), FilefinderError> {
-    rename_path(to, from)
-}
-
 pub fn copied(from: &std::path::Path, to: &std::path::Path, source: ItemIdentity) -> Result<Step, FilefinderError> {
     Ok(copied_as(from, to, source, ItemIdentity::inspect(to)?))
 }

@@ -142,16 +142,6 @@ pub(super) fn validate(doc: &Json, kinds: &[String]) -> Result<Vec<(String, Json
                             return Err(Invalid::new("block", "output"));
                         }
                     }
-                    "shelf" => {
-                        let name = text(value, "omarchyPlugin")?;
-                        if name.starts_with('-')
-                            || !name
-                                .bytes()
-                                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-                        {
-                            return Err(Invalid::new("block", "omarchyPlugin"));
-                        }
-                    }
                     _ => unreachable!(),
                 }
             }

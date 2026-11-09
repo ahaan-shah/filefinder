@@ -7,7 +7,7 @@ use std::{
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("crate directory"))
-        .join("../../ci/visual/scenes");
+        .join("visual-scenes");
     println!("cargo:rerun-if-changed={}", root.display());
     let mut paths: Vec<_> = fs::read_dir(root)
         .expect("scene manifest directory")

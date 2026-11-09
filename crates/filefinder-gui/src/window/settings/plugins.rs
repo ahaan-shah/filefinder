@@ -66,7 +66,6 @@ impl Shell {
                             cx,
                         );
                     }
-                    Effect::PinFolder => shell.pin_settings_folder(window, cx),
                     Effect::None => {}
                 },
             ));
@@ -121,36 +120,5 @@ impl Shell {
                 view.update(cx, |view, cx| view.backend_failed(cx));
             }
         }
-    }
-
-    fn pin_settings_folder(&mut self, window: &Window, cx: &mut Context<Self>) {
-        let Some(path) = self.panes[self.focus_side]
-            .as_ref()
-            .map(|pane| pane.path.clone())
-        else {
-            return;
-        };
-        let binary = crate::window::startup::binary();
-        cx.spawn_in(window, async move |this, cx| {
-            let pinned = cx
-                .background_executor()
-                .spawn(async move {
-                    std::process::Command::new(binary)
-                        .args(["shelf", "pin", &path])
-                        .status()
-                        .is_ok_and(|status| status.success())
-                })
-                .await;
-            let _ = this.update(cx, |shell, cx| {
-                if pinned {
-                    if let Some(plugin) = &shell.settings.plugins {
-                        plugin.update(cx, |plugin, cx| plugin.refresh(cx));
-                    }
-                } else {
-                    shell.settings_error("places.shelf.pin_failed", cx);
-                }
-            });
-        })
-        .detach();
     }
 }

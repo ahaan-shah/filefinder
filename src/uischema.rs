@@ -42,10 +42,6 @@ pub const DEFAULTS: &str = r#"{
     "showDevices": true, "showTrash": true,
     "driveSize": false, "trashCount": false, "showUnmounted": true, "showTags": false, "rail": "shown", "autoHide": false, "sidebarWidth": 192
   },
-  "shelf": {
-    "enabled": false, "bar": true, "rail": "off",
-    "screenshots": true, "recordings": true, "recent": 3
-  },
   "preview": {
     "column": true, "loadOn": "automatic",
     "thumbnails": "media", "thumbSize": "medium",
@@ -147,17 +143,6 @@ pub const PLACES: &[(&str, Rule)] = &[
     ("hiddenPlaces", Rule::Texts),
 ];
 
-// The shelf's own six. SettingsRest rule 3: the panel offers 1, 2, 3 or 5 and both kinds off is what
-// removes the group, so the range here is only what a hand-edited file may leave behind.
-pub const SHELF: &[(&str, Rule)] = &[
-    ("enabled", Rule::Bool),
-    ("bar", Rule::Bool),
-    ("rail", Rule::Word(&["off", "left", "right", "bottom"])),
-    ("screenshots", Rule::Bool),
-    ("recordings", Rule::Bool),
-    ("recent", Rule::Count(0.0, 6.0)),
-];
-
 pub const PREVIEW: &[(&str, Rule)] = &[
     ("column", Rule::Bool),
     ("loadOn", Rule::Word(&["automatic", "manual"])),
@@ -245,9 +230,6 @@ pub const SCHEMA: &[(&str, Rule)] = &[
     ("trashAutoEmpty", Rule::Bool),
     ("trashSweptOn", Rule::Count(0.0, 4000000.0)),
     ("places", Rule::Group(PLACES)),
-    // Settings > Shelf, which the bar plugin reads from this file and never writes; SettingsRest
-    // rules 1 to 4 and ledger directive 59.
-    ("shelf", Rule::Group(SHELF)),
     ("preview", Rule::Group(PREVIEW)),
     // TallPreviews: the tall kinds' one compact facts line, or the full table `i` opens; ui/ViewState.qml reads it.
     ("previewFacts", Rule::Word(&["compact", "full"])),
@@ -327,7 +309,7 @@ mod tests {
                 "keyHints",
                 "startIn",
                 "startFolder",
-                "lastPath", "lastTabs", "newTab", "trashAutoEmpty", "trashSweptOn", "places", "shelf",
+                "lastPath", "lastTabs", "newTab", "trashAutoEmpty", "trashSweptOn", "places",
                 "preview", "previewFacts", "keys",
                 "display", "menu", "updates", "plugins", "stateVersion"
             ]
@@ -376,13 +358,6 @@ mod tests {
         assert_eq!(d.get("dual").and_then(|s| s.get("focus")).and_then(Json::as_f64), Some(0.0));
         // The left listing's share of the room right of the rail, in ten-thousandths: 5000 is the equal split 0.3.9 lays out.
         assert_eq!(d.get("dual").and_then(|s| s.get("split")).and_then(Json::as_f64), Some(5000.0));
-        // The shelf ships off, and its switch is what installs the plugin.
-        assert_eq!(d.get("shelf").and_then(|s| s.get("enabled")).and_then(Json::as_bool), Some(false));
-        assert_eq!(d.get("shelf").and_then(|s| s.get("bar")).and_then(Json::as_bool), Some(true));
-        assert_eq!(d.get("shelf").and_then(|s| s.get("rail")).and_then(Json::as_str), Some("off"));
-        assert_eq!(d.get("shelf").and_then(|s| s.get("recent")).and_then(Json::as_f64), Some(3.0));
-        assert_eq!(d.get("shelf").and_then(|s| s.get("screenshots")).and_then(Json::as_bool), Some(true));
-        assert_eq!(d.get("shelf").and_then(|s| s.get("recordings")).and_then(Json::as_bool), Some(true));
         assert_eq!(d.get("places").and_then(|p| p.get("sidebarWidth")).and_then(Json::as_f64), Some(192.0));
         // RailAdditions rule 4: the rail is a remembered state, and a fresh home remembers it shown.
         assert_eq!(d.get("places").and_then(|p| p.get("rail")).and_then(Json::as_str), Some("shown"));

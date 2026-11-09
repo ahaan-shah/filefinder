@@ -9,7 +9,6 @@ pub mod railkeys;
 pub mod recent;
 pub mod recentmode;
 pub mod sections;
-pub mod shelfpile;
 pub mod tags;
 pub mod tagtheme;
 pub mod today;
@@ -37,8 +36,6 @@ mod railkeys_tests;
 mod recent_tests;
 #[cfg(test)]
 mod recentmode_tests;
-#[cfg(test)]
-mod shelfpile_tests;
 #[cfg(test)]
 mod tags_tests;
 #[cfg(test)]
