@@ -86,6 +86,8 @@ use startup::Launch;
 /// The app id, which Hyprland reports as the class of this app's windows.
 pub const APP_ID: &str = "com.thisisgm.filefinder";
 
+pub mod lingering;
+
 pub fn open(
     launch: Launch,
     locale: locale::Snapshot,
@@ -136,12 +138,18 @@ pub fn open(
         gpu_report::start(&shell, window, cx);
         let weak = shell.downgrade();
         window.on_window_should_close(cx, move |window, cx| {
-            weak.update(cx, |shell, cx| {
+            // The window goes at once; backends still draining finish behind it and the process waits for them.
+            let drains = weak.update(cx, |shell, cx| {
                 shell.forget_file_drags(window, cx);
                 shell.carry_window_ended(window, cx);
+                let drains = shell.backend_drains();
                 shell.close(window, cx);
-            })
-            .is_err()
+                drains
+            });
+            if let Ok(drains) = drains {
+                lingering::hold(drains, cx);
+            }
+            true
         });
         cx.new(|_| Root { shell })
     })

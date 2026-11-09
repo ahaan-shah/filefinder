@@ -5,11 +5,7 @@
 <h1 align="center">Filefinder</h1>
 
 <p align="center">
-  <strong>The fastest GUI file manager on Omarchy.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/tcballard/omarchy-badges"><img src="https://raw.githubusercontent.com/tcballard/omarchy-badges/85f859029e236e784e7b05ada6dbe73506d07a91/badges/v1/built-for-omarchy.svg" alt="Built for Omarchy"></a>
+  <strong>A fast, keyboard-first file manager for Linux.</strong>
 </p>
 
 <p align="center">
@@ -17,11 +13,7 @@
   <a href="#views">Views</a> ·
   <a href="#performance">Performance</a> ·
   <a href="#keyboard">Keyboard</a> ·
-  <a href="https://github.com/thisisgm/filefinder/releases">Releases</a>
-</p>
-
-<p align="center">
-  <img src="docs/images/release-0.4.0-themes.gif" alt="Filefinder 0.4.0 cycling through eight dark Omarchy themes at different transparencies, with a photo in the preview column">
+  <a href="https://github.com/ahaan-shah/filefinder/releases">Releases</a>
 </p>
 
 - **Four views.** List, columns, grid and two panes, with tabs and natural sorting.
@@ -33,48 +25,31 @@
 - **Devices.** USB and encrypted drives, phones and cameras, mounted from the sidebar.
 - **Disk images.** Write an ISO or IMG to a USB drive, even compressed or zipped, and verify every byte.
 - **Desktop integration.** Default file manager, “Show in folder” and Open/Save dialogs.
-- **Your settings.** Omarchy text sizes, configurable menus, and Default, Vim, Mac or Windows keys.
+- **Your look.** Colours from your pywal palette, a choice of interface fonts, and Default, Vim, Mac or Windows keys.
 
 ## Install
 
-Filefinder is available only from the Omarchy Package Repository. Install it and make it your default
-file manager, file chooser and the app opened by **Super+Shift+F**:
-
-```bash
-omarchy pkg add filefinder && filefinder --default
+```sh
+gh api -H 'Accept: application/vnd.github.raw' repos/ahaan-shah/filefinder/contents/install.sh | sh
 ```
 
-Run `filefinder --default` from a terminal in your session so file dialogs switch at once. `filefinder --default off`
-undoes it, and Settings > About has the same switch. To try Filefinder without changing your defaults, run
-only `omarchy pkg add filefinder`. Updates come with `omarchy update`.
+While the repository is private the installer goes through your [`gh`](https://cli.github.com) login.
+Once it is public, this works too:
 
-On an AUR `filefinder-bin` or `filefinder-git` install, run this and answer `y` when pacman asks to remove it:
-
-```bash
-sudo pacman -S filefinder
+```sh
+curl -fsSL https://raw.githubusercontent.com/ahaan-shah/filefinder/main/install.sh | sh
 ```
 
-<details>
-<summary>File chooser only, development build and removal</summary>
+On Arch it installs the release's pacman package, which pulls in every dependency. On other
+distributions it unpacks the same files under `/usr` and lists the runtime dependencies to install.
+Either way it asks for `sudo`. Set `FILEFINDER_VERSION=0.1.0` to pin a version.
 
-Use Filefinder for portal Open/Save dialogs without changing your default file manager:
+Make it your default file manager and file chooser with `filefinder --default` (undo with
+`filefinder --default off`). To uninstall, append `-s -- --uninstall` to the `sh` at the end of the
+install line; your settings are kept.
 
-```bash
-filefinder --picker
-```
-
-To try unreleased changes from `main`, [build Filefinder from source](#build).
-
-Before removing Filefinder, undo its desktop integration, then drop the package:
-
-```bash
-filefinder --default off
-omarchy pkg drop filefinder
-```
-
-[Installation details](docs/install.md) cover dependencies, desktop integration and removal.
-
-</details>
+Filefinder themes itself from pywal: copy `packaging/wal/filefinder-colors.toml` to
+`~/.config/wal/templates/` and rerun `wal`.
 
 ## Views
 
@@ -93,26 +68,9 @@ omarchy pkg drop filefinder
   <img src="docs/images/pdf.png" alt="PDF preview with page navigation">
 </p>
 
-**The shelf** in the Omarchy bar holds files you send to it from any menu. Drag them out into any
-app, or pin the ones you reuse.
-
 **Dragging** moves files within a device and copies them across devices. Hold Ctrl to copy, Shift to
 move, or both to link. Drop files on Trash in the sidebar to trash them, and `z` brings them back.
 Drag a file into a terminal to paste its path.
-
-<p align="center">
-  <img src="docs/images/shelf.png" width="49%" alt="The shelf card open over Filefinder, with thumbnails, pins and the latest recordings">
-  <img src="docs/images/iphone.png" width="49%" alt="An iPhone camera roll browsed over AFC, with HEIC thumbnails and a preview">
-</p>
-
-**Transparency** follows Omarchy's Window Transparency (Trigger > Appearance > Window
-Transparency). To set Filefinder's own, give a value from 0 to 1 in a theme's `shell.toml`, or in
-`~/.config/omarchy/shell.toml` for every theme:
-
-```toml
-[filefinder]
-background-alpha = 0.34
-```
 
 ## Performance
 
@@ -206,30 +164,22 @@ See [the full key table](keys.toml) for preset bindings and pointer actions.
 
 ## Build
 
-Requires Omarchy and Rust. See
-[installation details](docs/install.md) for runtime and optional dependencies.
+Requires Rust and the runtime dependencies in `packaging/local/PKGBUILD`.
 
 ```bash
 cargo build --locked --release --workspace
 ./target/release/filefinder --gui
 ```
 
-Pass a directory to open it, or `--select <path>` to reveal a file.
+Pass a directory to open it, or `--select <path>` to reveal a file. `cd packaging/local && makepkg -si`
+builds and installs a pacman package from the checkout, and `scripts/package-linux.sh` builds the
+release assets.
 
-`./tests/run-all.sh` runs the headless suites, and [the protocol guide](docs/protocol.md) documents
-the backend.
-
-See [PLUGINS.md](PLUGINS.md) to write, validate, install and debug a Filefinder plugin, with a working example for each kind.
-
-## Support
-
-If this saved you an afternoon, you can
-[sponsor me on GitHub](https://github.com/sponsors/thisisgm) or
-[buy me a coffee](https://buymeacoffee.com/thisisgm).
+See [PLUGINS.md](PLUGINS.md) to write, validate, install and debug a Filefinder plugin.
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). Filefinder is a fork of [Flea](https://github.com/thisisgm/flea) by thisisgm.
 
 The language marks in `ui/js/LangMarkPaths.js` use [simple-icons](https://github.com/simple-icons/simple-icons)
 geometry (CC0 1.0) and remain their owners' trademarks.

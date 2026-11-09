@@ -111,7 +111,7 @@ fn main() {
         presentation.install(cx);
         presentation::epoch::launch(&locale.catalog, &presentation.fonts.family, cx);
         cx.on_window_closed(|cx, _| {
-            if cx.windows().is_empty() {
+            if cx.windows().is_empty() && !filefinder_gui::window::lingering::pending(cx) {
                 cx.quit();
             }
         })

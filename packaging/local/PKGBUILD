@@ -1,10 +1,10 @@
 # Local build of filefinder from this working tree: makepkg -si in packaging/local.
 pkgname=filefinder
-pkgver=0.4.0
+pkgver=0.1.0
 pkgrel=1
 pkgdesc='Fast, keyboard-first file manager'
 arch=('x86_64' 'aarch64')
-url='https://github.com/thisisgm/flea'
+url='https://github.com/ahaan-shah/filefinder'
 license=('Apache-2.0' 'BSD-2-Clause' 'BSD-3-Clause' 'CC0-1.0' 'ISC' 'MIT' 'MPL-2.0' 'Unicode-3.0' 'Zlib')
 depends=(
   'bat'                # colours code previews

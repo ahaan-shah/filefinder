@@ -369,6 +369,15 @@ impl Shell {
         }
     }
 
+    /// The drain signals of every backend still running, so a closed window can let them finish unseen.
+    pub fn backend_drains(&self) -> Vec<async_channel::Receiver<()>> {
+        self.panes
+            .iter()
+            .flatten()
+            .filter_map(|host| host.backend.as_ref().map(|backend| backend.drained()))
+            .collect()
+    }
+
     pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.lifecycle.begin_close() {
             self.network_shutdown(cx);

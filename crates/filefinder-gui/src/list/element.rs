@@ -17,6 +17,8 @@ use crate::row::{
 /// How far a row's highlight sits in from the pane's sides, and how round it is.
 pub(crate) const ROW_INSET: f32 = 6.;
 pub(crate) const ROW_RADIUS: f32 = 8.;
+/// Vertical breathing room inside each row, so a plate clears the column header and its neighbours.
+pub(crate) const ROW_INSET_Y: f32 = 3.;
 
 use gpui::{
     fill, point, px, relative, size, App, Bounds, ContentMask, Element, ElementId, GlobalElementId,
@@ -433,10 +435,10 @@ impl Element for ListElement {
                     // A rounded plate inset from both sides, as Magpie and Spotsie draw a selected row.
                     if let Some(wash) = wash {
                         let plate = Bounds::new(
-                            point(left + px(ROW_INSET), top + px(1.)),
+                            point(left + px(ROW_INSET), top + px(ROW_INSET_Y)),
                             size(
                                 (bounds.size.width - px(2. * ROW_INSET)).max(px(0.)),
-                                (height - px(2.)).max(px(0.)),
+                                (height - px(2. * ROW_INSET_Y)).max(px(0.)),
                             ),
                         );
                         window.paint_quad(fill(plate, wash).corner_radii(px(ROW_RADIUS)));

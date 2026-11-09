@@ -11,3 +11,8 @@ Categories=System;FileTools;FileManager;
 MimeType=inode/directory;
 Keywords=files;folder;manager;browser;filefinder;
 StartupWMClass=com.thisisgm.filefinder
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=filefinder --gui
