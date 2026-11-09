@@ -1,7 +1,6 @@
 // The writers ui/SettingsPanel.qml calls through ui/ViewState.qml, each as the patch it sends.
 use super::super::pages::{self, State};
 use super::*;
-use super::super::rows::Master;
 use crate::jsondoc::{parse, render};
 use crate::ui_logic_st1::test_support::say;
 
@@ -97,12 +96,6 @@ fn menu_checks_and_masters_write_the_hidden_set() {
     assert_eq!(patch(activate("menus", find(&menus, "delete"), &data, 14)), r#"{"menu":{"hidden":[]}}"#);
     assert_eq!(patch(activate("menus", find(&menus, "copyto"), &data, 14)), r#"{"menu":{"hidden":["delete","copyto"]}}"#);
     assert_eq!(patch(activate("menus", find(&menus, "keyHints"), &data, 14)), r#"{"keyHints":true}"#);
-    let (data, menus) = rows("menus", r#"{"menu":{"hidden":[]},"shelf":{"enabled":true}}"#);
-    assert_eq!(patch(activate("menus", find(&menus, "shelf"), &data, 14)), r#"{"shelf":{"enabled":false}}"#);
-    let extras = menus.iter().find(|row| row.kind == Kind::Group && row.ids.contains(&"shelf")).unwrap();
-    let written = patch(activate("menus", extras, &data, 14));
-    assert!(written.starts_with(r#"{"shelf":{"enabled":false},"menu":{"hidden":["#), "{written}");
-    assert!(!written.contains(r#""shelf"]"#) && !written.contains(r#""shelf","#), "{written}");
 }
 
 // pickRowStop: a cell or a tick addressed by index lands in the writer its key would reach.
@@ -123,23 +116,11 @@ fn a_pointer_pick_writes_the_cell_or_the_stop_it_names() {
     assert_eq!(pick(find(&view, "hiddenLast"), &data, 14, 0), Edit::None, "a greyed row takes no pick");
 }
 
-// A saved menu document keeps Actions off; both it and an unset document keep the shelf off.
-const FRESH: &str = r#"{"shelf":{"enabled":false},"menu":{"hidden":["delete","openTerminal","placeMenu","runScript","moveto","copyto","properties","permissions","copyAs","pasteAs","invertSelection","extThumbs","run","openAsText","openAgent","actions"]}}"#;
+// A saved menu document keeps Actions off.
+const FRESH: &str = r#"{"menu":{"hidden":["delete","openTerminal","placeMenu","runScript","moveto","copyto","properties","permissions","copyAs","pasteAs","invertSelection","extThumbs","run","openAsText","openAgent","actions"]}}"#;
 
 fn head<'a>(rows: &'a [Row], id: &str) -> &'a Row {
     rows.iter().find(|row| row.kind == Kind::Group && row.id == id).unwrap_or_else(|| panic!("no head {id}"))
-}
-
-#[test]
-fn a_fresh_install_counts_the_shelf_as_off() {
-    for text in [FRESH, "{}"] {
-        let (_, menus) = rows("menus", text);
-        let extras = head(&menus, "extras");
-        assert_eq!(say(&extras.value), if text == "{}" { "12 of 17" } else { "11 of 17" }, "{text}");
-        assert_eq!(extras.state, Master::Some, "{text}");
-        assert!(!find(&menus, "shelf").on, "{text}: Enable shelf is off");
-        assert_eq!(say(&head(&menus, "openInspect").value), "5 of 14", "{text}: Open in Agent ships off");
-    }
 }
 
 // The HIG Actions switch writes its own key; Run Script keeps its saved hidden value.
@@ -149,24 +130,9 @@ fn actions_default_on_and_saved_off_are_independent_of_run_script() {
     assert!(!find(&menus, "actions").on);
     let (data, menus) = rows("menus", &FRESH.replace(r#","actions""#, ""));
     assert!(find(&menus, "actions").on);
-    assert_eq!(say(&head(&menus, "extras").value), "12 of 17");
+    assert_eq!(say(&head(&menus, "extras").value), "9 of 13");
     let changed = patch(activate("menus", find(&menus, "actions"), &data, 14));
     assert!(changed.contains("runScript") && changed.contains("actions"));
-}
-
-#[test]
-fn the_extras_master_with_only_the_shelf_off_turns_the_shelf_on_and_clears_the_list() {
-    let (data, menus) = rows("menus", r#"{"shelf":{"enabled":false},"menu":{"hidden":[]}}"#);
-    let extras = head(&menus, "extras");
-    assert_eq!(extras.state, Master::Some);
-    assert_eq!(patch(activate("menus", extras, &data, 14)), r#"{"shelf":{"enabled":true},"menu":{"hidden":[]}}"#);
-}
-
-#[test]
-fn an_absent_shelf_switch_is_off_and_its_row_turns_it_on() {
-    let (data, menus) = rows("menus", r#"{"menu":{"hidden":[]}}"#);
-    assert!(!find(&menus, "shelf").on);
-    assert_eq!(patch(activate("menus", find(&menus, "shelf"), &data, 14)), r#"{"shelf":{"enabled":true}}"#);
 }
 
 #[test]

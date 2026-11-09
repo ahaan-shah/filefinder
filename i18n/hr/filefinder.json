@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Prikazuje obavijesti",
   "plugins.access.other": "Navodi pristup za %1",
   "plugins.access.selection": "Čita datoteke koje odaberete",
-  "plugins.access.shelf_bar": "Dodaje policu na Omarchy traku",
   "plugins.access.shelf_captures": "Prati vaše mape snimki zaslona i snimanja",
   "plugins.access.shelf_pile": "Čita datoteke koje stavite na policu",
   "plugins.access.write_selection": "Mijenja datoteke koje odaberete",

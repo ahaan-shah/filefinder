@@ -34,7 +34,6 @@ impl Adapter for DeviceAdapter<'_> {
                                 Kind::Volume => "volume",
                                 Kind::Phone => "phone",
                                 Kind::Share => "share",
-                                Kind::Dropbox => "dropbox",
                                 Kind::Cloud => "cloud",
                                 Kind::Favourite => "favourite",
                                 Kind::None => "",

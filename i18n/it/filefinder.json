@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Mostra notifiche",
   "plugins.access.other": "Dichiara accesso a %1",
   "plugins.access.selection": "Legge i file che scegli",
-  "plugins.access.shelf_bar": "Aggiunge lo Scaffale alla barra di Omarchy",
   "plugins.access.shelf_captures": "Monitora le cartelle di schermate e registrazioni",
   "plugins.access.shelf_pile": "Legge i file che metti sullo Scaffale",
   "plugins.access.write_selection": "Modifica i file che scegli",

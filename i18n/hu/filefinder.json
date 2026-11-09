@@ -535,7 +535,6 @@
   "plugins.access.exec": "Ezt futtatja: %1",
   "plugins.access.other": "Hozzáférést jelent be ehhez: %1",
   "plugins.access.shelf_pile": "Beolvassa a polcra helyezett fájlokat",
-  "plugins.access.shelf_bar": "Hozzáadja a polcot az Omarchy sávjához",
   "plugins.access.shelf_captures": "Figyeli a képernyőképek és felvételek mappáit",
   "plugins.source.heading": "Forrás",
   "plugins.source.from": "Telepítés forrása",

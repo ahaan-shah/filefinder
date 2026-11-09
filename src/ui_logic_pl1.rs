@@ -50,7 +50,6 @@ pub enum Kind {
     Volume,
     Phone,
     Share,
-    Dropbox,
     Cloud,
     Favourite,
 }

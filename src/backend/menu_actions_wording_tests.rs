@@ -60,18 +60,6 @@ fn an_expired_delete_confirmation_says_to_confirm_again() {
     assert_eq!(std::fs::read_to_string(path).unwrap(), "preserved");
 }
 
-#[test]
-fn a_provider_destination_that_is_a_file_is_not_a_folder() {
-    let sandbox = TestDir::new("menu-provider-file");
-    let source = sandbox.file("source", "keep");
-    let file = sandbox.file("account", "not a folder");
-    let mut snapshot = Snapshot::default();
-    snapshot.handle(r#"{"op":"snapshot","id":15}"#, vec![source.to_string_lossy().into()]);
-    let capture = format!(r#"{{"op":"providerDestination","id":15,"dest":"{}"}}"#, escape(file.to_str().unwrap()));
-    assert_eq!(field_str(&snapshot.handle(&capture, vec![]), "error").as_deref(), Some("The Dropbox account path is not a folder."));
-    assert_eq!(std::fs::read_to_string(file).unwrap(), "not a folder");
-}
-
 // Lines no fixture reaches (a link replaced between two reads, a stat failing right after a create) are pinned by their source.
 #[test]
 fn retired_menu_wording_is_gone_from_the_live_source() {

@@ -42,16 +42,26 @@ fn language_code(text: &str) -> &str {
     text.lines().next().unwrap_or("").trim()
 }
 
+// $LC_ALL, $LC_MESSAGES or $LANG as a roster code: "de_DE.UTF-8" reads "de-DE", which falls back to "de".
+fn system_language() -> String {
+    ["LC_ALL", "LC_MESSAGES", "LANG"].iter()
+        .filter_map(|name| std::env::var(name).ok())
+        .find(|value| !value.is_empty())
+        .map(|value| value.split(['.', '@']).next().unwrap_or("").replace('_', "-"))
+        .filter(|code| code != "C" && code != "POSIX")
+        .unwrap_or_default()
+}
+
 impl Default for Paths {
     fn default() -> Self {
         let config = env_path("XDG_CONFIG_HOME").or_else(|| env_path("HOME").map(|p| p.join(".config")));
-        let language_file = env_path("OMARCHY_LANGUAGE_FILE").unwrap_or_else(|| {
-            config.unwrap_or_else(|| PathBuf::from("/nonexistent")).join("omarchy/language")
+        let language_file = env_path("FILEFINDER_LANGUAGE_FILE").unwrap_or_else(|| {
+            config.unwrap_or_else(|| PathBuf::from("/nonexistent")).join("filefinder/language")
         });
         let exe = std::env::current_exe().ok();
         let catalogs = catalog_dirs(env_path("FILEFINDER_I18N"), exe.as_deref(), Path::new(env!("CARGO_MANIFEST_DIR")), cfg!(debug_assertions));
         Self {
-            omarchy: env_path("OMARCHY_PATH").unwrap_or_else(|| PathBuf::from("/usr/share/omarchy")),
+            omarchy: env_path("FILEFINDER_LOCALES").unwrap_or_else(|| PathBuf::from("/usr/share/filefinder/locales")),
             language_file, catalogs,
         }
     }
@@ -252,9 +262,15 @@ impl I18n {
         // Stamp before reading so a concurrent edit remains visible to the next poll.
         let language_file = self.watch(self.paths.language_file.clone());
         let registry = self.watch(self.paths.omarchy.join("default/i18n/locales.json"));
-        self.roster = locale::parse(&catalog::read(&registry).unwrap_or_default(), &registry);
+        let listed = catalog::read(&registry).unwrap_or_else(|| include_str!("fixtures/locales.json").to_string());
+        self.roster = locale::parse(&listed, &registry);
         self.language_text = catalog::read(&language_file);
-        let code = language_code(self.language_text.as_deref().unwrap_or_default());
+        let from_env = system_language();
+        let code = match self.language_text.as_deref() {
+            Some(text) if !language_code(text).is_empty() => language_code(text),
+            _ => from_env.as_str(),
+        };
+        let code = if self.roster.iter().any(|l| l.code == code) { code } else { code.split(['-', '_']).next().unwrap_or("") };
         self.locale = self.roster.iter().find(|l| l.code == code).cloned()
             .unwrap_or_else(|| self.roster.iter().find(|l| l.code == "en").unwrap().clone());
         let code = self.locale.code.clone();

@@ -1534,7 +1534,6 @@
   "plugins.access.notify": "Bildirishnomalarni koʻrsatadi",
   "plugins.access.other": "%1 uchun kirish huquqini eʼlon qiladi",
   "plugins.access.selection": "Siz tanlagan fayllarni oʻqiydi",
-  "plugins.access.shelf_bar": "Tokchani Omarchy paneliga qoʻshadi",
   "plugins.access.shelf_captures": "Ekran tasvirlari va yozuvlari jildlarini kuzatadi",
   "plugins.access.shelf_pile": "Tokchaga qoʻygan fayllaringizni oʻqiydi",
   "plugins.access.write_selection": "Siz tanlagan fayllarni oʻzgartiradi",

@@ -85413,7 +85413,6 @@
       "resolved_source_hash": "418f65eba6c7",
       "source_hash": "418f65eba6c7"
     },
-    "plugins.access.shelf_bar": {
       "call_sites": [
         {
           "excerpt": "\"shelf:bar\" => \"plugins.access.shelf_bar\",",

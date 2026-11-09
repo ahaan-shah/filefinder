@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Mostra notificacions",
   "plugins.access.other": "Declara accés a %1",
   "plugins.access.selection": "Llegeix els fitxers que tries",
-  "plugins.access.shelf_bar": "Afegeix el prestatge a la barra d'Omarchy",
   "plugins.access.shelf_captures": "Supervisa les carpetes de captures i gravacions de pantalla",
   "plugins.access.shelf_pile": "Llegeix els fitxers que poses al prestatge",
   "plugins.access.write_selection": "Canvia els fitxers que tries",

@@ -9,17 +9,14 @@ const WINDOW: &str = "\u{eb7f}";
 const PRINTER: &str = "\u{f1786}";
 const ARCHIVE: &str = "\u{ea98}";
 const HASH: &str = "\u{ea90}";
-const TAILSCALE: &str = "\u{f15fc}";
-const DROPBOX: &str = "\u{f01e3}";
 const TRASH: &str = "\u{ea81}";
 const EYE: &str = "\u{ea70}";
 const EYE_CLOSED: &str = "\u{eae7}";
-const MACHINE: &str = "\u{ea7a}";
 const FILE: &str = "\u{ea7b}";
 const CHEVRON: &str = "\u{eab6}";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Sub { #[default] Root, OpenWith, Compress, Taildrop }
+pub enum Sub { #[default] Root, OpenWith, Compress }
 
 // Plain and destructive rows act; a dim row waits for its facts and an unavailable one says why it cannot act.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,8 +41,6 @@ pub struct View {
     pub width: usize,
     pub apps: Option<Vec<(String, String, bool)>>,
     pub formats: Vec<String>,
-    pub taildrop: bool,
-    pub dropbox: Option<String>,
     pub actions: Vec<(String, String)>,
     pub request: usize,
     pub queued: Option<String>,
@@ -76,12 +71,6 @@ pub fn entries(m: &Model, map: &Map) -> Vec<Option<Entry>> {
     let wait = |ink| if m.menu_ready { ink } else { Ink::Dim };
     let mut groups: Vec<Vec<Entry>> = Vec::new();
     match v.sub {
-        Sub::Taildrop => groups.push(if m.taildrop.peers.is_empty() {
-            vec![Entry::new("", MACHINE, m.i18n.tr(m.taildrop.state_key()), Ink::Unavailable)]
-        } else {
-            m.taildrop.peers.iter().enumerate().map(|(i, peer)| Entry::new(&format!("peer:{i}"), MACHINE, peer.label.clone(),
-                if m.taildrop.loading() { Ink::Dim } else { wait(Ink::Plain) })).collect()
-        }),
         Sub::OpenWith => groups.push(match &v.apps {
             None => vec![Entry::new("", WINDOW, tr("menu.loading"), Ink::Dim)],
             Some(apps) => apps.iter().map(|(id, label, default)| Entry {
@@ -95,7 +84,7 @@ pub fn entries(m: &Model, map: &Map) -> Vec<Option<Entry>> {
             let one = m.menu_count == 1;
             let mut open = Vec::new();
             let mut archive = Vec::new();
-            let mut share = Vec::new();
+            let share = Vec::new();
             if target {
                 open.push(Entry::new("open", OPEN, tr("menu.open"), wait(Ink::Plain)));
                 if v.apps.as_ref().map_or(true, |apps| !apps.is_empty()) {
@@ -109,13 +98,6 @@ pub fn entries(m: &Model, map: &Map) -> Vec<Option<Entry>> {
                 if !m.menu_directory && crate::tui::convert::offered(m) { archive.push(Entry::new("convert", "\u{eb52}", tr("menu.row.convert"), wait(Ink::Plain))); }
                 if !m.menu_directory && crate::tui::combine::offered(m) { archive.push(Entry::new("combine", "\u{eb9f}", tr("menu.row.combine_images"), wait(Ink::Plain))); }
                 archive.extend(v.actions.iter().map(|(id, name)| Entry::new(&format!("action:{id}"), HASH, name.clone(), wait(Ink::Plain))));
-                if v.taildrop { share.push(taildrop(m, tr("menu.taildrop"))); }
-                if let Some(account) = v.dropbox.as_ref().filter(|root| m.menu_view.paths.is_empty() || !m.menu_view.paths.iter().all(|path| within(root, path))) {
-                    let mut row = Entry::new("dropbox", DROPBOX, tr("menu.dropbox"), wait(Ink::Plain));
-                    // GM 2026-10-29: an unavailable app row is red alone, with no state word, so the menu keeps its size.
-                    if !account.starts_with('/') { row.ink = Ink::Unavailable; }
-                    share.push(row);
-                }
             }
             let delete = Entry::new("delete", TRASH, tr("menu.deletePermanently"), wait(Ink::Destructive));
             let shown = if m.hidden { ("menu.hideHidden", EYE_CLOSED) } else { ("menu.showHidden", EYE) };
@@ -138,23 +120,11 @@ pub fn entries(m: &Model, map: &Map) -> Vec<Option<Entry>> {
     }
     out
 }
-// Send with Taildrop: a folder cannot be sent and an answer with no machine leaves it unavailable, red with no state word (GM 2026-10-29); a check or send in flight waits.
-fn taildrop(m: &Model, label: String) -> Entry {
-    let mut row = Entry { chevron: true, ..Entry::new("taildrop", TAILSCALE, label, Ink::Plain) };
-    let busy = m.taildrop.loading();
-    if m.menu_directory || (!busy && m.taildrop.peers.is_empty()) { row.ink = Ink::Unavailable; row.chevron = false; }
-    else if busy || !m.menu_ready { row.ink = Ink::Dim; }
-    row
-}
-fn within(root: &str, path: &str) -> bool {
-    root.len() > 1 && root.starts_with('/') && (path == root || path.strip_prefix(root).is_some_and(|rest| rest.starts_with('/')))
-}
 fn title(m: &Model) -> Option<String> {
     match m.menu_view.sub {
         Sub::Root => None,
         Sub::OpenWith => Some(m.i18n.tr("menu.title.openWith")),
         Sub::Compress => Some(m.i18n.tr("menu.title.compress")),
-        Sub::Taildrop => Some(m.i18n.tr("menu.title.taildrop")),
     }
 }
 fn needed(rows: &[Option<Entry>], title: Option<&str>) -> usize {

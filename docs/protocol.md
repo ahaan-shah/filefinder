@@ -1308,7 +1308,7 @@ excludes; see "The image flasher" in `AGENTS.md`.
 
 `seq` is the kernel's `diskseq`, which never repeats within a boot, so it names this
 plugging of this medium. `label` is the rail's name when the drive shows as one rail row,
-else the model. `model` joins vendor and model the way `omarchy-drive-info` does. `volumes`
+else the model. `model` joins vendor and model the way `lsblk` names a drive. `volumes`
 names the drive's partitions. `refused` is one of `small`, `readonly`, `holdsimage`,
 `member` (part of a RAID or volume group), or empty when the drive takes the image.
 
@@ -2288,7 +2288,7 @@ description, so one never leaks into the other**, and a name nothing identified 
 claim to be text however far the icon ladder itself falls. Like the icon and
 MIME tables, the comment file is read once per distinct type for the life of the
 backend process, never per row. The selected description is cached per type and
-refreshed when Omarchy's language changes: the client is given a human description and never the
+refreshed when the language changes: the client is given a human description and never the
 MIME type, because a display should not classify.
 
 **English uses the first `<comment>` carrying no `xml:lang` attribute, preserving its

@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Sýnir tilkynningar",
   "plugins.access.other": "Lýsir yfir aðgangi að %1",
   "plugins.access.selection": "Les skrárnar sem þú velur",
-  "plugins.access.shelf_bar": "Bætir hillunni á Omarchy-stikuna",
   "plugins.access.shelf_captures": "Fylgist með möppunum fyrir skjáskot og upptökur",
   "plugins.access.shelf_pile": "Les skrárnar sem þú setur á hilluna",
   "plugins.access.write_selection": "Breytir skránum sem þú velur",

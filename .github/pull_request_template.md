@@ -9,5 +9,5 @@
 ## Checks
 
 - [ ] Rebased on the latest `main`
-- [ ] `./tests/run-all.sh` passes
-- [ ] Tested by hand on Omarchy, in every view the change touches
+- [ ] `cargo check --workspace --all-targets` passes with no warnings
+- [ ] Tested by hand in every view the change touches

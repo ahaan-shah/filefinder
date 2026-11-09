@@ -14,23 +14,9 @@ pub struct ProviderState {
     pub failed: bool,
 }
 
-// A host-spawned process: status and ShareLink runs are captured, a Taildrop send reports only its exit status.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum RunKind {
-    // One status ask carries its generation, so a result is only ever read by the ask that made it.
-    TaildropStatus(u64),
-    DropboxStatus(u64),
-    ShareLink,
-    Clipboard,
-}
-
-// What one sd1 call asks of its host, which owns the transport, the processes and the bar.
+// What one sd1 call asks of its host, which owns the transport and the bar.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
-    // Run captured; the host reports back through the matching done() call.
-    Run(RunKind, Vec<String>),
-    // Run on its own thread; a start failure or non-zero exit says the sentence it carries.
-    Spawn(Vec<String>, String),
     // Say on the status bar, error-styled when true.
     Say(String, bool),
 }

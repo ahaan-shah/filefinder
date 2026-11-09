@@ -1605,7 +1605,6 @@
   "plugins.access.notify": "Pokazuje powiadomienia",
   "plugins.access.other": "Deklaruje dostęp do %1",
   "plugins.access.selection": "Odczytuje wybrane pliki",
-  "plugins.access.shelf_bar": "Dodaje Półkę do paska Omarchy",
   "plugins.access.shelf_captures": "Obserwuje foldery zrzutów ekranu i nagrań",
   "plugins.access.shelf_pile": "Odczytuje pliki umieszczone na Półce",
   "plugins.access.write_selection": "Zmienia wybrane pliki",

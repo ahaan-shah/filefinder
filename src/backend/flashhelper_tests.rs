@@ -108,7 +108,7 @@ fn escalation_sources() -> Vec<String> {
         .map(|name| format!("src/backend/{name}"))
         .collect();
     sources.sort();
-    sources.extend(["src/backend/xxh64.rs", "tools/filefinder-udisks", "tools/filefinder-udisks-seam"].map(String::from));
+    sources.extend(["src/backend/xxh64.rs", "tools/filefinder-udisks"].map(String::from));
     sources
 }
 

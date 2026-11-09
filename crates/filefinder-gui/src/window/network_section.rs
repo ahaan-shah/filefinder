@@ -13,25 +13,16 @@ pub fn section(rows: &[RailEntry], shown: bool) -> Vec<RailSection> {
             .map(|row| rail::RailEntry {
                 group: Group::Network,
                 kind: match row.kind {
-                    filefinder::ui_logic_pl1::Kind::Dropbox => Kind::Dropbox,
                     filefinder::ui_logic_pl1::Kind::Cloud => Kind::Cloud,
                     _ => Kind::Share,
                 },
                 label: row.label.clone(),
-                label_key: if row.kind == filefinder::ui_logic_pl1::Kind::Dropbox {
-                    "plugins.builtin.dropbox.name"
-                } else {
-                    ""
-                },
+                label_key: "",
                 path: row.path.clone(),
                 uri: row.uri.clone(),
                 mounted: Some(row.mounted),
                 releasable: filefinder::ui_logic_pl1::eject::releasable(row),
-                glyph: if row.kind == filefinder::ui_logic_pl1::Kind::Dropbox {
-                    "dropbox"
-                } else {
-                    "server"
-                },
+                glyph: "server",
                 ..rail::RailEntry::default()
             })
             .collect(),

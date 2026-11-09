@@ -113,19 +113,10 @@ pub struct Context {
     pub tag_submenu: Option<Vec<Entry>>,
     pub open_with_apps: Vec<App>,
     pub open_with_loaded: bool,
-    pub taildrop_installed: bool,
-    pub taildrop_peers: Vec<Peer>,
-    pub taildrop_refreshing: bool,
-    pub taildrop_code: String,
     pub localsend_installed: bool,
     pub localsend_peers: Vec<Peer>,
     pub localsend_checking: bool,
     pub rclone_remotes: Vec<String>,
-    pub dropbox_installed: bool,
-    pub dropbox_path: String,
-    pub dropbox_refreshing: bool,
-    pub dropbox_code: String,
-    pub row_in_dropbox: bool,
     pub scripts: Vec<Peer>,
     pub hidden: Vec<String>,
     pub show_hidden: bool,
@@ -224,13 +215,7 @@ fn provider(e: &mut Entry, brand: Brand, peers: &[Peer], reading: bool) {
     e.submenu = Some(
         peers
             .iter()
-            .map(|peer| {
-                let mut entry = Entry::leaf(peer.id.clone(), Text::Data(peer.label.clone()));
-                if brand == Brand::Tailscale {
-                    entry.glyph = Some("server");
-                }
-                entry
-            })
+            .map(|peer| Entry::leaf(peer.id.clone(), Text::Data(peer.label.clone())))
             .collect(),
     );
     e.disabled = reading || peers.is_empty();
@@ -388,22 +373,6 @@ fn available(e: &mut Entry, spec: &Spec, p: &Context, kind: Kind) -> bool {
         }
         e.submenu = Some(flyouts::rclone_entries(&p.rclone_remotes));
     }
-    if action == "taildrop" {
-        if !p.taildrop_installed {
-            return false;
-        }
-        // A folder takes no Taildrop peer, as v0.3.12 MenuContext.js empties them off a file row.
-        let peers: &[Peer] = if p.row_is_file {
-            &p.taildrop_peers
-        } else {
-            &[]
-        };
-        provider(e, Brand::Tailscale, peers, p.taildrop_refreshing);
-        // Menu.js submenuGlyph: a Taildrop peer is a machine, so its row draws the server mark.
-        for leaf in e.submenu.iter_mut().flatten() {
-            leaf.glyph = Some(rows::submenu_glyph(action));
-        }
-    }
     if action == "localsend" {
         if !p.localsend_installed {
             return false;
@@ -414,23 +383,6 @@ fn available(e: &mut Entry, spec: &Spec, p: &Context, kind: Kind) -> bool {
             &p.localsend_peers,
             p.localsend_checking,
         );
-    }
-    if action == "dropbox" || action == "sharelink" {
-        if !p.dropbox_installed
-            || (if action == "dropbox" {
-                p.row_in_dropbox
-            } else {
-                !p.row_in_dropbox
-            })
-        {
-            return false;
-        }
-        e.disabled = p.dropbox_refreshing || p.dropbox_path.is_empty();
-        if action == "dropbox" {
-            e.brand = Some(Brand::Dropbox);
-            e.glyph = None;
-        }
-        e.errored = e.disabled && !p.dropbox_refreshing;
     }
     if action == "sort" {
         e.submenu = Some(rows::sort_entries(p.has_folder_sort, &p.sort_by));

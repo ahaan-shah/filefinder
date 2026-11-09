@@ -1741,7 +1741,6 @@
   "plugins.access.notify": "Toont meldingen",
   "plugins.access.other": "Vermeldt toegang tot %1",
   "plugins.access.selection": "Leest de bestanden die je kiest",
-  "plugins.access.shelf_bar": "Voegt de plank toe aan de Omarchy-balk",
   "plugins.access.shelf_captures": "Bewaakt je mappen voor schermafbeeldingen en opnamen",
   "plugins.access.shelf_pile": "Leest de bestanden die je op de plank zet",
   "plugins.access.write_selection": "Wijzigt de bestanden die je kiest",

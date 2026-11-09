@@ -50,16 +50,15 @@ fn mn2_the_agent_switch_takes_its_row_away() {
 }
 
 #[test]
-fn mn2_the_agent_runs_omarchy_agent_in_the_folder_with_no_shell() {
-    assert_eq!(agent::argv(), ["omarchy", "agent", "--pick"]);
+fn mn2_the_agent_runs_claude_in_the_folder_with_no_shell() {
+    assert_eq!(agent::argv(), ["xdg-terminal-exec", "claude"]);
     assert_eq!(
         agent::spawn("/fx/v/work"),
         (
             "/fx/v/work",
             vec![
-                "omarchy".to_string(),
-                "agent".to_string(),
-                "--pick".to_string()
+                "xdg-terminal-exec".to_string(),
+                "claude".to_string()
             ]
         )
     );

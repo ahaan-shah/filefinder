@@ -28,9 +28,7 @@ fn rows() -> Vec<filefinder::ui_logic_mn1::Entry> {
         .map(str::to_owned)
         .collect(),
         archive_formats: vec!["zip".into()],
-        taildrop_installed: true,
         localsend_installed: true,
-        dropbox_installed: true,
         ..Context::default()
     })
 }

@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Afișează notificări",
   "plugins.access.other": "Declară acces la %1",
   "plugins.access.selection": "Citește fișierele pe care le alegi",
-  "plugins.access.shelf_bar": "Adaugă raftul în bara Omarchy",
   "plugins.access.shelf_captures": "Monitorizează dosarele de capturi de ecran și înregistrări",
   "plugins.access.shelf_pile": "Citește fișierele pe care le pui pe raft",
   "plugins.access.write_selection": "Modifică fișierele pe care le alegi",

@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "اعلان‌ها را نمایش می‌دهد",
   "plugins.access.other": "دسترسی به ⁨%1⁩ را اعلام می‌کند",
   "plugins.access.selection": "فایل‌های انتخابی شما را می‌خواند",
-  "plugins.access.shelf_bar": "قفسه را به نوار Omarchy اضافه می‌کند",
   "plugins.access.shelf_captures": "پوشه‌های عکس صفحه و ضبط شما را زیر نظر می‌گیرد",
   "plugins.access.shelf_pile": "فایل‌هایی را که روی قفسه می‌گذارید می‌خواند",
   "plugins.access.write_selection": "فایل‌های انتخابی شما را تغییر می‌دهد",

@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Viser varsler",
   "plugins.access.other": "Oppgir tilgang til %1",
   "plugins.access.selection": "Leser filene du velger",
-  "plugins.access.shelf_bar": "Legger hyllen til i Omarchy-linjen",
   "plugins.access.shelf_captures": "Overvåker mappene dine for skjermbilder og opptak",
   "plugins.access.shelf_pile": "Leser filene du legger på hyllen",
   "plugins.access.write_selection": "Endrer filene du velger",

@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Affiche des notifications",
   "plugins.access.other": "Déclare un accès à %1",
   "plugins.access.selection": "Lit les fichiers que vous choisissez",
-  "plugins.access.shelf_bar": "Ajoute l’étagère à la barre Omarchy",
   "plugins.access.shelf_captures": "Surveille vos dossiers de captures d’écran et d’enregistrements",
   "plugins.access.shelf_pile": "Lit les fichiers placés sur l’étagère",
   "plugins.access.write_selection": "Modifie les fichiers que vous choisissez",

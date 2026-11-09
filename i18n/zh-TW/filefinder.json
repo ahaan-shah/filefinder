@@ -1478,7 +1478,6 @@
   "plugins.access.notify": "顯示通知",
   "plugins.access.other": "宣告可存取 %1",
   "plugins.access.selection": "讀取您選取的檔案",
-  "plugins.access.shelf_bar": "將暫存架加入 Omarchy 狀態列",
   "plugins.access.shelf_captures": "監看您的螢幕擷圖與錄影資料夾",
   "plugins.access.shelf_pile": "讀取您放在暫存架上的檔案",
   "plugins.access.write_selection": "變更您選取的檔案",

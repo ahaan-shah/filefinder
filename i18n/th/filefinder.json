@@ -1478,7 +1478,6 @@
   "plugins.access.notify": "แสดงการแจ้งเตือน",
   "plugins.access.other": "ประกาศการเข้าถึง %1",
   "plugins.access.selection": "อ่านไฟล์ที่คุณเลือก",
-  "plugins.access.shelf_bar": "เพิ่มชั้นวางในแถบ Omarchy",
   "plugins.access.shelf_captures": "เฝ้าดูโฟลเดอร์ภาพหน้าจอและวิดีโอบันทึกของคุณ",
   "plugins.access.shelf_pile": "อ่านไฟล์ที่คุณวางบนชั้นวาง",
   "plugins.access.write_selection": "เปลี่ยนแปลงไฟล์ที่คุณเลือก",

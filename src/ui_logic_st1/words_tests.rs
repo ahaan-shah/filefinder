@@ -23,35 +23,10 @@ fn english_words_match_the_oracle_table() {
 
 
 #[test]
-fn taildrop_folder_names_its_limit_whatever_the_code() {
-    assert_eq!(taildrop(true, "signedOut"), Text::Key("settings.words.taildrop_folder"));
-    assert_eq!(say(&taildrop(true, "")), "files only");
-    assert_eq!(say(&taildrop(true, "noPeers")), "files only");
-}
-
-#[test]
-fn taildrop_file_reads_its_status_code() {
-    assert_eq!(taildrop(false, "signedOut"), Text::Key("settings.words.taildrop_signed_out"));
-    assert_eq!(say(&taildrop(false, "signedOut")), "signed out");
-    assert_eq!(say(&taildrop(false, "noPeers")), "no devices");
-    assert_eq!(say(&taildrop(false, "down")), "offline");
-    assert_eq!(say(&taildrop(false, "")), "offline");
-    assert_eq!(say(&taildrop(false, "unknownCode")), "offline");
-}
-
-#[test]
 fn localsend_folder_or_no_devices() {
     assert_eq!(say(&localsend(true)), "files only");
     assert_eq!(localsend(false), Text::Key("settings.words.localsend_no_peers"));
     assert_eq!(say(&localsend(false)), "no devices");
-}
-
-#[test]
-fn dropbox_signed_out_or_not_running() {
-    assert_eq!(dropbox("signedOut"), Text::Key("settings.words.dropbox_signed_out"));
-    assert_eq!(say(&dropbox("signedOut")), "signed out");
-    assert_eq!(say(&dropbox("running")), "not running");
-    assert_eq!(say(&dropbox("")), "not running");
 }
 
 #[test]

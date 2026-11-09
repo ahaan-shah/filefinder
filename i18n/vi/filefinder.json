@@ -1478,7 +1478,6 @@
   "plugins.access.notify": "Hiện thông báo",
   "plugins.access.other": "Khai báo quyền truy cập %1",
   "plugins.access.selection": "Đọc các tệp bạn chọn",
-  "plugins.access.shelf_bar": "Thêm Kệ vào thanh Omarchy",
   "plugins.access.shelf_captures": "Theo dõi thư mục ảnh chụp và video quay màn hình của bạn",
   "plugins.access.shelf_pile": "Đọc các tệp bạn đặt trên Kệ",
   "plugins.access.write_selection": "Thay đổi các tệp bạn chọn",

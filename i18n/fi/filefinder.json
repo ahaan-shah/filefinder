@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Näyttää ilmoituksia",
   "plugins.access.other": "Ilmoittaa käyttävänsä kohdetta %1",
   "plugins.access.selection": "Lukee valitsemiasi tiedostoja",
-  "plugins.access.shelf_bar": "Lisää hyllyn Omarchyn valikkopalkkiin",
   "plugins.access.shelf_captures": "Seuraa kuvakaappaus- ja tallennekansioitasi",
   "plugins.access.shelf_pile": "Lukee hyllyyn lisäämiäsi tiedostoja",
   "plugins.access.write_selection": "Muuttaa valitsemiasi tiedostoja",

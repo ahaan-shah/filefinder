@@ -1,6 +1,5 @@
 // filefinder --picker: the per-user step that routes the desktop's file chooser here, see docs/install.md.
 use crate::error::io_message;
-use crate::hyprkeys;
 use crate::userfile::{config_home, create_file, data_file, replace_file};
 use std::fs;
 use std::io::IsTerminal;
@@ -47,19 +46,19 @@ pub fn claim(command: &str) -> i32 {
             return 1;
         }
     };
-    report(claim_chooser(target), hyprkeys::float_claim())
+    report(claim_chooser(target))
 }
 
 // filefinder --picker off
 pub fn release() -> i32 {
-    report(release_chooser(), hyprkeys::float_release())
+    report(release_chooser())
 }
 
 // Each half stands on its own, so a failure in one still leaves the other's line on screen.
-fn report(routing: Result<String, String>, window: Result<String, String>) -> i32 {
+fn report(routing: Result<String, String>) -> i32 {
     let routed = routing.is_ok();
     let mut status = 0;
-    for half in [routing, window] {
+    for half in [routing] {
         match half {
             Ok(line) => println!("{}", line),
             Err(why) => {

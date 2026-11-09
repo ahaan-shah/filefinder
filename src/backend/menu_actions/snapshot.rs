@@ -21,8 +21,6 @@ impl Snapshot {
             self.items.clear();
             self.cursor = None;
             self.deletion = None;
-            self.provider_destination = None;
-            self.provider_transfer = false;
             if id == 0 || paths.is_empty() {
                 Err("There are no selected items to inspect.".into())
             } else {

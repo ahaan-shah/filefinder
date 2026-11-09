@@ -1,6 +1,5 @@
-//! LocalSend discovery and the Taildrop/provider send picker; every process runs through the host as an Action.
+//! LocalSend discovery and the send picker; every process runs through the host as an Action.
 mod activation;
-mod dropbox_status;
 pub mod ipc;
 pub(crate) mod join;
 #[cfg(test)]
@@ -26,7 +25,6 @@ use std::{cell::RefCell, rc::Rc};
 /// One pane backend's provider send state, one per backend since each numbers its localsend requests from 1.
 #[derive(Default)]
 pub struct ProviderSend {
-    db: dropbox_status::Daemon,
     next: u64,
     providers: Vec<Provider>,
     gated: bool,
@@ -40,25 +38,12 @@ pub struct ProviderSend {
     ls_checking: bool,
     ls_answered_once: bool,
     ls_asked_at_ms: Option<u64>,
-    // Taildrop: asked on menu open like its machines; no warm window, as ui/Taildrop.qml asks.
-    td_peers: Vec<Peer>,
-    td_addresses: std::collections::HashMap<String, String>,
-    td_reason: String,
-    td_code: String,
-    td_checking: bool,
-    // The newest status ask's number, so an older exit can never stand for it.
-    td_generation: u64,
-    // A menu opened while the one status run flew; ask again when it lands, as refreshWaiting does.
-    td_waiting: bool,
-    menu_open: bool,
-    send_command: String,
     // One LocalSend send per request id, newest last; each ends exactly once on its verdict.
     sends: Vec<Send>,
     // The ShareBrowser overlay state shared with its Element and its IPC read-back.
     browser: Rc<RefCell<share::ShareBrowser>>,
     rows: Rc<RefCell<view::ShapedShares>>,
     probe: Rc<RefCell<view::Probe>>,
-    link: share::ShareLink,
     // Times the peer rows were rebuilt, for tests and the headless gate.
     pub builds: std::cell::Cell<usize>,
 }
@@ -77,7 +62,7 @@ impl ProviderSend {
 
     // One row per provider, suppressed while disabled or failed once the st2 join lands.
     fn derive_providers(&mut self, states: Option<&[ProviderState]>) {
-        self.providers = [Role::Tailscale, Role::LocalSend, Role::Dropbox]
+        self.providers = [Role::LocalSend]
             .iter()
             .map(|role| Provider {
                 plugin: role.plugin_id().into(),
@@ -106,8 +91,6 @@ impl ProviderSend {
     pub fn peers_for(&self, role: Role) -> Vec<Peer> {
         match role {
             Role::LocalSend => self.ls_peers.clone(),
-            Role::Tailscale => self.td_peers.clone(),
-            Role::Dropbox => Vec::new(),
         }
     }
 
@@ -123,14 +106,6 @@ impl ProviderSend {
     // MenuContext.js dims the row only while a look is in flight before the first answer.
     pub fn localsend_answered(&self) -> bool {
         self.ls_answered_once
-    }
-
-    pub fn taildrop_refreshing(&self) -> bool {
-        self.td_checking
-    }
-
-    pub fn taildrop_code(&self) -> &str {
-        &self.td_code
     }
 
     // Live sends only: a terminal verdict is pruned in `line`, and backend death in `backend_dead`.
@@ -216,31 +191,5 @@ fn installed(role: Role, facts: &Facts) -> bool {
     match role {
         // LocalSend drives localsend-cli, never the app's own window, as providers.rs documents.
         Role::LocalSend => facts.localsend_installed || !facts.localsend_command.is_empty(),
-        // Pane.qml taildropInstalled: an installed Tailscale that cannot run keeps its row, which then reads unavailable.
-        Role::Tailscale => {
-            facts.tailscale_installed
-                || !facts.tailscale_command.is_empty()
-                || facts.tailscale_unusable
-        }
-        Role::Dropbox => facts.dropbox_installed || !facts.dropbox_command.is_empty(),
     }
-}
-
-#[test]
-fn uish_misc_unusable_provider_facts_keep_the_disabled_row_and_no_command() {
-    let facts = providers::parse_facts(r#"{"taildrop":{"installed":true,"command":"","reason":"not executable"},"dropbox":{"installed":true,"command":"","reason":"not executable"},"dropboxInfo":"{}"}"#).unwrap();
-    assert!(installed(Role::Tailscale, &facts));
-    assert!(installed(Role::Dropbox, &facts));
-    assert!(!installed(Role::LocalSend, &facts));
-    assert!(facts.tailscale_command.is_empty() && facts.dropbox_command.is_empty());
-    struct NoWire;
-    impl seams::Wire for NoWire {
-        fn send(&self, _: String) -> bool {
-            panic!("an unusable provider must start no discovery")
-        }
-    }
-    let mut sender = ProviderSend::default();
-    assert!(sender.menu_opened(&NoWire, &facts, None, &[], 0).is_empty());
-    assert!(sender.row_on(Role::Tailscale) && sender.row_on(Role::Dropbox));
-    assert!(sender.dropbox_refresh().is_none());
 }

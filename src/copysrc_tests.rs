@@ -1,11 +1,10 @@
 // COPY-SRC (0.3.10): the sentences the top-level files print, pinned as written, for the lines no function can be called to reach.
-const SOURCES: [(&str, &str); 12] = [
+const SOURCES: [(&str, &str); 11] = [
     ("chooser.rs", include_str!("chooser.rs")),
     ("defaults.rs", include_str!("defaults.rs")),
     ("favourites.rs", include_str!("favourites.rs")),
     ("gui.rs", include_str!("gui.rs")),
     ("gui/launch.rs", include_str!("gui/launch.rs")),
-    ("hyprkeys.rs", include_str!("hyprkeys.rs")),
     ("launchargs.rs", include_str!("launchargs.rs")),
     ("main.rs", include_str!("main.rs")),
     ("open.rs", include_str!("open.rs")),
@@ -43,7 +42,7 @@ fn code(file: &str) -> String {
 }
 
 // A sentence, the file that prints it and how many times, for the sites that have no seam to call.
-const WRITTEN: [(&str, &str, usize); 35] = [
+const WRITTEN: [(&str, &str, usize); 33] = [
     ("chooser.rs", "is not installed in any portal folder, so the file chooser was not changed. Install the package first.", 1),
     ("chooser.rs", "{} has no parent folder", 1),
     ("chooser.rs", "{} could not be created: {}", 1),
@@ -62,8 +61,6 @@ const WRITTEN: [(&str, &str, usize); 35] = [
     ("favourites.rs", "Favorites changed in another window; try again.", 1),
     ("favourites.rs", "This favorite is damaged and cannot be renamed. Remove it instead.", 1),
     ("gui/launch.rs", "filefinder: the window could not start: {}: {error}", 2),
-    ("hyprkeys.rs", "block appended to {}. Hyprland could not be reached, so run hyprctl reload inside the session.", 2),
-    ("hyprkeys.rs", "block removed from {}. Hyprland could not be reached, so run hyprctl reload inside the session.", 1),
     ("launchargs.rs", "--tui and --gui cannot be used together", 1),
     ("open.rs", "filefinder: no application on this system opened that file", 1),
     ("paths.rs", "filefinder: Filefinder's interface files are missing (/usr/share/filefinder/ui/{}). Reinstall filefinder.", 1),

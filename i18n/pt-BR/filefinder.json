@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Mostra notificações",
   "plugins.access.other": "Declara acesso a %1",
   "plugins.access.selection": "Lê os arquivos que você escolhe",
-  "plugins.access.shelf_bar": "Adiciona a prateleira à barra do Omarchy",
   "plugins.access.shelf_captures": "Monitora suas pastas de capturas de tela e gravações",
   "plugins.access.shelf_pile": "Lê os arquivos que você coloca na prateleira",
   "plugins.access.write_selection": "Altera os arquivos que você escolhe",

@@ -7,7 +7,7 @@ use crate::ipc::Adapter;
 use crate::list::{bench::allocations, Typeface};
 use filefinder::i18n::{I18n, Paths};
 use filefinder::ui_logic_mn1::{
-    build::{listing_entries, Context, Peer},
+    build::{listing_entries, Context},
     fit::{self, Rect, MENU_W, PAD},
     places, Entry, Text,
 };
@@ -108,11 +108,6 @@ pub(super) fn file_rows() -> Vec<Entry> {
         row_is_image: true,
         can_convert: true,
         archive_formats: vec!["zip".into()],
-        taildrop_installed: true,
-        taildrop_peers: vec![Peer {
-            id: "box".into(),
-            label: "Box".into(),
-        }],
         hidden: vec![
             "delete".into(),
             "openTerminal".into(),

@@ -86,33 +86,6 @@ fn compress_names_the_archive_after_its_item_and_reports_the_format() {
 }
 
 #[test]
-fn dropbox_checks_the_account_folder_then_moves_and_a_failure_closes_the_slot() {
-    let (mut w, reader) = wire::echo_wire();
-    let mut m = opened(&mut w, false);
-    select(&mut m, "dropbox");
-    press(&mut m, Key::named("Return", ""), &mut w);
-    let values = drain(&mut w);
-    assert_eq!(text(sent(&values, "menuaction", "providerDestination")[0], "dest"), "/home/gm/Dropbox");
-    answer(&mut m, &mut w, r#"{"t":"menuaction","op":"providerDestination","id":ID,"ok":true}"#);
-    let values = drain(&mut w);
-    let activate = sent(&values, "menuaction", "activate")[0];
-    assert_eq!((text(activate, "action"), text(activate, "dest")), ("dropbox", "/home/gm/Dropbox"));
-    answer(&mut m, &mut w, r#"{"t":"menuaction","op":"activate","id":ID,"ok":true,"action":"dropbox","paths":[],"dest":"/home/gm/Dropbox"}"#);
-    let values = drain(&mut w);
-    let transfer = sent(&values, "transfer", "move")[0];
-    assert_eq!((text(transfer, "dest"), count(transfer, "menuId")), ("/home/gm/Dropbox", m.action_id));
-    let mut m = opened(&mut w, false);
-    select(&mut m, "dropbox");
-    press(&mut m, Key::named("Return", ""), &mut w);
-    drain(&mut w);
-    answer(&mut m, &mut w, r#"{"t":"menuaction","op":"providerDestination","id":ID,"ok":false,"error":"The Dropbox account path is not a folder."}"#);
-    assert_eq!(m.error, "The Dropbox account path is not a folder.");
-    assert_eq!(sent(&drain(&mut w), "menuaction", "close").len(), 1);
-    assert!(m.menu_action.is_empty());
-    wire::finish(w, reader);
-}
-
-#[test]
 fn plugin_actions_run_on_the_menu_items_and_delete_opens_its_card() {
     let (mut w, reader) = wire::echo_wire();
     let mut m = opened(&mut w, false);
@@ -148,37 +121,6 @@ fn a_selected_folder_is_the_target_not_the_cursor_file() {
     wire::finish(w, reader);
 }
 // The same folder target leaves Taildrop unavailable, red with no state word (GM 2026-10-29), because a folder cannot be sent.
-#[test]
-fn a_selected_folder_makes_taildrop_unavailable() {
-    let (mut w, reader) = wire::echo_wire();
-    let mut m = model();
-    m.selected = [1].into_iter().collect();
-    press(&mut m, Key::character('m', ""), &mut w);
-    drain(&mut w);
-    answer(&mut m, &mut w, r#"{"t":"menuaction","op":"snapshot","id":ID,"ok":true}"#);
-    answer(&mut m, &mut w, r#"{"t":"formats","id":ID,"archive":["zip"],"providers":{"taildrop":{"installed":true}}}"#);
-    let rows = entries(&m, &Map::load());
-    let taildrop = rows.iter().flatten().find(|row| row.id == "taildrop").expect("Taildrop is offered");
-    assert_eq!((taildrop.ink, taildrop.trail.as_str(), taildrop.chevron), (crate::tui::render::menu_layout::Ink::Unavailable, "", false));
-    wire::finish(w, reader);
-}
-// The Dropbox move is judged on the target: a file outside the root stays movable under a cursor on the root folder.
-#[test]
-fn the_dropbox_move_judges_the_target_not_a_cursor_on_the_root() {
-    let (mut w, reader) = wire::echo_wire();
-    let mut m = model();
-    m.path = "/home/gm".into();
-    m.rows.get_mut(&0).unwrap().name = "Dropbox".into();
-    m.cursor = 0;
-    m.selected = [7].into_iter().collect();
-    press(&mut m, Key::character('m', ""), &mut w);
-    drain(&mut w);
-    answer(&mut m, &mut w, r#"{"t":"menuaction","op":"snapshot","id":ID,"ok":true}"#);
-    answer(&mut m, &mut w, r#"{"t":"formats","id":ID,"archive":["zip"],"providers":{"taildrop":{"installed":false},"dropbox":{"installed":true},"dropboxInfo":"{\"personal\":{\"path\":\"/home/gm/Dropbox\"}}","dropboxError":""}}"#);
-    assert!(entries(&m, &Map::load()).iter().flatten().any(|row| row.id == "dropbox"), "notes.txt is outside the root");
-    wire::finish(w, reader);
-}
-// The archive lands beside the folder the menu opened on, even after the user navigates before the answer.
 #[test]
 fn compress_lands_beside_the_folder_the_menu_opened_on() {
     let (mut w, reader) = wire::echo_wire();

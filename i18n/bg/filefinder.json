@@ -1534,7 +1534,6 @@
   "plugins.access.notify": "Показва известия",
   "plugins.access.other": "Декларира достъп до %1",
   "plugins.access.selection": "Чете избраните от теб файлове",
-  "plugins.access.shelf_bar": "Добавя рафта към лентата на Omarchy",
   "plugins.access.shelf_captures": "Следи папките ти за екранни снимки и записи",
   "plugins.access.shelf_pile": "Чете файловете, които поставяш на рафта",
   "plugins.access.write_selection": "Променя избраните от теб файлове",

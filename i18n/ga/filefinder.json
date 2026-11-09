@@ -583,7 +583,6 @@
   "plugins.access.exec": "Ritheann %1",
   "plugins.access.other": "Dearbhaíonn rochtain ar %1",
   "plugins.access.shelf_pile": "Léann na comhaid a chuireann tú ar an tseilf",
-  "plugins.access.shelf_bar": "Cuireann an tseilf le barra Omarchy",
   "plugins.access.shelf_captures": "Déanann faire ar d'fhillteáin seatanna scáileáin agus taifeadtaí",
   "plugins.source.heading": "Foinse",
   "plugins.source.from": "Suiteáilte ó",

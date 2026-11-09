@@ -11,8 +11,6 @@ pub fn open(m: &mut Model, w: &mut Wire) -> io::Result<()> {
     m.menu = true;
     m.menu_cursor = 0;
     m.menu_top = 0;
-    m.taildrop.refresh_locale(&m.i18n);
-    m.taildrop.refresh();
     m.menu_ready = false;
     m.menu_action.clear();
     m.menu_path = m.current_path().unwrap_or_default();
@@ -53,16 +51,12 @@ pub fn ready(m: &mut Model, w: &mut Wire) -> io::Result<()> {
     Ok(())
 }
 // The backend's formats and Actions answers for the open menu.
-// Sample input: {"t":"formats","id":7,"archive":["zip"],"providers":{"taildrop":{"installed":false},"dropbox":{"installed":true},"dropboxInfo":"{\"personal\":{\"path\":\"/home/gm/Dropbox\"}}","dropboxError":""}}; the facts answer the rows read.
+// Sample input: {"t":"formats","id":7,"archive":["zip"]}; the facts answer the rows read.
 pub fn receive(m: &mut Model, value: &Json) {
     if count(value, "id") != m.menu_view.request { return; }
     let list = |key: &str| value.get(key).and_then(Json::as_array).unwrap_or(&[]);
     if text(value, "t") == "formats" {
         m.menu_view.formats = list("archive").iter().filter_map(Json::as_str).map(str::to_owned).collect();
-        let providers = value.get("providers").unwrap_or(&Json::Null);
-        m.menu_view.taildrop = providers.get("taildrop").is_some_and(|p| flag(p, "installed"));
-        m.menu_view.dropbox = providers.get("dropbox").filter(|p| flag(p, "installed"))
-            .map(|_| dropbox(text(providers, "dropboxInfo"), text(providers, "dropboxError")));
     } else if !text(value, "error").is_empty() {
         m.fail(text(value, "error").into());
     } else {
@@ -70,13 +64,6 @@ pub fn receive(m: &mut Model, value: &Json) {
     }
 }
 // Sample input: {"personal":{"path":"/home/gm/Dropbox"}}; the account folder, or the state word's key when there is none.
-fn dropbox(info: &str, error: &str) -> String {
-    if !error.is_empty() { return "menu.state.notRunning".into(); }
-    let Ok(data) = crate::jsondoc::parse(info) else { return if info.is_empty() { "menu.state.signedOut" } else { "menu.state.notRunning" }.into() };
-    ["personal", "business"].iter().find_map(|kind| data.get(kind).map(|account| text(account, "path").trim_end_matches('/').to_owned()))
-        .map(|path| if path.starts_with('/') { path } else { "menu.state.notRunning".into() })
-        .unwrap_or_else(|| "menu.state.signedOut".into())
-}
 pub fn key(m: &mut Model, key: &Key, map: &Map, w: &mut Wire) -> io::Result<()> {
     if let Some(pointer) = &key.pointer { return pointer_key(m, pointer, map, w); }
     let action = map.in_context(key, &m.preset, "menu");
@@ -130,7 +117,7 @@ fn activate(m: &mut Model, map: &Map, w: &mut Wire, enter_only: bool) -> io::Res
     let rows = entries(m, map);
     let Some(row) = rows.get(m.menu_cursor).cloned().flatten().filter(Entry::enabled) else { return Ok(()); };
     if row.chevron {
-        let sub = match row.id.as_str() { "openwith" => Sub::OpenWith, "compress" => Sub::Compress, _ => Sub::Taildrop };
+        let sub = match row.id.as_str() { "openwith" => Sub::OpenWith, _ => Sub::Compress };
         m.menu_view.parent = m.menu_cursor;
         m.menu_view.width = place(m, &rows).width;
         m.menu_view.sub = sub;
@@ -153,17 +140,6 @@ fn run(m: &mut Model, id: &str, w: &mut Wire) -> io::Result<()> {
         fields.extend(extra);
         fields
     };
-    if let Some(index) = id.strip_prefix("peer:").and_then(|i| i.parse::<usize>().ok()) {
-        if m.pending_clipboard || m.taildrop_target.is_some() { return Ok(()); }
-        if let Some(peer) = m.taildrop.peers.get(index) {
-            m.taildrop_target = Some(peer.clone());
-            m.menu_action = "taildropRefresh".into();
-            m.taildrop.refresh();
-            m.say_key("menu.taildropChecking");
-            m.menu = false;
-        }
-        return Ok(());
-    }
     m.menu = false;
     let fields = if let Some(app) = id.strip_prefix("app:") {
         m.menu_action = "openWith".into();
@@ -181,10 +157,6 @@ fn run(m: &mut Model, id: &str, w: &mut Wire) -> io::Result<()> {
             "convert" => return crate::tui::convert::open(m, w, true),
             "print" => return crate::tui::print::open(m, w, true),
             "open" => { m.menu_action = "open".into(); menu("validate", vec![("action", word("open"))]) }
-            "dropbox" => {
-                m.menu_action = "dropbox".into();
-                menu("providerDestination", vec![("dest", word(m.menu_view.dropbox.as_deref().unwrap_or_default()))])
-            }
             _ => {
                 m.menu_action.clear();
                 return crate::tui::actions::act(m, match id { "delete" => "deletePermanently", other => other }, w);
@@ -204,21 +176,11 @@ pub fn reply(m: &mut Model, value: &Json, w: &mut Wire) -> io::Result<bool> {
             m.menu_view.apps = Some(if flag(value, "ok") { apps.iter().map(|a| (text(a, "id").into(), text(a, "label").into(), flag(a, "default"))).collect() } else { Vec::new() });
             if let Some(id) = m.menu_view.queued.take() { run(m, &id, w)?; }
         }
-        (_, "openWith" | "compress" | "dropbox" | "dropboxMove") if !flag(value, "ok") => {
+        (_, "openWith" | "compress") if !flag(value, "ok") => {
             m.fail(text(value, "error").into());
             close(m, w)?;
         }
         ("openWith", "openWith") => close(m, w)?,
-        ("providerDestination", "dropbox") => {
-            m.menu_action = "dropboxMove".into();
-            let dest = word(m.menu_view.dropbox.as_deref().unwrap_or_default());
-            w.send(vec![("c", word("menuaction")), ("op", word("activate")), ("id", number(m.action_id)), ("action", word("dropbox")), ("dest", dest)])?;
-        }
-        ("activate", "dropboxMove") => {
-            m.menu_action.clear();
-            let dest = word(m.menu_view.dropbox.as_deref().unwrap_or_default());
-            w.send(vec![("c", word("transfer")), ("op", word("move")), ("rows", m.indices()), ("dest", dest), ("menuId", number(m.action_id))])?;
-        }
         ("activate", "compress") => {
             m.menu_action.clear();
             let paths: Vec<String> = value.get("paths").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).map(str::to_owned).collect();

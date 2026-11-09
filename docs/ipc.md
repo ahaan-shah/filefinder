@@ -91,7 +91,7 @@ with `filefinder_ipc_init qs`. The exported `FILEFINDER_IPC_KIND`, `FILEFINDER_I
 `FILEFINDER_IPC_HELPER` keep that decision fixed through subprocesses and timeouts.
 
 Use `filefinder_ipc_call` for the `qs ipc` grammar, `filefinder_ipc_drive` for existing
-`omarchy-drive ipc` arguments, and `filefinder_ipc_wait` for existing IPC waits. Commands
+`filefinder ipc` arguments, and `filefinder_ipc_wait` for existing IPC waits. Commands
 under `timeout` or `env` invoke `"$FILEFINDER_IPC_HELPER"` with the same arguments, or
 its `drive` and `wait` verbs. QML calls pass through their original clients with
 unchanged arguments, streams and status. Native `-p` selectors resolve an exact

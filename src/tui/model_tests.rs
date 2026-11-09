@@ -48,19 +48,6 @@
         assert_eq!(bulk_done_line(3, true), "Stopped after renaming 3 items · Undo reverts one");
         crate::tui::wire::finish(wire, reader);
     }
-    #[test]
-    fn listing_invalidation_cancels_pending_taildrop_intent() {
-        let mut model = Model::new(PathBuf::from("/"), &Json::Null);
-        model.taildrop_target = Some(super::super::taildrop::Peer { id: "node".into(), label: "peer".into(), address: "peer.invalid".into() });
-        model.menu_action = "taildropRefresh".into();
-        model.message = "Checking Taildrop".into();
-        model.invalidate_rows();
-        assert!(model.taildrop_target.is_none());
-        assert!(model.menu_action.is_empty());
-        assert!(model.message.is_empty());
-        assert_eq!(model.error, "Taildrop cancelled; selection changed");
-        assert!(!model.cancel_taildrop(), "late invalidation must not create another error");
-    }
 
 
     #[test]
@@ -149,7 +136,6 @@
         let mut model = Model::new(PathBuf::from("/"), &Json::Null);
         model.menu_path = PathBuf::from("/selected");
         model.menu_count = 1;
-        model.menu_view.taildrop = true;
         assert!(!enabled(&model, "open"));
         assert!(enabled(&model, "toggleHidden"));
         model.menu_ready = true;

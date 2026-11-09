@@ -1,6 +1,6 @@
 use super::*;
 use crate::g2::sd1::seams::Wire;
-use filefinder::ui_logic_sd1::providers::{Facts, Role};
+use filefinder::ui_logic_sd1::providers::Facts;
 
 struct Pipe;
 impl Wire for Pipe {
@@ -16,11 +16,7 @@ fn ready_builtins(fixture: &Fixture, cx: &mut TestAppContext) {
         sender.menu_opened(
             &Pipe,
             &Facts {
-                tailscale_command: "true".into(),
-                send_command: "true".into(),
                 localsend_command: "true".into(),
-                dropbox_command: "true".into(),
-                dropbox_ready: true,
                 ..Default::default()
             },
             Some(&states),
@@ -28,8 +24,6 @@ fn ready_builtins(fixture: &Fixture, cx: &mut TestAppContext) {
             0,
         );
         sender.line(r#"{"t":"localsendpeers","id":1,"peers":[{"name":"Receiver","address":"10.0.0.2"}],"reason":""}"#, &shell.locale.catalog, 0);
-        sender.taildrop_done(1, 0, r#"{"BackendState":"Running","Self":{"Capabilities":["https://tailscale.com/cap/file-sharing"]},"Peer":{"peer":{"HostName":"Receiver","DNSName":"receiver.invalid.","Online":true,"TaildropTarget":1}}}"#, "", &shell.locale.catalog);
-        shell.plugin_fixture_dropbox(1, "Up to date");
         shell.provider_refresh(window, cx);
     });
 }
@@ -137,11 +131,7 @@ fn plugin_menu_runtime_builtin_unavailable_rows_have_no_state_word_and_keep_the_
         sender.menu_opened(
             &Pipe,
             &Facts {
-                tailscale_command: "true".into(),
-                send_command: "true".into(),
                 localsend_command: "true".into(),
-                dropbox_command: "true".into(),
-                dropbox_ready: true,
                 ..Default::default()
             },
             None,
@@ -153,14 +143,6 @@ fn plugin_menu_runtime_builtin_unavailable_rows_have_no_state_word_and_keep_the_
             &shell.locale.catalog,
             20_000,
         );
-        sender.taildrop_done(
-            2,
-            0,
-            r#"{"BackendState":"NeedsLogin"}"#,
-            "",
-            &shell.locale.catalog,
-        );
-        shell.plugin_fixture_dropbox(2, "Dropbox isn't running!");
         shell.provider_refresh(window, cx);
     });
     update(cx, fixture.handle, |shell, _, _| {
@@ -186,84 +168,6 @@ fn plugin_menu_runtime_builtin_unavailable_rows_have_no_state_word_and_keep_the_
                 widths.iter().find(|(id, _)| id == &row.id).unwrap().1
             );
         }
-        assert!(
-            !shell.menu.providers.sides[0].row_on(Role::Tailscale)
-                || shell.menu.providers.sides[0]
-                    .peers_for(Role::Tailscale)
-                    .is_empty()
-        );
     });
-    runtime.shutdown();
-}
-
-#[gpui::test]
-fn plugin_menu_runtime_shelf_row_requires_legacy_switch_and_a_healthy_declared_provider(
-    cx: &mut TestAppContext,
-) {
-    let root = scratch();
-    let (plugin, runtime) = plugin("checksums", &root);
-    let mut fixture = open(cx, root, plugin);
-    fixture
-        .plugins
-        .iter_mut()
-        .find(|p| p.manifest.id == "filefinder.shelf")
-        .unwrap()
-        .enabled = true;
-    update(cx, fixture.handle, |shell, _, _| {
-        shell.launch.settings.data = filefinder::uistate::from_file(r#"{"shelf":{"enabled":true}}"#);
-    });
-    fixture.menu(cx, 0, vec![0]);
-    assert!(fixture.entries(cx).iter().any(|row| row.id == "shelf"));
-    update(cx, fixture.handle, |shell, window, cx| {
-        shell
-            .menu
-            .plugin_runtime
-            .plugins
-            .iter_mut()
-            .find(|p| p.manifest.id == "filefinder.shelf")
-            .unwrap()
-            .failure = Some(manifest::Invalid::new("start", "failed"));
-        shell.provider_refresh(window, cx);
-    });
-    assert!(!fixture.entries(cx).iter().any(|row| row.id == "shelf"));
-    update(cx, fixture.handle, |shell, window, cx| {
-        let plugin = shell
-            .menu
-            .plugin_runtime
-            .plugins
-            .iter_mut()
-            .find(|p| p.manifest.id == "filefinder.shelf")
-            .unwrap();
-        plugin.failure = None;
-        plugin.manifest.kinds.clear();
-        shell.provider_refresh(window, cx);
-    });
-    assert!(!fixture.entries(cx).iter().any(|row| row.id == "shelf"));
-    update(cx, fixture.handle, |shell, window, cx| {
-        let plugin = shell
-            .menu
-            .plugin_runtime
-            .plugins
-            .iter_mut()
-            .find(|p| p.manifest.id == "filefinder.shelf")
-            .unwrap();
-        plugin.manifest.kinds = vec!["shelf".into()];
-        plugin.enabled = false;
-        shell.provider_refresh(window, cx);
-    });
-    assert!(!fixture.entries(cx).iter().any(|row| row.id == "shelf"));
-    update(cx, fixture.handle, |shell, window, cx| {
-        shell
-            .menu
-            .plugin_runtime
-            .plugins
-            .iter_mut()
-            .find(|p| p.manifest.id == "filefinder.shelf")
-            .unwrap()
-            .enabled = true;
-        shell.launch.settings.data = filefinder::uistate::from_file(r#"{"shelf":{"enabled":false}}"#);
-        shell.provider_refresh(window, cx);
-    });
-    assert!(!fixture.entries(cx).iter().any(|row| row.id == "shelf"));
     runtime.shutdown();
 }

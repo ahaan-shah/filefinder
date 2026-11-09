@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "מציג התראות",
   "plugins.access.other": "מצהיר על גישה אל ⁨%1⁩",
   "plugins.access.selection": "קורא את הקבצים שתבחרו",
-  "plugins.access.shelf_bar": "מוסיף את המדף לסרגל של ⁨Omarchy⁩",
   "plugins.access.shelf_captures": "עוקב אחר תיקיות צילומי המסך וההקלטות שלכם",
   "plugins.access.shelf_pile": "קורא את הקבצים שתניחו על המדף",
   "plugins.access.write_selection": "משנה את הקבצים שתבחרו",

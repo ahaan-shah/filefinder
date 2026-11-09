@@ -150,7 +150,6 @@ pub const INVENTORY: &[Spec] = &[
         "F",
         "archive",
     ),
-    spec("taildrop", "menu.row.taildrop", "tailscale", "F", "share"),
     spec("localsend", "menu.row.localsend", "localsend", "F", "share"),
     spec(
         "sendRclone",
@@ -159,8 +158,6 @@ pub const INVENTORY: &[Spec] = &[
         "F",
         "share",
     ),
-    spec("dropbox", "menu.row.dropbox", "dropbox", "F", "share"),
-    spec("sharelink", "menu.row.share_link", "network", "F", "share"),
     spec(
         "openTerminal",
         "menu.row.open_terminal",

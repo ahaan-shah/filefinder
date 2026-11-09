@@ -538,7 +538,7 @@ pub(super) fn act(m: &mut Model, action: &str, w: &mut Wire) -> io::Result<()> {
             ))
         }
         "copy" | "cut" => {
-            if m.pending_clipboard || m.parity17.copy_text.is_some() || m.taildrop_target.is_some()
+            if m.pending_clipboard || m.parity17.copy_text.is_some()
             {
                 return Ok(());
             }
@@ -752,9 +752,6 @@ pub(super) fn act(m: &mut Model, action: &str, w: &mut Wire) -> io::Result<()> {
             m.restore_selection.clear();
             m.restore_marks.clear();
             m.delete_marks.clear();
-            if m.taildrop_target.take().is_some() {
-                m.message.clear();
-            }
             if !m.error.is_empty() {
                 m.dismiss_error();
             } else if !m.filter.is_empty() {

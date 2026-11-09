@@ -1,5 +1,5 @@
 //! Fixtures the ported menu cases share: the oracle's file-row state, an English catalog and row readers.
-use super::build::{Context, Peer};
+use super::build::Context;
 use super::entry::Entry;
 use crate::i18n::{I18n, Paths};
 use std::fmt::Debug;
@@ -20,13 +20,6 @@ pub fn check<T: PartialEq + Debug>(name: &str, got: T, want: T) {
 
 pub fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
-}
-
-pub fn peer(id: &str, label: &str) -> Peer {
-    Peer {
-        id: id.into(),
-        label: label.into(),
-    }
 }
 
 // tests/js/menu.js state(): an image file row with the shipped Settings > Menus switches.
@@ -55,11 +48,6 @@ pub fn state() -> Context {
         row_is_archive: false,
         row_is_image: true,
         can_convert: true,
-        taildrop_installed: true,
-        taildrop_peers: vec![peer("box", "Box")],
-        dropbox_installed: true,
-        dropbox_path: "/tmp/Dropbox".into(),
-        row_in_dropbox: false,
         ..Context::default()
     }
 }

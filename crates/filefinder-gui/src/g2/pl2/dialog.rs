@@ -17,7 +17,6 @@ pub enum Focus {
     Tls,
     Cancel,
     Connect,
-    Dropbox,
 }
 
 #[derive(Debug)]
@@ -37,9 +36,6 @@ pub enum Effect {
         replace: Option<String>,
     },
     Closed,
-    CheckDropbox(u64),
-    CancelDropbox(u64),
-    InstallDropbox,
 }
 
 #[derive(Default)]
@@ -64,8 +60,6 @@ pub struct Dialog {
     pub pending_label: String,
     pub replace: Option<String>,
     pub save_new: bool,
-    pub dropbox_installed: bool,
-    pub provider_check: Option<u64>,
     unacknowledged: Option<(String, &'static str, String)>,
 }
 
@@ -89,9 +83,7 @@ impl Dialog {
         self.mounted_uri.clear();
         self.opened = true;
         self.serial += 1;
-        let id = self.serial;
-        self.provider_check = Some(id);
-        vec![Effect::CheckDropbox(id)]
+        Vec::new()
     }
     pub fn open_location(&mut self, uri: &str, label: &str, replace: bool) -> Vec<Effect> {
         if self.opened || self.busy() {
@@ -132,9 +124,6 @@ impl Dialog {
             return Vec::new();
         }
         let mut effects = Vec::new();
-        if let Some(id) = self.provider_check.take() {
-            effects.push(Effect::CancelDropbox(id));
-        }
         if self.connecting {
             effects.push(Effect::Cancel(self.request));
         }
@@ -272,10 +261,7 @@ impl Dialog {
     }
     pub fn ring(&self) -> Vec<Focus> {
         if self.committed {
-            let mut ring = vec![Focus::Cancel, Focus::Connect];
-            if !self.dropbox_installed {
-                ring.push(Focus::Dropbox);
-            }
+            let ring = vec![Focus::Cancel, Focus::Connect];
             return ring;
         }
         let mut ring: Vec<_> = (0..5).map(Focus::Protocol).collect();
@@ -290,9 +276,6 @@ impl Dialog {
             ring.push(Focus::Tls);
         }
         ring.extend([Focus::Cancel, Focus::Connect]);
-        if !self.dropbox_installed {
-            ring.push(Focus::Dropbox);
-        }
         ring
     }
     pub fn step(&mut self, back: bool) {
@@ -323,9 +306,6 @@ impl Dialog {
     }
     pub fn backend_died(&mut self) -> Vec<Effect> {
         let mut effects = Vec::new();
-        if let Some(id) = self.provider_check.take() {
-            effects.push(Effect::CancelDropbox(id));
-        }
         if self.connecting {
             effects.push(Effect::Cancel(self.request));
         }

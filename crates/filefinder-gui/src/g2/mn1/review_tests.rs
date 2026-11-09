@@ -7,8 +7,7 @@ use filefinder::i18n::{I18n, Paths};
 use filefinder::ui_logic_mn1::{
     build::{listing_entries, Context},
     fit::{self, Rect},
-    rows::header_entries,
-    Brand, Entry, Text,
+    rows::header_entries, Entry, Text,
 };
 use gpui::{div, prelude::*, Context as GpuiContext, Render, TestAppContext, Window, WindowHandle};
 use std::{cell::RefCell, rc::Rc};
@@ -57,19 +56,6 @@ fn with<R>(cx: &mut TestAppContext, f: impl FnOnce(&mut Menu, &Env, &Window) -> 
     handle
         .update(cx, |_, window, _| f(&mut menu.borrow_mut(), &env, window))
         .unwrap()
-}
-
-#[gpui::test]
-fn r1_tailscale_mark_parses(cx: &mut TestAppContext) {
-    cx.update(|cx| {
-        for brand in [Brand::Tailscale, Brand::Dropbox, Brand::LocalSend] {
-            let (key, data, _) = glyphs::brand(brand);
-            assert!(
-                cx.svg_renderer().parse_svg(data).is_ok(),
-                "{key} does not parse, so paint_svg draws nothing"
-            );
-        }
-    });
 }
 
 #[gpui::test]

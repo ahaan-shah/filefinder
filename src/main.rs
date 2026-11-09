@@ -7,7 +7,6 @@ mod desktopid;
 use filefinder::error;
 mod gui;
 mod heap;
-mod hyprkeys;
 // Tests swap in a catalog module that also carries the fixture catalogs.
 #[cfg(not(test))]
 use filefinder::i18n;

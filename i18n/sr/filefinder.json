@@ -1590,7 +1590,6 @@
   "plugins.access.notify": "Приказује обавештења",
   "plugins.access.other": "Пријављује приступ за %1",
   "plugins.access.selection": "Чита датотеке које изаберете",
-  "plugins.access.shelf_bar": "Додаје полицу у Omarchy траку",
   "plugins.access.shelf_captures": "Прати фасцикле са снимцима екрана и видео-снимцима",
   "plugins.access.shelf_pile": "Чита датотеке које ставите на полицу",
   "plugins.access.write_selection": "Мења датотеке које изаберете",

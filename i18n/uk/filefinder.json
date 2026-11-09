@@ -1646,7 +1646,6 @@
   "plugins.access.notify": "Показує сповіщення",
   "plugins.access.other": "Заявляє доступ до %1",
   "plugins.access.selection": "Читає вибрані вами файли",
-  "plugins.access.shelf_bar": "Додає полицю на панель Omarchy",
   "plugins.access.shelf_captures": "Стежить за теками знімків екрана й записів",
   "plugins.access.shelf_pile": "Читає файли, які ви кладете на полицю",
   "plugins.access.write_selection": "Змінює вибрані вами файли",

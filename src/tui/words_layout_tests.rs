@@ -321,29 +321,6 @@ fn tui_words_review_successful_launch_releases_held_label() {
 }
 
 #[test]
-fn tui_words_review_taildrop_fallback_keeps_semantic_identity() {
-    let f = Fixture::new();
-    f.write(
-        "catalog/en/filefinder.json",
-        r#"{"tui.model.taildrop_device_is_unreachable":"Taildrop device is unreachable"}"#,
-    );
-    f.write(
-        "catalog/ja/filefinder.json",
-        r#"{"tui.model.taildrop_device_is_unreachable":"到達できません"}"#,
-    );
-    let mut m = f.model();
-    let (mut wire, reader) = crate::tui::wire::echo_wire();
-    m.menu_action = "taildropRefresh".into();
-    m.advance_taildrop(&mut wire).unwrap();
-    crate::tui::wire::finish(wire, reader);
-    assert_eq!(m.error, "Taildrop device is unreachable");
-    f.write("language", "ja\n");
-    assert!(m.refresh_locale(&[]));
-    assert_eq!(m.error, "到達できません");
-    assert!(m.menu_action.is_empty() && m.taildrop_target.is_none());
-}
-
-#[test]
 fn tui_words_review_permission_digits_use_locale() {
     let f = Fixture::new();
     let mut m = f.model();

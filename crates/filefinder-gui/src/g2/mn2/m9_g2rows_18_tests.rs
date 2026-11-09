@@ -59,7 +59,7 @@ fn m9_g2rows_18_agent_key_and_menu_use_same_captured_folder(cx: &mut TestAppCont
     );
     assert_eq!(
         filefinder::ui_logic_mn2::agent::argv(),
-        ["omarchy", "agent", "--pick"]
+        ["xdg-terminal-exec", "claude"]
     );
 }
 

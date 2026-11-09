@@ -24,7 +24,7 @@ pub const GROUPS: &[Group] = &[
     Group {
         id: "extras", label: "settings.menus.group_extras", features: &["placeMenu"],
         ids: &["compress", "extract", "convert", "flashDrive", "localsend", "rclone",
-            "sharelink", "actions", "placeMenu", "updateFilefinder", "toggleLangMarks", "extThumbs", "pasteAs", "invertSelection"],
+            "actions", "placeMenu", "updateFilefinder", "toggleLangMarks", "extThumbs", "pasteAs", "invertSelection"],
     },
 ];
 
@@ -46,8 +46,8 @@ const LABELS: &[(&str, &str)] = &[
     ("copyAs", "settings.menus.copy_as"), ("showOriginal", "settings.menus.show_original"), ("tags", "settings.menus.tags"),
     ("compress", "settings.menus.compress"), ("extract", "settings.menus.extract"),
     ("convert", "settings.menus.convert"), ("flashDrive", "settings.menus.flash_drive"),
-    ("taildrop", "settings.menus.taildrop"), ("localsend", "settings.menus.localsend"), ("rclone", "settings.menus.rclone"),
-    ("dropbox", "settings.menus.dropbox"), ("sharelink", "settings.menus.sharelink"), ("actions", "settings.menus.run_script"),
+    ("localsend", "settings.menus.localsend"), ("rclone", "settings.menus.rclone"),
+    ("actions", "settings.menus.run_script"),
     ("placeMenu", "settings.menus.place_menu"), ("updateFilefinder", "settings.menus.update_filefinder"),
     ("toggleLangMarks", "settings.menus.lang_marks"), ("extThumbs", "settings.menus.ext_thumbs"),
     ("pasteAs", "settings.menus.paste_as"), ("invertSelection", "settings.menus.invert_selection"),
@@ -61,7 +61,7 @@ pub const GLYPHS: &[(&str, &str)] = &[
     ("pasteAs", "symlink"), ("invertSelection", "contrast"), ("permissions", "lock"), ("makeExecutable", "play"),
     ("compress", "archive"), ("delete", "trash"), ("openwith", "app-window"), ("moveto", "folder-plus"),
     ("copyto", "copy"), ("properties", "info"), ("extract", "archive-out"), ("convert", "sliders"),
-    ("flashDrive", "drive"), ("sharelink", "network"), ("open", "folder-open"), ("toggleHidden", "eye"),
+    ("flashDrive", "drive"), ("open", "folder-open"), ("toggleHidden", "eye"),
     ("placeMenu", "folder-open"), ("actions", "zap"), ("updateFilefinder", "download"), ("toggleLangMarks", "code"),
     ("extThumbs", "image"), ("run", "play"), ("openAsText", "file-text"), ("tags", "tag"),
     ("print", "printer"), ("openAgent", "bot"), ("rclone", "cloud-upload"),
@@ -69,7 +69,7 @@ pub const GLYPHS: &[(&str, &str)] = &[
 
 // A brand row keeps its service's own mark, never a generic glyph.
 pub const MARKS: &[(&str, &str)] = &[
-    ("taildrop", "tailscale"), ("localsend", "localsend"), ("dropbox", "dropbox"), ("display.hyprlandIcons", "hyprland"),
+    ("localsend", "localsend"), ("display.hyprlandIcons", "hyprland"),
 ];
 
 fn find(table: &[(&str, &'static str)], id: &str) -> Option<&'static str> {

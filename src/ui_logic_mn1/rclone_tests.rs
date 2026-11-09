@@ -1,12 +1,11 @@
 use super::{build, Context};
 
 #[test]
-fn vf6_rclone_row_is_configured_hideable_and_before_dropbox() {
+fn vf6_rclone_row_is_configured_and_hideable() {
     let mut context = Context {
         has_row: true,
         selection_count: 3,
         row_is_file: true,
-        dropbox_installed: true,
         ..Context::default()
     };
     assert!(!build::listing_entries(&context)
@@ -18,11 +17,6 @@ fn vf6_rclone_row_is_configured_hideable_and_before_dropbox() {
         .iter()
         .position(|row| row.id.as_ref() == "sendRclone")
         .unwrap();
-    let dropbox = entries
-        .iter()
-        .position(|row| row.id.as_ref() == "dropbox")
-        .unwrap();
-    assert!(at < dropbox);
     assert_eq!(entries[at].glyph, Some("cloud-upload"));
     assert!(
         super::entry::MARK_NAMES.contains(&"cloud-upload"),

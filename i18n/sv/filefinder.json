@@ -1534,7 +1534,6 @@
   "plugins.access.notify": "Visar aviseringar",
   "plugins.access.other": "Anger åtkomst till %1",
   "plugins.access.selection": "Läser filerna du väljer",
-  "plugins.access.shelf_bar": "Lägger till hyllan i Omarchy-panelen",
   "plugins.access.shelf_captures": "Bevakar dina mappar för skärmbilder och inspelningar",
   "plugins.access.shelf_pile": "Läser filerna du lägger på hyllan",
   "plugins.access.write_selection": "Ändrar filerna du väljer",

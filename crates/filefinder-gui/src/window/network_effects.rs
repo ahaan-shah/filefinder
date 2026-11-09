@@ -232,7 +232,7 @@ impl Shell {
         let Some(network) = self.network() else {
             return;
         };
-        let (service, runner, shares) = (
+        let (service, _runner, shares) = (
             network.service.clone(),
             network.runner.clone(),
             network.shares.clone(),
@@ -268,14 +268,6 @@ impl Shell {
                     self.network_restore_focus(window, cx);
                 }
             }
-            dialog::Effect::InstallDropbox => {
-                let argv = filefinder::ui_logic_pl2::DROPBOX_INSTALL
-                    .map(str::to_owned)
-                    .to_vec();
-                drop(runner.start(crate::g2::pl1::process::Job::plain(
-                    &argv.iter().map(String::as_str).collect::<Vec<_>>(),
-                )));
-            }
             dialog::Effect::Mount {
                 id,
                 uri,
@@ -296,18 +288,6 @@ impl Shell {
                 let id = *id;
                 service.update(cx, |service, cx| {
                     service.dialog_effect(dialog::Effect::Cancel(id), cx)
-                });
-            }
-            dialog::Effect::CheckDropbox(id) => {
-                let id = *id;
-                service.update(cx, |service, cx| {
-                    service.dialog_effect(dialog::Effect::CheckDropbox(id), cx)
-                });
-            }
-            dialog::Effect::CancelDropbox(id) => {
-                let id = *id;
-                service.update(cx, |service, cx| {
-                    service.dialog_effect(dialog::Effect::CancelDropbox(id), cx)
                 });
             }
         }

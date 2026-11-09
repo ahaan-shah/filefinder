@@ -74,7 +74,7 @@ impl NetworkView {
                 "enter" | "space"
                     if matches!(
                         self.model.focus,
-                        Focus::Cancel | Focus::Connect | Focus::Dropbox
+                        Focus::Cancel | Focus::Connect
                     ) =>
                 {
                     self.activate(self.model.focus, cx)
@@ -110,7 +110,6 @@ impl NetworkView {
                         | Focus::Tls
                         | Focus::Cancel
                         | Focus::Connect
-                        | Focus::Dropbox
                 ) {
                     self.activate(focus, cx);
                 } else {

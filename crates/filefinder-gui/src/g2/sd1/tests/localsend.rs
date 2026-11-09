@@ -10,49 +10,7 @@ fn menu_open_asks_peers_and_machines_nothing_runs_before_it() {
     assert_eq!(wire.lines.borrow().len(), 1);
     assert!(wire.lines.borrow()[0].contains(r#""op":"peers""#));
     assert!(send.localsend_checking());
-    assert!(send.taildrop_refreshing());
-    let run = actions.iter().find_map(|action| match action {
-        Action::Run(RunKind::TaildropStatus(_), argv) => Some(argv.clone()),
-        _ => None,
-    });
-    assert_eq!(
-        run.expect("a status run").join(" "),
-        "timeout --signal=KILL 15 /usr/bin/tailscale status --json"
-    );
-}
-#[test]
-fn discovery_rests_warm_but_taildrop_asks_every_open() {
-    let mut send = ProviderSend::default();
-    let wire = Fake::default();
-    let i18n = english();
-    send.menu_opened(&wire, &facts(), Some(&states()), &[], 1000);
-    send.line(r#"{"t":"localsendpeers","id":1,"peers":[],"reason":"no devices are answering on this network"}"#, &i18n, 1000);
-    assert!(!send.localsend_checking());
-    wire.lines.borrow_mut().clear();
-    let actions = send.menu_opened(&wire, &facts(), Some(&states()), &[], 2000);
-    assert!(
-        wire.lines.borrow().is_empty(),
-        "warm discovery sends nothing"
-    );
-    assert_eq!(
-        status_runs(&actions),
-        0,
-        "an in-flight status is not asked again, as refresh() returns early"
-    );
-    let answer = send.taildrop_done(FIRST_RUN, 0, &ready_status(), "", &i18n);
-    assert_eq!(
-        status_runs(&answer),
-        1,
-        "a menu opened over the run asks again once it lands"
-    );
-    send.taildrop_done(FIRST_RUN + 1, 0, &ready_status(), "", &i18n);
-    send.menu_closed();
-    let actions = send.menu_opened(&wire, &facts(), Some(&states()), &[], 3000);
-    assert_eq!(
-        status_runs(&actions),
-        1,
-        "every open asks the machines again"
-    );
+    assert!(actions.is_empty(), "a menu open asks the backend and starts no process");
 }
 #[test]
 fn a_stale_peer_reply_is_dropped_and_the_matching_one_lands() {

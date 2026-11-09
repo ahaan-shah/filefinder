@@ -32,26 +32,8 @@ fn context(answering: bool) -> Context {
     Context {
         row_mode: 0o100644,
         row_is_file: true,
-        taildrop_installed: true,
-        taildrop_peers: if answering { peer() } else { Vec::new() },
-        taildrop_code: if answering {
-            String::new()
-        } else {
-            "signedOut".into()
-        },
         localsend_installed: true,
         localsend_peers: if answering { peer() } else { Vec::new() },
-        dropbox_installed: true,
-        dropbox_path: if answering {
-            "/home/test/Dropbox".into()
-        } else {
-            String::new()
-        },
-        dropbox_code: if answering {
-            String::new()
-        } else {
-            "signedOut".into()
-        },
         ..Context::default()
     }
 }

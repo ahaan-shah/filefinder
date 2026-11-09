@@ -535,7 +535,6 @@
   "plugins.access.exec": "Käivitab programmi %1",
   "plugins.access.other": "Deklareerib juurdepääsu ressursile %1",
   "plugins.access.shelf_pile": "Loeb riiulile pandud faile",
-  "plugins.access.shelf_bar": "Lisab riiuli Omarchy ribale",
   "plugins.access.shelf_captures": "Jälgib ekraanitõmmiste ja salvestiste kaustu",
   "plugins.source.heading": "Allikas",
   "plugins.source.from": "Paigaldatud allikast",

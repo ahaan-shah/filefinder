@@ -277,7 +277,7 @@ impl NetworkView {
         if self.model.busy() && focus != Focus::Cancel {
             return;
         }
-        if self.model.committed && !matches!(focus, Focus::Cancel | Focus::Connect | Focus::Dropbox)
+        if self.model.committed && !matches!(focus, Focus::Cancel | Focus::Connect)
         {
             return;
         }
@@ -285,10 +285,6 @@ impl NetworkView {
         match focus {
             Focus::Protocol(index) => self.model.pick(index),
             Focus::Cancel => return self.close(cx),
-            Focus::Dropbox => {
-                let effects = self.model.install_dropbox();
-                self.effects(effects, cx);
-            }
             Focus::Connect => {
                 let effects = self.model.submit();
                 self.effects(effects, cx);

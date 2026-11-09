@@ -23,9 +23,7 @@ use std::{
 const PREFIX: &str = "plugin-send:";
 fn builtin(action: &str) -> Option<Role> {
     match action {
-        "taildrop" => Some(Role::Tailscale),
         "localsend" => Some(Role::LocalSend),
-        "dropbox" | "sharelink" => Some(Role::Dropbox),
         _ => None,
     }
 }
@@ -34,7 +32,7 @@ fn builtin(action: &str) -> Option<Role> {
 pub(crate) fn send_role(action: &str) -> Option<Role> {
     builtin(action).or_else(|| {
         action.strip_prefix(PREFIX).and_then(|id| {
-            [Role::Tailscale, Role::LocalSend, Role::Dropbox]
+            [Role::LocalSend]
                 .into_iter()
                 .find(|r| r.plugin_id() == id)
         })
@@ -51,7 +49,7 @@ impl Shell {
     }
 
     pub(crate) fn declared_provider_states(&self) -> Vec<ProviderState> {
-        [Role::Tailscale, Role::LocalSend, Role::Dropbox]
+        [Role::LocalSend]
             .iter()
             .map(|role| ProviderState {
                 plugin: role.plugin_id().into(),
@@ -72,14 +70,6 @@ impl Shell {
     ) {
         if background {
             return;
-        }
-        for row in entries.iter_mut() {
-            if let Some(role) = builtin(&row.action) {
-                // The generic validation verb returns the selected files, including a marked set whose cursor is outside it.
-                if role == Role::Tailscale {
-                    row.action = format!("{PREFIX}{}", role.plugin_id()).into();
-                }
-            }
         }
         let rows = self
             .declared_menu_plugins("send-target")

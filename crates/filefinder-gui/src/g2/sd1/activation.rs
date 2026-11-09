@@ -16,11 +16,6 @@ pub(super) struct Activation {
 }
 
 impl Senders {
-    pub(super) fn destination_needed(&self, side: usize) -> bool {
-        // Activation validates the existing destination capture; capturing again would accept a replacement folder.
-        self.activation.as_ref().is_none_or(|a| a.side != side)
-    }
-
     pub(super) fn activation_role(&self, side: usize) -> Option<Role> {
         self.activation
             .as_ref()
@@ -37,9 +32,6 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         self.menu.providers.asked[side] = id;
-        if self.menu.providers.destination_needed(side) {
-            self.menu.providers.destination[side] = None;
-        }
         self.menu_send(side, format!("{{\"c\":\"formats\",\"id\":{id}}}"), cx);
     }
 
@@ -108,17 +100,7 @@ impl Shell {
             return;
         }
         let providers = &self.menu.providers;
-        let sender = &providers.sides[a.side];
-        if sender.row_on(a.role) {
-            let busy = match a.role {
-                Role::Tailscale => sender.td_checking,
-                Role::Dropbox => sender.db.checking,
-                Role::LocalSend => false,
-            };
-            if busy {
-                return;
-            }
-        }
+        let _sender = &providers.sides[a.side];
         self.menu.providers.activation.as_mut().unwrap().ready = true;
         self.activate_menu(window, cx);
     }

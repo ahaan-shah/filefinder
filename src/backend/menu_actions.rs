@@ -44,10 +44,7 @@ impl MenuActions {
     pub(crate) fn provider_destination(&self, id: usize, dest: &Path) -> Result<Option<Selected>, String> {
         let snapshot = self.snapshot.lock().map_err(|_| MENU_STOPPED)?;
         if snapshot.id != id { return Err(SELECTION_CHANGED.into()); }
-        if snapshot.provider_transfer {
-            snapshot.check_provider_destination(dest)?;
-            return Ok(snapshot.provider_destination.clone());
-        }
+        let _ = dest;
         Ok(None)
     }
     pub(crate) fn selected_path(&self, id: usize, path: &Path) -> Result<Selected, String> {
@@ -111,8 +108,6 @@ pub(super) struct Snapshot {
     items: Vec<Selected>,
     cursor: Option<Selected>,
     deletion: Option<Arc<super::menudelete::Review>>,
-    provider_destination: Option<Selected>,
-    provider_transfer: bool,
 }
 
 // The lock must already be held when cancellation is checked, or close can be followed by a stale publication.
@@ -226,13 +221,6 @@ impl Snapshot {
         }
         if op == "prepareDelete" { self.deletion = None; }
         for item in &self.items { item.current()?; }
-        if op == "providerDestination" {
-            let dest = field_str(line, "dest").unwrap_or_default();
-            let selected = Selected::inspect(&dest)?;
-            if !selected.current()?.is_dir() { return Err("The Dropbox account path is not a folder.".into()); }
-            self.provider_destination = Some(selected);
-            return Ok(String::new());
-        }
         if op == "prepareDelete" || op == "refreshDelete" {
             let review = super::menudelete::Review::prepare(&self.items, &std::env::temp_dir(), cancel)?;
             let reply = format!(r#""token":{},"count":{},"bytes":{}"#, review.token, review.count, review.bytes);
@@ -241,17 +229,8 @@ impl Snapshot {
         }
         if op == "validate" || op == "activate" {
             let action = field_str(line, "action").unwrap_or_default();
-            if action == "dropbox" || action == "sharelink" {
-                self.check_provider_destination(Path::new(&field_str(line, "dest").unwrap_or_default()))?;
-            }
-            if op == "activate" { self.provider_transfer = action == "dropbox"; }
             if action == "extract" {
                 let cursor = self.extract_item()?;
-                cursor.current()?;
-                return Ok(format!(r#""action":"{}","paths":["{}"]"#, escape(&action), escape(&cursor.path.to_string_lossy())));
-            }
-            if action.starts_with("taildrop:") || action == "sharelink" {
-                let cursor = self.cursor.as_ref().ok_or("The item under the cursor changed; reopen the menu.")?;
                 cursor.current()?;
                 return Ok(format!(r#""action":"{}","paths":["{}"]"#, escape(&action), escape(&cursor.path.to_string_lossy())));
             }
@@ -299,12 +278,6 @@ impl Snapshot {
     fn take_deletion(&mut self, token: usize) -> Result<Arc<super::menudelete::Review>, String> {
         self.deletion.take().filter(|review| token > 0 && review.token == token)
             .ok_or_else(|| DELETE_EXPIRED.into())
-    }
-    fn check_provider_destination(&self, dest: &Path) -> Result<(), String> {
-        let selected = self.provider_destination.as_ref().filter(|selected| selected.path == dest)
-            .ok_or("Dropbox account folder changed; reopen the menu.")?;
-        selected.current().map_err(|_| "Dropbox account folder changed or disappeared; reopen the menu.")?;
-        Ok(())
     }
     #[cfg(test)]
     pub(super) fn handle(&mut self, line: &str, paths: Vec<String>) -> String {
@@ -537,41 +510,6 @@ mod tests {
         assert!(create_file(sandbox.path(), "link").is_err());
         assert!(!sandbox.join("absent").exists());
     }
-    #[test]
-    fn cursor_provider_actions_validate_the_cursor_outside_the_marked_selection() {
-        let sandbox = TestDir::new("menu-provider-cursor");
-        let destination = sandbox.dir("Dropbox");
-        let marked = sandbox.file("Dropbox/marked", "marked");
-        let cursor = sandbox.file("Dropbox/cursor", "original");
-        let mut snapshot = Snapshot::default();
-        let reply = snapshot.handle_request(r#"{"op":"snapshot","id":11}"#, vec![marked.to_string_lossy().into()],
-            cursor.to_str(), &Registry::default(), &Cancellation::default());
-        assert!(crate::json::field_bool(&reply, "ok"));
-        assert_eq!(snapshot.items.len(), 1);
-        assert_eq!(snapshot.items[0].path, marked);
-        let capture = format!(r#"{{"op":"providerDestination","id":11,"dest":"{}"}}"#, escape(destination.to_str().unwrap()));
-        assert!(crate::json::field_bool(&snapshot.handle(&capture, vec![]), "ok"));
-        for action in ["taildrop:peer", "sharelink"] {
-            let activate = format!(r#"{{"op":"activate","id":11,"action":"{}","dest":"{}"}}"#, action, escape(destination.to_str().unwrap()));
-            let reply = snapshot.handle(&activate, vec![]);
-            assert!(crate::json::field_bool(&reply, "ok"), "{}", reply);
-            assert_eq!(crate::json::field_str_array(&reply, "paths"), vec![cursor.to_string_lossy().into_owned()]);
-        }
-        sandbox.assert_contains(&cursor);
-        std::fs::rename(&cursor, sandbox.join("original-cursor")).unwrap();
-        sandbox.file("Dropbox/cursor", "replacement");
-        for action in ["taildrop:peer", "sharelink"] {
-            let activate = format!(r#"{{"op":"activate","id":11,"action":"{}","dest":"{}"}}"#, action, escape(destination.to_str().unwrap()));
-            let reply = snapshot.handle(&activate, vec![]);
-            assert!(!crate::json::field_bool(&reply, "ok"));
-            assert!(reply.contains("Selected item changed"));
-            assert!(crate::json::field_str_array(&reply, "paths").is_empty());
-        }
-        snapshot.handle(r#"{"op":"snapshot","id":12}"#, vec![marked.to_string_lossy().into()]);
-        assert!(snapshot.handle(r#"{"op":"activate","id":12,"action":"taildrop:peer"}"#, vec![]).contains("The item under the cursor changed; reopen the menu."));
-        assert_eq!(std::fs::read_to_string(marked).unwrap(), "marked");
-        assert_eq!(std::fs::read_to_string(cursor).unwrap(), "replacement");
-    }
     // The menu spells a submenu action as "localsend:<peer>"; both selected paths must survive, in order.
     #[test]
     fn local_send_keeps_every_selected_path_for_a_submenu_peer_action() {
@@ -587,25 +525,6 @@ mod tests {
         assert!(crate::json::field_bool(&reply, "ok"), "{}", reply);
         assert_eq!(crate::json::field_str_array(&reply, "paths"),
             vec![marked.to_string_lossy().into_owned(), cursor.to_string_lossy().into_owned()]);
-    }
-    #[test]
-    fn provider_activation_refuses_a_replaced_account_directory() {
-        let sandbox = TestDir::new("menu-provider-destination");
-        let source = sandbox.file("source", "keep");
-        let destination = sandbox.dir("Dropbox");
-        let mut snapshot = Snapshot::default();
-        snapshot.handle(r#"{"op":"snapshot","id":10}"#, vec![source.to_string_lossy().into()]);
-        let capture = format!(r#"{{"op":"providerDestination","id":10,"dest":"{}"}}"#, escape(destination.to_str().unwrap()));
-        assert!(crate::json::field_bool(&snapshot.handle(&capture, vec![]), "ok"));
-        let activate = format!(r#"{{"op":"activate","id":10,"action":"dropbox","dest":"{}"}}"#, escape(destination.to_str().unwrap()));
-        assert!(crate::json::field_bool(&snapshot.handle(&activate, vec![]), "ok"));
-        assert!(snapshot.provider_transfer);
-        sandbox.assert_contains(&destination);
-        std::fs::rename(&destination, sandbox.join("original-dropbox")).unwrap();
-        sandbox.dir("Dropbox");
-        assert!(snapshot.handle(&activate, vec![]).contains("Dropbox account folder changed"));
-        assert_eq!(std::fs::read_to_string(source).unwrap(), "keep");
-        assert!(!destination.join("source").exists());
     }
     #[test]
     fn properties_describe_the_link_itself_and_close_expires_selection() {

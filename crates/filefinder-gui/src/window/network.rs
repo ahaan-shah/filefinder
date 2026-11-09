@@ -8,7 +8,6 @@ use crate::g2::pl2::{
     browser::{Activated, Closed, ShareView},
     dialog, menus,
     mount::Effect,
-    provider::ProviderStatus,
     service::{Service, ServiceEvent},
     view::{NetworkEvent, NetworkView},
 };
@@ -135,12 +134,6 @@ impl Shell {
                     shell.network_service(&event.0, window, cx)
                 },
             ),
-            cx.subscribe(&service, |shell, _, status: &ProviderStatus, cx| {
-                if let Some(network) = shell.network() {
-                    let card = network.card.clone();
-                    card.update(cx, |card, cx| card.provider_status(status, cx));
-                }
-            }),
             cx.subscribe_in(
                 &card,
                 window,

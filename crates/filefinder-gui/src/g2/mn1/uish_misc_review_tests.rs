@@ -6,12 +6,6 @@ fn uish_misc_menu_brand_reader_and_peer_glyph_match_the_built_rows(cx: &mut Test
         let entries = listing_entries(&Context {
             row_is_file: true,
             has_row: true,
-            taildrop_installed: true,
-            taildrop_code: "ready".into(),
-            taildrop_peers: vec![filefinder::ui_logic_mn1::build::Peer {
-                id: "peer".into(),
-                label: "Alpha".into(),
-            }],
             ..Default::default()
         });
         menu.open(Face::File, entries, (4., 4.), WIDE, "a", env, window);

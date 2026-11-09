@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Εμφανίζει ειδοποιήσεις",
   "plugins.access.other": "Δηλώνει πρόσβαση στο %1",
   "plugins.access.selection": "Διαβάζει τα αρχεία που επιλέγεις",
-  "plugins.access.shelf_bar": "Προσθέτει το Ράφι στη γραμμή Omarchy",
   "plugins.access.shelf_captures": "Παρακολουθεί τους φακέλους στιγμιοτύπων και εγγραφών οθόνης σου",
   "plugins.access.shelf_pile": "Διαβάζει τα αρχεία που βάζεις στο Ράφι",
   "plugins.access.write_selection": "Αλλάζει τα αρχεία που επιλέγεις",

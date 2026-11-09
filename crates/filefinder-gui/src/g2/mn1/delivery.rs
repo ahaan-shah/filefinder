@@ -107,15 +107,7 @@ impl Shell {
             if let Some(host) = &mut self.panes[capture.side] {
                 host.nav.gate.menu_pending = true;
             }
-            // Dropbox rows name the account root the backend already took as this menu's destination.
-            let dest = if matches!(action.as_str(), "dropbox" | "sharelink") {
-                format!(
-                    ",\"dest\":\"{}\"",
-                    escape(&self.provider_destination(capture.side))
-                )
-            } else {
-                String::new()
-            };
+            let dest = String::new();
             let chosen = if leaf.is_empty() {
                 action
             } else {

@@ -85,7 +85,6 @@ mod mounts;
 mod pdf;
 mod preview;
 mod render;
-mod taildrop;
 mod terminal;
 mod launch;
 mod wait;
@@ -228,14 +227,6 @@ pub fn run(path: Option<&str>, select: Option<&str>, options: &cwd::Options) -> 
             detail::prepare(&mut model, &mut wire)?;
             convert::poll(&mut model);
             combine::poll(&mut model);
-            model.taildrop.poll();
-            model.advance_taildrop(&mut wire)?;
-            if let Some(result) = model.taildrop.take_sent() {
-                match result {
-                    Ok(message) => model.say_text(message),
-                    Err(error) => model.fail_text(error),
-                }
-            }
             completion::land(&mut model);
             model.expire_message(std::time::Instant::now());
             let overlay = model.menu || model.sheet || model.editor.is_some() || model.deletion.is_some() || model.prompts.question.is_some() || (model.printing.card.is_some() || model.converting.card.is_some() || model.combining.card.is_some());

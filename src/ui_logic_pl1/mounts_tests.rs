@@ -124,13 +124,11 @@ fn rail_menu_offers_share_rows_and_their_marks() {
 fn rail_menu_offers_nothing_or_only_fixed_rows_where_no_release_applies() {
     let internal = RailEntry { label: "nvme0n1".into(), group: Group::Device, kind: Kind::Disk, device: "/dev/nvme0n1".into(), mounted: true, ..RailEntry::default() };
     let fixed = RailEntry { label: "Vault".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sdb1".into(), mounted: true, ..RailEntry::default() };
-    let dropbox = RailEntry { label: "Dropbox".into(), group: Group::Network, kind: Kind::Dropbox, mounted: true, ..RailEntry::default() };
     let favourite = RailEntry { label: "Home".into(), group: Group::Favourite, kind: Kind::Favourite, path: "/home/user".into(), ..RailEntry::default() };
     let idle = RailEntry { label: "128GB".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sda1".into(), removable: true, ..RailEntry::default() };
     let bookmark = RailEntry { label: "NAS".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/".into(), ..RailEntry::default() };
     assert_eq!(rail_menu(&internal).len(), 0, "the internal disk offers nothing, it is the box's own system disk");
     assert_eq!(ids(&fixed), vec!["open", "unmountVolume"], "a fixed internal volume offers Open and Unmount, only Eject stays removable-only");
-    assert_eq!(rail_menu(&dropbox).len(), 0, "the Dropbox row offers nothing, it is a local folder the stock service owns");
     assert_eq!(ids(&favourite), vec!["removeFavourite"], "a favourite offers INVENTORY's own Remove from Favorites");
     assert_eq!(ids(&idle), vec!["mountVolume", "flashImage"], "an unmounted removable volume offers the Mount its activation does, and Flash image");
     assert_eq!(ids(&bookmark), vec!["rename", "editPlace", "remove"], "a bookmark nothing has mounted offers no release, only its own rows");
@@ -144,7 +142,6 @@ fn eject_reaches_only_mounted_removable_or_loop_volume() {
     let idle = RailEntry { label: "128GB".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sda1".into(), removable: true, ..RailEntry::default() };
     let internal = RailEntry { label: "nvme0n1".into(), group: Group::Device, kind: Kind::Disk, device: "/dev/nvme0n1".into(), mounted: true, ..RailEntry::default() };
     let fixed = RailEntry { label: "Vault".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sdb1".into(), mounted: true, ..RailEntry::default() };
-    let dropbox = RailEntry { label: "Dropbox".into(), group: Group::Network, kind: Kind::Dropbox, mounted: true, ..RailEntry::default() };
     let favourite = RailEntry { label: "Home".into(), group: Group::Favourite, kind: Kind::Favourite, path: "/home/user".into(), ..RailEntry::default() };
     let bookmark = RailEntry { label: "NAS".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/".into(), ..RailEntry::default() };
     let share = RailEntry { label: "isos".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/isos/".into(), mounted: true, ..RailEntry::default() };
@@ -153,7 +150,6 @@ fn eject_reaches_only_mounted_removable_or_loop_volume() {
         idle,
         internal,
         fixed,
-        dropbox,
         favourite,
         bookmark,
         share,
@@ -169,12 +165,10 @@ fn rail_key_names_each_row_by_its_stable_handle() {
     let volume = RailEntry { label: "128GB".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sda1".into(), mounted: true, removable: true, ..RailEntry::default() };
     let share = RailEntry { label: "isos".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/isos/".into(), mounted: true, ..RailEntry::default() };
     let internal = RailEntry { label: "nvme0n1".into(), group: Group::Device, kind: Kind::Disk, device: "/dev/nvme0n1".into(), mounted: true, ..RailEntry::default() };
-    let dropbox = RailEntry { label: "Dropbox".into(), group: Group::Network, kind: Kind::Dropbox, mounted: true, ..RailEntry::default() };
     let favourite = RailEntry { label: "Home".into(), group: Group::Favourite, kind: Kind::Favourite, path: "/home/user".into(), ..RailEntry::default() };
     assert_eq!(rail_key(&volume), "/dev/sda1", "a volume's key is its device node");
     assert_eq!(rail_key(&share), "smb://example.com/isos/", "a share's key is its uri");
     assert_eq!(rail_key(&internal), "", "the internal disk has no key");
-    assert_eq!(rail_key(&dropbox), "", "the Dropbox row has no key");
     assert_eq!(rail_key(&favourite), "", "a favourite has no key");
     assert_eq!(rail_key(&RailEntry::default()), "", "no entry at all has no key rather than throwing");
 }
@@ -183,14 +177,13 @@ fn rail_key_names_each_row_by_its_stable_handle() {
 fn row_by_key_resolves_a_key_to_its_position_or_none() {
     let share = RailEntry { label: "isos".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/isos/".into(), mounted: true, ..RailEntry::default() };
     let bookmark = RailEntry { label: "NAS".into(), group: Group::Network, kind: Kind::Share, uri: "smb://example.com/".into(), ..RailEntry::default() };
-    let dropbox = RailEntry { label: "Dropbox".into(), group: Group::Network, kind: Kind::Dropbox, mounted: true, ..RailEntry::default() };
     let internal = RailEntry { label: "nvme0n1".into(), group: Group::Device, kind: Kind::Disk, device: "/dev/nvme0n1".into(), mounted: true, ..RailEntry::default() };
     let volume = RailEntry { label: "128GB".into(), group: Group::Device, kind: Kind::Volume, device: "/dev/sda1".into(), mounted: true, removable: true, ..RailEntry::default() };
-    let rail = [share.clone(), bookmark.clone(), dropbox.clone()];
+    let rail = [share.clone(), bookmark.clone(), internal.clone()];
     assert_eq!(row_by_key(&rail, "smb://example.com/isos/"), Some(0), "a share's key finds its own row");
-    let moved = [bookmark.clone(), dropbox.clone(), share.clone()];
+    let moved = [bookmark.clone(), internal.clone(), share.clone()];
     assert_eq!(row_by_key(&moved, "smb://example.com/isos/"), Some(2), "a key finds the row it named after the list moved");
-    let gone = [bookmark.clone(), dropbox.clone()];
+    let gone = [bookmark.clone(), internal.clone()];
     assert_eq!(row_by_key(&gone, "smb://example.com/isos/"), None, "a key naming a row that is gone resolves to nothing");
     assert_eq!(row_by_key(&rail, ""), None, "an empty key never resolves to whatever sits at index 0");
     assert_eq!(row_by_key(&[], "/dev/sda1"), None, "an empty rail resolves nothing");

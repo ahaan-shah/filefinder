@@ -551,7 +551,6 @@
   "plugins.access.exec": "Executa %1",
   "plugins.access.other": "Declara acesso a %1",
   "plugins.access.shelf_pile": "Lê os ficheiros que colocares na prateleira",
-  "plugins.access.shelf_bar": "Adiciona a prateleira à barra do Omarchy",
   "plugins.access.shelf_captures": "Monitoriza as pastas de capturas e gravações de ecrã",
   "plugins.source.heading": "Origem",
   "plugins.source.from": "Instalado a partir de",

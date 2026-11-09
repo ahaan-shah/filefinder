@@ -1534,7 +1534,6 @@
   "plugins.access.notify": "දැනුම්දීම් පෙන්වයි",
   "plugins.access.other": "%1 වෙත ප්‍රවේශය ප්‍රකාශ කරයි",
   "plugins.access.selection": "ඔබ තෝරන ගොනු කියවයි",
-  "plugins.access.shelf_bar": "Omarchy තීරුවට රාක්කය එක් කරයි",
   "plugins.access.shelf_captures": "ඔබගේ තිර රූ සහ පටිගත කිරීමේ ෆෝල්ඩර නිරීක්ෂණය කරයි",
   "plugins.access.shelf_pile": "ඔබ රාක්කයේ තබන ගොනු කියවයි",
   "plugins.access.write_selection": "ඔබ තෝරන ගොනු වෙනස් කරයි",

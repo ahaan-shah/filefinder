@@ -10,7 +10,7 @@ impl Drawn {
         let w = &view.words;
         let card_w = WIDTH.min((width - 16.).max(0.));
         let card_h = view.frame_height(height);
-        let body_h = (card_h - view.footer_height()).max(0.);
+        let body_h = card_h.max(0.);
         let mut out = Self {
             tracking: w.tracking,
             revision: view.revision,
@@ -361,7 +361,6 @@ impl Drawn {
         ] {
             out.button(focus, rect, text, view, window);
         }
-        out.provider_footer(view, button_y, card_w, window);
         out
     }
 }

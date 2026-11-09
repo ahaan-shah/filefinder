@@ -262,19 +262,6 @@ fn columns_rows_lock_name_and_read_stored_columns() {
     assert!(!find(&columns, "column:size").on);
 }
 
-#[test]
-fn sections_carry_plugins_in_place_of_the_shelf() {
-    let ids: Vec<&str> = SECTIONS.iter().map(|s| s.id).collect();
-    assert_eq!(ids, ["view", "places", "plugins", "preview", "keys", "display", "menus", "about"]);
-    assert_eq!(section_index("nothing"), 0);
-    assert_eq!(say(&Text::Key(SECTIONS[2].label)), "Plugins");
-    let data = json("{}");
-    let plugins = vec![Row::group("settings.group.view")];
-    assert_eq!(rows("plugins", &State::new(&data), plugins.clone(), Vec::new), plugins);
-    assert_eq!(rows("unknown", &State::new(&data), Vec::new(), Vec::new), key_rows(&State::new(&data)));
-    assert_eq!(rows("menus", &State::new(&json(r#"{"menu":{"hidden":["paste"]}}"#)), Vec::new(), Vec::new)[0].state, super::super::rows::Master::Some);
-}
-
 // The schema keys View draws read their own stored values and fall back to the shipped defaults.
 #[test]
 fn view_controls_read_their_stored_keys_and_the_shipped_defaults() {

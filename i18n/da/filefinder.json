@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Viser meddelelser",
   "plugins.access.other": "Erklærer adgang til %1",
   "plugins.access.selection": "Læser de filer, du vælger",
-  "plugins.access.shelf_bar": "Føjer hylden til Omarchy-panelet",
   "plugins.access.shelf_captures": "Overvåger dine mapper til skærmbilleder og optagelser",
   "plugins.access.shelf_pile": "Læser de filer, du lægger på hylden",
   "plugins.access.write_selection": "Ændrer de filer, du vælger",

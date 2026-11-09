@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "सूचनाएँ दिखाता है",
   "plugins.access.other": "%1 की पहुँच घोषित करता है",
   "plugins.access.selection": "आपकी चुनी गई फ़ाइलें पढ़ता है",
-  "plugins.access.shelf_bar": "Omarchy बार में शेल्फ़ जोड़ता है",
   "plugins.access.shelf_captures": "आपके स्क्रीनशॉट और रिकॉर्डिंग फ़ोल्डरों पर नज़र रखता है",
   "plugins.access.shelf_pile": "शेल्फ़ पर रखी गई फ़ाइलें पढ़ता है",
   "plugins.access.write_selection": "आपकी चुनी गई फ़ाइलें बदलता है",

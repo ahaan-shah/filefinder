@@ -4,17 +4,8 @@ use crate::{
     ui_logic_pl1::{Group, Kind, RailEntry},
 };
 
-pub fn rows(mountinfo: &str, home: &str, dropbox: &str) -> Vec<RailEntry> {
+pub fn rows(mountinfo: &str, home: &str) -> Vec<RailEntry> {
     let mut out = Vec::new();
-    if dropbox.starts_with('/') && dropbox != "/" && !dropbox.contains('\0') {
-        out.push(RailEntry {
-            path: dropbox.into(),
-            group: Group::Network,
-            kind: Kind::Dropbox,
-            mounted: true,
-            ..RailEntry::default()
-        });
-    }
     let home = home.trim_end_matches('/');
     if home.is_empty() {
         return out;
@@ -68,12 +59,12 @@ mod tests {
     #[test]
     fn pb_network_2_cloud_mounts_keep_home_boundaries_escapes_and_stack_order() {
         let input = "1 0 0:1 / /home/u rw - fuse.mergerfs x rw\n2 0 0:2 / /home/u/My\\040Drive rw - fuse.mergerfs x rw\n3 0 0:3 / /home/u/My\\040Drive rw - fuse.other y rw\n4 0 0:4 / /home/user/Outside rw - fuse z rw\n5 0 0:5 / /home/u/Network rw - fuse.rclone n rw\n";
-        let rows = rows(input, "/home/u/", "");
+        let rows = rows(input, "/home/u/");
         assert_eq!(rows.len(), 1);
         assert_eq!(
             (&*rows[0].path, &*rows[0].label, &*rows[0].fstype),
             ("/home/u/My Drive", "My Drive", "fuse.other")
         );
-        assert!(super::rows(input, "", "").is_empty());
+        assert!(super::rows(input, "").is_empty());
     }
 }

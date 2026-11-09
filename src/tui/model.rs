@@ -203,8 +203,6 @@ pub struct Model {
     pub completer: super::completion::Completion,
     pub preview_failed: Option<PathBuf>,
     pub playback: Option<(PathBuf, f64, bool)>,
-    pub taildrop: super::taildrop::Taildrop,
-    pub taildrop_target: Option<super::taildrop::Peer>,
     pub last_click: Option<(PathBuf, std::time::Instant)>,
     pub drag_anchor: Option<usize>,
     pub key_arm: String,
@@ -398,8 +396,6 @@ impl Model {
             completer: super::completion::Completion::new(settings),
             preview_failed: None,
             playback: None,
-            taildrop: super::taildrop::Taildrop::new(),
-            taildrop_target: None,
             last_click: None,
             drag_anchor: None,
             key_arm: String::new(),
@@ -424,7 +420,6 @@ impl Model {
         };
         model.prompts.i18n = i18n.clone();
         model.i18n = i18n;
-        model.taildrop.refresh_locale(&model.i18n);
         model
     }
     pub fn open(&mut self, path: PathBuf, wire: &mut Wire) -> io::Result<()> {
@@ -435,9 +430,6 @@ impl Model {
         super::contents::navigate(self, wire)?;
         self.model3d.stop(wire)?;
         self.sort_anchor = None;
-        if self.cancel_taildrop() {
-            wire.send(vec![("c", word("menuaction")), ("op", word("close")), ("id", number(self.action_id))])?;
-        }
         if path == self.path && self.navigation_before.is_none() {
             self.restore_cursor.get_or_insert(self.cursor);
             if self.restore_path.is_none() && self.menu_action != "deleteRestore" { self.restore_path = self.current_path(); }
@@ -641,30 +633,6 @@ impl Model {
         self.menu_action = "deleteRefresh".into();
         wire.send(vec![("c", word("menuaction")), ("op", word("refreshDelete")), ("id", number(self.action_id))])
     }
-    fn cancel_taildrop(&mut self) -> bool {
-        if self.taildrop_target.take().is_none() { return false; }
-        self.menu_action.clear();
-        self.menu = false;
-        self.message.clear();
-        self.fail_key("tui.model.taildrop_cancelled_selection_changed");
-        true
-    }
-    pub fn advance_taildrop(&mut self, wire: &mut Wire) -> io::Result<()> {
-        if self.menu_action != "taildropRefresh" || self.taildrop.loading() { return Ok(()); }
-        let current = self.taildrop_target.as_ref().and_then(|peer| self.taildrop.current_peer(peer));
-        if current.is_none() || !self.taildrop.error.is_empty() {
-            let reason = if self.taildrop.error.is_empty() { super::words::Text::Key("tui.model.taildrop_device_is_unreachable") }
-                else { super::words::Text::Data(self.taildrop.error.clone()) };
-            self.taildrop_target = None;
-            self.menu_action.clear();
-            self.message.clear();
-            self.fail_text(reason);
-            return wire.send(vec![("c", word("menuaction")), ("op", word("close")), ("id", number(self.action_id))]);
-        }
-        self.taildrop_target = current;
-        self.menu_action = "taildrop".into();
-        wire.send(vec![("c", word("menuaction")), ("op", word("validate")), ("id", number(self.action_id)), ("action", word("taildrop"))])
-    }
     #[cfg(test)]
     pub fn say(&mut self, message: String) {
         self.words.clear_message();
@@ -673,8 +641,7 @@ impl Model {
     }
     pub fn expire_message(&mut self, now: std::time::Instant) {
         let time = if super::prompts::lasting(self) { super::footer_errors::ERROR_TIME } else { MESSAGE_TIME };
-        if !matches!(self.menu_action.as_str(), "taildropRefresh" | "taildrop")
-            && now.saturating_duration_since(self.message_at) >= time {
+        if now.saturating_duration_since(self.message_at) >= time {
             self.message.clear();
         }
         self.expire_error(now);
@@ -700,7 +667,6 @@ impl Model {
     pub fn invalidate_rows(&mut self) {
         self.parity17.follow = None;
         self.name_filter.reset();
-        self.cancel_taildrop();
         self.rows.clear();
         self.detail.invalidate();
         self.folder_sizes.clear();
@@ -1163,7 +1129,6 @@ impl Model {
                     if !flag(&value, "cancelled") { self.fail(text(&value, "error").into()); }
                     self.menu_action.clear();
                     self.menu = false;
-                    if self.taildrop_target.take().is_some() { self.message.clear(); }
                     self.deletion = None;
                     wire.send(vec![("c", word("menuaction")), ("op", word("close")), ("id", number(self.action_id))])?;
                 } else if text(&value, "op") == "snapshot" && self.menu_action == "menu" {
@@ -1208,19 +1173,6 @@ impl Model {
                         } else if crate::open::open(&self.menu_path.to_string_lossy()) != 0 {
                             self.fail_key("tui.model.could_not_open_selected_file");
                         }
-                    } else if action == "taildrop" {
-                        self.message.clear();
-                        if let Some(peer) = self.taildrop_target.take() {
-                            if self.menu_count == 0 || paths.len() < self.menu_count {
-                                self.fail_key("tui.model.taildrop_selection_is_incomplete");
-                            } else {
-                                match self.taildrop.send(&peer, &paths[..self.menu_count]) {
-                                    Ok(()) => self.say_text(super::words::args("tui.model.sending", vec![peer.label.clone().into()])),
-                                    Err(error) => self.fail_io(&error),
-                                }
-                            }
-                        }
-                        wire.send(vec![("c", word("menuaction")), ("op", word("close")), ("id", number(self.action_id))])?;
                     }
                 }
             }
@@ -1267,7 +1219,6 @@ impl Model {
                     self.pending_clipboard = false;
                     self.discard_clipboard = false;
                     self.choose_pending = false;
-                    self.taildrop_target = None;
                 }
             }
             _ => {}

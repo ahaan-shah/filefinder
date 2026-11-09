@@ -1646,7 +1646,6 @@
   "plugins.access.notify": "Prikazuje obvestila",
   "plugins.access.other": "Določa dostop do %1",
   "plugins.access.selection": "Bere izbrane datoteke",
-  "plugins.access.shelf_bar": "Doda polico v vrstico Omarchy",
   "plugins.access.shelf_captures": "Spremlja mapi posnetkov zaslona in snemanj",
   "plugins.access.shelf_pile": "Bere datoteke, ki jih postavite na polico",
   "plugins.access.write_selection": "Spreminja izbrane datoteke",

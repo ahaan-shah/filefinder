@@ -1534,7 +1534,6 @@
   "plugins.access.notify": "Bildirim gösterir",
   "plugins.access.other": "%1 erişimi bildirir",
   "plugins.access.selection": "Seçtiğiniz dosyaları okur",
-  "plugins.access.shelf_bar": "Omarchy çubuğuna rafı ekler",
   "plugins.access.shelf_captures": "Ekran görüntüsü ve kayıt klasörlerinizi izler",
   "plugins.access.shelf_pile": "Rafa koyduğunuz dosyaları okur",
   "plugins.access.write_selection": "Seçtiğiniz dosyaları değiştirir",

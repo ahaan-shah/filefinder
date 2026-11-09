@@ -1758,7 +1758,6 @@
   "plugins.access.notify": "تعرض إشعارات",
   "plugins.access.other": "تطلب الوصول إلى ⁨%1⁩",
   "plugins.access.selection": "تقرأ الملفات التي تختارها",
-  "plugins.access.shelf_bar": "تضيف الرف إلى شريط ⁦Omarchy⁩",
   "plugins.access.shelf_captures": "تراقب مجلدي لقطات الشاشة والتسجيلات",
   "plugins.access.shelf_pile": "تقرأ الملفات التي تضعها على الرف",
   "plugins.access.write_selection": "تغيّر الملفات التي تختارها",

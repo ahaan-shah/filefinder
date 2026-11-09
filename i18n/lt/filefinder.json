@@ -1550,7 +1550,6 @@
   "plugins.access.notify": "Rodo pranešimus",
   "plugins.access.other": "Deklaruoja prieigą prie %1",
   "plugins.access.selection": "Skaito pasirinktus failus",
-  "plugins.access.shelf_bar": "Prideda lentyną prie Omarchy juostos",
   "plugins.access.shelf_captures": "Stebi ekrano kopijų ir įrašų aplankus",
   "plugins.access.shelf_pile": "Skaito į lentyną įdėtus failus",
   "plugins.access.write_selection": "Keičia pasirinktus failus",

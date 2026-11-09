@@ -17,17 +17,17 @@ fn sol_menu_order_inventory_order_and_default_menus() {
     let file = listing_entries(&state());
     // 0.4.0 adds Print, Combine Images and Send with rclone to the 57 rows v0.3.12 shipped.
     check(
-        "Menus and Places inventory has 60 actions",
+        "Menus and Places inventory has 56 actions",
         INVENTORY.len(),
-        60,
+        56,
     );
     check(
         "inventory storage ids are unique",
         INVENTORY.iter().map(|s| s.id).collect::<HashSet<_>>().len(),
-        60,
+        56,
     );
     check("default image menu matches Menus specimen", actions(&file),
-        "open,openWith,run,openAsText,cut,copy,paste,duplicate,rename,compress,convert,flashDrive,addToShelf,taildrop,dropbox,tags,toggleHidden,toggleLangMarks,trash".into());
+        "open,openWith,run,openAsText,cut,copy,paste,duplicate,rename,compress,convert,flashDrive,tags,toggleHidden,toggleLangMarks,trash".into());
     check(
         "code icons ship enabled with the existing code glyph",
         format!(
@@ -84,7 +84,7 @@ fn sol_menu_order_inventory_order_and_default_menus() {
         p.row_name = "Photos".into()
     }));
     check("folder omits run and open as text; Pane gives a folder no image or archive flag, so no conversion or extraction", actions(&folder),
-        "open,openWith,cut,copy,paste,duplicate,rename,compress,addToShelf,taildrop,dropbox,addFavourite,tags,toggleHidden,toggleLangMarks,trash".into());
+        "open,openWith,cut,copy,paste,duplicate,rename,compress,addFavourite,tags,toggleHidden,toggleLangMarks,trash".into());
     check("background menu includes real creation actions in order", actions(&listing_entries(&st(|p| p.has_row = false))),
         "newFolder,newFile,paste,selectAll,openTerminal,addFavourite,sort,toggleHidden,toggleLangMarks,settings".into());
     // The HIG file-menu board closes with Move to Trash alone in the destructive group.
@@ -365,15 +365,6 @@ fn trash_and_rail_rows() {
         "New tab keeps its own label",
         i18n.tr(spec_of("openTab").unwrap().label),
         "Open in New Tab".into(),
-    );
-    check(
-        "Add to shelf keeps its label and the shelf's own glyph",
-        format!(
-            "{}|{}",
-            i18n.tr(spec_of("shelf").unwrap().label),
-            spec_of("shelf").unwrap().glyph
-        ),
-        "Add to Shelf|shelf".into(),
     );
     check(
         "the rail menu's Rename keeps its one word",
@@ -722,7 +713,7 @@ fn optional_rows_and_counts() {
     check(
         "hidden capability rows leave no doubled separators",
         separated(&listing_entries(&st(|p| {
-            p.hidden = strings(&["compress", "convert", "taildrop", "dropbox"])
+            p.hidden = strings(&["compress", "convert"])
         }))),
         true,
     );
@@ -806,28 +797,6 @@ fn print_convert_and_combine() {
             entry(&mixed, "convert").is_none(),
             entry(&mixed, "combineImages").is_none(),
         ),
-        (true, true),
-    );
-}
-
-#[test]
-fn a_folder_row_offers_no_taildrop_peers() {
-    // tests/js/menu.js "cold folder listing suppresses file-only peers": a folder takes no Taildrop peer.
-    let rows = listing_entries(&st(|p| p.row_is_file = false));
-    let taildrop = rows
-        .iter()
-        .find(|e| e.action == "taildrop")
-        .expect("Taildrop installed draws its row");
-    check(
-        "cold folder listing suppresses file-only peers",
-        taildrop.submenu.as_ref().map_or(0, Vec::len),
-        0,
-    );
-    check("folder Taildrop row is dimmed", taildrop.disabled, true);
-    // GM 2026-10-29: it reads red with no state word, so the menu keeps its size.
-    check(
-        "folder Taildrop row is red and says no word",
-        (taildrop.errored, taildrop.hint.is_none()),
         (true, true),
     );
 }

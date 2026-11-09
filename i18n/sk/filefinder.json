@@ -1590,7 +1590,6 @@
   "plugins.access.notify": "Zobrazuje oznámenia",
   "plugins.access.other": "Deklaruje prístup k %1",
   "plugins.access.selection": "Číta súbory, ktoré vyberiete",
-  "plugins.access.shelf_bar": "Pridáva poličku do lišty Omarchy",
   "plugins.access.shelf_captures": "Sleduje priečinky snímok obrazovky a nahrávok",
   "plugins.access.shelf_pile": "Číta súbory, ktoré položíte na poličku",
   "plugins.access.write_selection": "Mení súbory, ktoré vyberiete",

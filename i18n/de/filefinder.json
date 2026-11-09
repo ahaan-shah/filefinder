@@ -535,7 +535,6 @@
   "plugins.access.exec": "Führt %1 aus",
   "plugins.access.other": "Deklariert Zugriff auf %1",
   "plugins.access.shelf_pile": "Liest die Dateien, die du in der Ablage sammelst",
-  "plugins.access.shelf_bar": "Fügt die Ablage zur Omarchy-Leiste hinzu",
   "plugins.access.shelf_captures": "Überwacht deine Ordner für Screenshots und Aufnahmen",
   "plugins.source.heading": "Quelle",
   "plugins.source.from": "Installiert aus",

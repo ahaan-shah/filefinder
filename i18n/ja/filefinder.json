@@ -1419,7 +1419,6 @@
   "plugins.access.notify": "通知を表示します",
   "plugins.access.other": "%1 へのアクセス権を宣言しています",
   "plugins.access.selection": "選択したファイルを読み取ります",
-  "plugins.access.shelf_bar": "Omarchy のバーにシェルフを追加します",
   "plugins.access.shelf_captures": "スクリーンショットと録画のフォルダーを監視します",
   "plugins.access.shelf_pile": "シェルフに置いたファイルを読み取ります",
   "plugins.access.write_selection": "選択したファイルを変更します",

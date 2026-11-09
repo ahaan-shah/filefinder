@@ -59,21 +59,6 @@ fn stored(env: &Env) -> String {
 }
 
 #[test]
-fn st2_backend_switching_a_built_in_off_keeps_it_off_without_touching_the_bar() {
-    let dir = TestDir::new("st2-builtin");
-    let env = env(&dir);
-    SYNCED.with(|s| s.borrow_mut().clear());
-    let (_, listing) = ask(&env, r#"{"c":"plugins","op":"disable","id":1,"plugin":"filefinder.tailscale"}"#);
-    assert!(!get(&listing, "filefinder.tailscale").enabled);
-    assert!(stored(&env).contains(r#""plugins":{"filefinder.tailscale":{"enabled":false}}"#));
-    assert!(SYNCED.with(|s| s.borrow().is_empty()));
-    let (refused, _) = ask(&env, r#"{"c":"plugins","op":"remove","id":2,"plugin":"filefinder.tailscale"}"#);
-    assert_eq!(code(refused), "builtin", "a built-in comes with Filefinder and has no Remove");
-    let (refused, _) = ask(&env, r#"{"c":"plugins","op":"update","id":3,"plugin":"filefinder.dropbox"}"#);
-    assert_eq!(code(refused), "builtin");
-}
-
-#[test]
 fn st2_backend_a_folder_add_arrives_switched_off_and_remembers_where_it_came_from() {
     let dir = TestDir::new("st2-add");
     let env = env(&dir);
@@ -112,7 +97,7 @@ fn st2_backend_an_add_refuses_what_is_not_a_plugin_by_its_own_code() {
     dir.file("broken/manifest.json", "{\"schemaVersion\":1");
     assert_eq!(add(&broken.display().to_string()), "json");
     assert_no_staging(&env.dir);
-    assert_eq!(ask(&env, r#"{"c":"plugins","op":"add","id":1}"#).1.plugins.len(), 4, "nothing was added");
+    assert_eq!(ask(&env, r#"{"c":"plugins","op":"add","id":1}"#).1.plugins.len(), 1, "nothing was added");
 }
 
 #[test]
@@ -187,12 +172,12 @@ fn st2_backend_a_broken_folder_lists_as_failed_under_its_folder_name() {
     dir.file("config/filefinder/plugins/half.done/manifest.json", "{\"schemaVersion\":");
     dir.dir("config/filefinder/plugins/.hidden");
     let (_, listing) = ask(&env, r#"{"c":"plugins","op":"list","id":1}"#);
-    assert_eq!(listing.plugins.len(), 5, "a dot folder is not a plugin");
+    assert_eq!(listing.plugins.len(), 2, "a dot folder is not a plugin");
     let broken = get(&listing, "half.done");
     assert_eq!((broken.manifest.name.as_str(), broken.failure.as_ref().map(|f| f.code)), ("half.done", Some("json")));
     let (done, listing) = ask(&env, r#"{"c":"plugins","op":"remove","id":2,"plugin":"half.done"}"#);
     assert_eq!(code(done), "", "a failed plugin can still be removed from its page");
-    assert_eq!(listing.plugins.len(), 4);
+    assert_eq!(listing.plugins.len(), 1);
 }
 
 #[test]
@@ -206,19 +191,4 @@ fn st2_backend_a_request_it_cannot_read_is_refused_with_its_id() {
     assert!(matches!(wire::parse(&lines[0]), Ok(Reply::Outcome(Outcome { id: 6, error: Some(ref e), .. })) if e.code == "request" && e.detail == "format"));
     let (done, _) = ask(&env, &format!(r#"{{"c":"plugins","op":"validate","id":7,"source":"{}"}}"#, plugin(&dir, "v", "me.valid", READY).display()));
     assert_eq!(done.map(|o| (o.plugin, o.error)), Some(("me.valid".into(), None)));
-}
-
-#[test]
-fn plugin_runtime_builtin_shelf_requests_move_the_bar_each_way() {
-    let dir = TestDir::new("plugin-runtime-builtin-shelf");
-    let env = env(&dir);
-    let (done, _) = ask(&env, r#"{"c":"plugins","op":"enable","id":1,"plugin":"filefinder.shelf"}"#);
-    assert_eq!(code(done), "");
-    SYNCED.with(|s| s.borrow_mut().clear());
-    for (id, action) in [(2, "enable"), (3, "disable")] {
-        let line = format!(r#"{{"c":"plugins","op":"runtime","id":{id},"plugin":"filefinder.shelf","request":{{"op":"shelf","action":"{action}"}}}}"#);
-        let reply = handle(&line, &env);
-        assert!(reply[0].contains(r#""ok":true"#), "{action}: {reply:?}");
-    }
-    assert_eq!(SYNCED.with(|s| s.borrow().clone()), [true, false], "the Shelf's own requests switch the bar");
 }

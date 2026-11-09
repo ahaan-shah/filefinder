@@ -1495,7 +1495,6 @@
   "plugins.access.notify": "Nagpapakita ng mga notification",
   "plugins.access.other": "Nagdedeklara ng access sa %1",
   "plugins.access.selection": "Binabasa ang mga file na pinili mo",
-  "plugins.access.shelf_bar": "Idinaragdag ang Shelf sa bar ng Omarchy",
   "plugins.access.shelf_captures": "Binabantayan ang mga folder ng screenshot at recording mo",
   "plugins.access.shelf_pile": "Binabasa ang mga file na inilagay mo sa Shelf",
   "plugins.access.write_selection": "Binabago ang mga file na pinili mo",

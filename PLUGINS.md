@@ -144,7 +144,7 @@ For the Settings row, Filefinder uses the first string-valued block glyph it fin
 GPUI's Settings glyph names are:
 
 ```text
-shelf localsend tailscale dropbox maximize image film list download plus
+localsend maximize image film list download plus
 plug chevron-right folder file
 ```
 
@@ -175,9 +175,6 @@ File actions receive only the selection captured when their menu opens. Discover
 | `network` | Using the network. |
 | `notify` | Showing notifications. |
 | `exec:<program>` | Running the named program. Multiple entries become one Runs line. |
-| `shelf:pile` | Reading the files in the Shelf pile. |
-| `shelf:bar` | Showing the Shelf on the bar. |
-| `shelf:captures` | Collecting screenshots and recordings. |
 
 An unknown entry is shown in the sentence "Declares access to <entry>". It does not add capabilities.
 An `exec:` entry with no program name is not shown.
@@ -252,7 +249,6 @@ Each kind has a working example under [examples/plugins](examples/plugins), desc
 | `rail-section` | `railSection` object with `title` | A section after Filefinder's built-in rail sections. |
 | `place` | `place` object with `label` | A rail row for a local folder or plugin-owned listing. |
 | `previewer` | `previewer` object with `mime` and `output` | The preview column and Quick Look, through the thumbnail sandbox. |
-| `shelf` | `shelf` object with `omarchyPlugin` | The named Omarchy bar plugin's switch and generated Settings page. |
 
 Menu actions use an `id` and `label`. Optional `menus` contains `file`, `background`, or both; the default is `file`.
 `when.minItems` defaults to 1, `maxItems` defaults to 512, and both must be whole numbers from 0 through 512.
@@ -324,7 +320,7 @@ disabled or removed plugin is dropped from the list and from the keyboard until 
 
 ### Kind reference
 
-Each kind below except shelf has a complete working plugin under [examples/plugins](examples/plugins).
+Each kind below has a complete working plugin under [examples/plugins](examples/plugins).
 Its manifest is shown in full. The exchange after it shows, in order, each request Filefinder sends after `hello` and every line the example answers,
 including progress. The repository documentation test runs every exchange against the example's own executable and
 compares each answer, and it loads each example through Filefinder's real plugin runtime. `/home/me/notes.txt` holds the
@@ -381,7 +377,7 @@ A row appears in the file menu, the background menu, or both, while the selectio
 opened in, is sent only when the manifest declares the `folder` access. An entry's `glyph` names the row's mark: `hash`
 or one of the file menu's own marks (`app-window archive archive-out check checkmark chevron-right clipboard code
 columns contrast copy copy-x download drive eject eye eye-off file file-plus file-text folder folder-open folder-plus
-globe image images info key lock minus network play plus printer rename scissors server shelf sliders sort star symlink
+globe image images info key lock minus network play plus printer rename scissors server sliders sort star symlink
 tag terminal trash type undo bot x zap cloud-upload`). It defaults to `code`, and any other name draws no mark.
 This example asks for the expected checksum in Filefinder's input card, described above.
 
@@ -532,30 +528,10 @@ files.
 {"op":"preview","text":"photos\n2 files, 511 bytes\n\nlake.png  412 bytes\nnotes.txt  99 bytes"}
 ```
 
-#### shelf
-
-A shelf plugin names an Omarchy bar plugin in `shelf.omarchyPlugin`: ASCII letters, digits, `.`, `_` and `-`, not
-starting with `-`. Enabling or disabling the Filefinder plugin runs `omarchy plugin enable` or `omarchy plugin disable` with
-that name, with a five second limit. If that command fails, the switch still changes and the plugin is listed as
-failed with `plugins.invalid.start`. Removing an enabled shelf plugin runs the disable command first, and remove
-refuses when it fails. Settings shows the plugin's generated page.
-
-The Add to Shelf menu row appears while any shelf plugin is on and ready, the built-in Shelf or one you added. Its
-files go to the first of them in the plugin list, which puts the built-in Shelf first when both are on. A shelf plugin
-receives `{"op":"shelf","action":"add","paths":[...]}` from that row. It answers `done`, or `error` with a message that
-Filefinder shows as the notice. There is no repository example for this kind, because enabling it changes the user's Omarchy
-bar.
-
-```json manifest=shelf.json
-{"schemaVersion": 1,"id":"example.pile","name":"Pile","version":"1.0.0","author":"Me","license":"MIT",
-"description":"Switches a bar pile.","kinds":["shelf"],"entryPoints":{"run":"bin/run"},
-"shelf":{"omarchyPlugin":"pile"},"access":[]}
-```
-
 ### Run an action from outside
 
 `filefinder --action <id>` runs one action in a running Filefinder window, the same way a key or a menu row runs it.
-Scripts, launchers and Omarchy shell plugins use it. It sends one request over the window's existing IPC socket,
+Scripts, launchers and keybindings use it. It sends one request over the window's existing IPC socket,
 and it never starts Filefinder: with no window running it fails with status `5`.
 
 ```sh action
@@ -645,7 +621,6 @@ The plugin stays failed until it is disabled and enabled again, or updated.
 | `list` | `place` | `list` with an `entries` array. |
 | `copy`, `move`, `rename`, `delete` | `place` | `done` or `error`. |
 | `preview` | `previewer` | `preview` with plain `text` or the fixed `/out/preview.png` output. |
-| `shelf` | `shelf` | `done` or `error`. Sent only as described under shelf above. |
 | `settings` | Any kind | `done` or `error`. |
 
 Operations ending in `done` may first send progress:
@@ -742,17 +717,15 @@ filefinder plugin remove example.hello
 
 Disable clears a remembered startup failure in that process.
 Remove deletes only the installed plugin folder, its source record and saved plugin state.
-For an enabled shelf plugin, it first runs the Omarchy disable command described under shelf.
 It does not delete the original source folder or run an uninstall hook.
 GPUI asks for confirmation before Remove; the CLI removes immediately.
 
 ### Built-ins and restarts
 
-Shelf, LocalSend, Tailscale and Dropbox ship inside Filefinder and update with the package.
-Their reserved ids start with `filefinder.`. Their switches appear in Settings > Plugins.
-They cannot be removed or updated with the plugin verbs.
-Shelf is off by default; the other three are on by default and depend on their installed applications or accounts.
-Shelf uses the `shelf.enabled` setting rather than a separate `plugins` switch.
+LocalSend ships inside filefinder and updates with the package.
+Its reserved id starts with `filefinder.`. Its switch appears in Settings > Plugins.
+It cannot be removed or updated with the plugin verbs. It is on by default and shows its row only while
+`localsend-cli` is installed.
 
 Enable restarts the supervised session and checks readiness when no validation failure prevents it.
 Updating an enabled Git plugin stops the old session before rereading and checking the new one.
@@ -875,7 +848,7 @@ cargo test -p filefinder --test plugins_doc --test plugins_doc_kinds --test plug
 
 `plugins_doc` checks every marked manifest with the real validator, every documented refusal key against the English
 catalog, the quick start executable and the `filefinder --action` lines. `plugins_doc_kinds` checks that each kind's
-manifest, shelf aside, matches its example under `examples/plugins`, runs each exchange against the example's
+manifest matches its example under `examples/plugins`, runs each exchange against the example's
 executable and the protocol checks, and adds, enables and runs each example through Filefinder's plugin runtime. `plugins_keys_doc` checks the
 `keys.toml` example.
 

@@ -509,7 +509,6 @@
   "plugins.access.exec": "运行 %1",
   "plugins.access.other": "声明访问 %1",
   "plugins.access.shelf_pile": "读取你放到暂存架上的文件",
-  "plugins.access.shelf_bar": "将暂存架添加到 Omarchy 栏",
   "plugins.access.shelf_captures": "监视你的截图和录屏文件夹",
   "plugins.source.heading": "来源",
   "plugins.source.from": "安装来源",

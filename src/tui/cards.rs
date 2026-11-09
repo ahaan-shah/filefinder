@@ -40,7 +40,6 @@ pub fn refresh_locale(m: &mut Model) {
     crate::tui::convert::refresh_locale(m);
     crate::tui::combine::refresh_locale(m);
     crate::tui::jobstatus::refresh_locale(m);
-    m.taildrop.refresh_locale(&m.i18n);
     if let Some((id, source)) = &m.menu_view.properties_source {
         if *id == m.action_id && m.properties.as_ref().is_some_and(|facts| !facts.is_empty()) {
             m.properties = Some(properties(source, &m.i18n));

@@ -89,7 +89,6 @@ fn pl2_cancel_and_backend_death_erase_draft_secrets_and_ignore_completion() {
     d.backend_died();
     assert!(d.password.is_empty());
     assert!(!d.busy());
-    assert!(d.provider_check.is_none());
 }
 
 #[test]
@@ -130,16 +129,12 @@ fn pl2_invalid_form_and_missing_password_do_no_work() {
 fn pl2_opening_and_closing_ask_for_no_hosts_and_the_card_takes_no_list() {
     let mut d = Dialog::default();
     let opened = d.open();
-    let id = d.provider_check.unwrap();
-    assert!(
-        matches!(opened.as_slice(), [Effect::CheckDropbox(check)] if *check == id),
-        "opening sends the provider check alone"
-    );
+    assert!(opened.is_empty(), "opening sends nothing");
     d.step(false);
     assert_eq!(d.focus, Focus::Port, "Tab walks the fields, never a list");
     let closed = d.close();
     assert!(
-        matches!(closed.as_slice(), [Effect::CancelDropbox(cancel), Effect::Closed] if *cancel == id),
+        matches!(closed.as_slice(), [Effect::Closed]),
         "closing sends no discovery stop"
     );
 }
@@ -311,7 +306,6 @@ fn pl2_real_entity_and_element_draw_all_protocols(cx: &mut gpui::TestAppContext)
     });
     handle
         .update(cx, |v, w, cx| {
-            v.model.dropbox_installed = true;
             v.open(w, cx);
         })
         .unwrap();
