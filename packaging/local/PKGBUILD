@@ -51,13 +51,11 @@ depends=(
 makedepends=('cargo' 'git' 'pkgconf')
 optdepends=(
   '7zip: 7z archive support'
-  'dropbox-cli: Dropbox browsing and share links'
   'ffmpeg: media metadata previews'
   'ffmpegthumbnailer: video thumbnails'
   'imagemagick: image conversion'
   'libarchive: archive listing and extraction'
   'libreoffice: office document previews'
-  'tailscale: Taildrop sharing'
   'zoxide: frecent folders in the folder jump of the path bar'
 )
 options=('!debug' '!lto')
