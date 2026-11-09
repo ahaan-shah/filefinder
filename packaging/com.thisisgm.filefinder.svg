@@ -1,12 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#32302f"/><stop offset="1" stop-color="#1d2021"/></linearGradient>
-    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec0b4"/><stop offset="1" stop-color="#6a9c91"/></linearGradient>
-    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8a80"/><stop offset="1" stop-color="#4e7369"/></linearGradient>
-  </defs>
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
-  <path d="M44 84a16 16 0 0 1 16-16h40a12 12 0 0 1 8.5 3.5L122 85h74a16 16 0 0 1 16 16v8H44z" fill="url(#back)"/>
-  <rect x="44" y="98" width="168" height="108" rx="16" fill="url(#fold)"/>
-  <circle cx="160" cy="160" r="34" fill="#eaf4f0" fill-opacity="0.28" stroke="#d8a657" stroke-width="13"/>
-  <path d="M184.5 184.5L210 210" stroke="#d8a657" stroke-width="16" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24">
+  <!-- The Material folder the file list draws, in the palette's blue. -->
+  <path fill="#81a1c1" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
 </svg>

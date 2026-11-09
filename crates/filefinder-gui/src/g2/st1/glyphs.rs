@@ -214,7 +214,7 @@ pub fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
         ),
         "shelf" => (
             "filefinder-st1:shelf",
-            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.6a1 1 0 0 1 .7.3L11 6h8a2 2 0 0 1 2 2v2.5"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="M19 18l2.5 2.5"/></svg>"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>"##,
         ),
         "sidebar" => (
             "filefinder-st1:sidebar",
@@ -266,7 +266,7 @@ pub fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
         ),
         "filefinder" => (
             "filefinder-st1:filefinder",
-            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.6a1 1 0 0 1 .7.3L11 6h8a2 2 0 0 1 2 2v2.5"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="M19 18l2.5 2.5"/></svg>"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>"##,
         ),
         "hyprland" => (
             "filefinder-st1:hyprland",
