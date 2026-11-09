@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: arch
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Toolchain and build deps
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git rustup shellcheck pkgconf \
+            fontconfig gdk-pixbuf2 glib2 libxcb libxkbcommon libxkbcommon-x11 wayland \
+            libglvnd vulkan-icd-loader mpv poppler-glib libheif
+          rustup default stable
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      # Many upstream Flea tests still assume Omarchy, so CI type-checks rather than running the suite.
+      - run: cargo check --workspace --all-targets --locked
+      - name: Shellcheck installer
+        run: shellcheck -S warning install.sh scripts/*.sh
