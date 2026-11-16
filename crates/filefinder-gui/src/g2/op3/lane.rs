@@ -15,7 +15,10 @@ pub fn run(argv: &[String]) -> Exit {
     let Some((program, args)) = argv.split_first() else {
         return (None, String::new());
     };
-    match Command::new(program)
+    let mut command = Command::new(program);
+    // The launcher's Vulkan filter may hide a sleeping dGPU, which the launched program may want.
+    filefinder::vkexclusion::drop_exclusion(&mut command);
+    match command
         .args(args)
         .stdin(Stdio::null())
         .stderr(Stdio::null())

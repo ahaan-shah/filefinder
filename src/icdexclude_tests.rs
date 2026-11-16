@@ -1,5 +1,6 @@
 use super::manifests::MAX_MANIFESTS;
 use super::*;
+use std::ffi::OsStr;
 use crate::backend::testdir::TestDir;
 
 pub(super) const NVIDIA: &str = "{\"ICD\":{\"library_path\":\"libGLX_nvidia.so.0\"}}\n";
@@ -229,4 +230,46 @@ fn decide_redecides_a_filter_its_marker_names() {
     let (_t, pairs, pci, drm, roots) = decide_setup("icdexclude-decide-stale", &[("VK_LOADER_DRIVERS_DISABLE", "stale_icd.json"), ("FILEFINDER_VK_DISABLE", "stale_icd.json")]);
     let answer = decide_answer(&pairs, &pci, &drm, &roots);
     assert!(answer.as_ref().is_some_and(|filter| filter.contains("probe_nvidia_icd.json")), "{answer:?}");
+}
+
+fn runtime_status(pci: &Path, slot: &str, status: &str) {
+    let dir = pci.join(slot).join("power");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("runtime_status"), format!("{status}\n")).unwrap();
+}
+
+// The hybrid laptop: a Raptor Lake iGPU beside an RTX 3050 that runtime PM has put to sleep.
+fn hybrid_box(t: &TestDir, nvidia_status: &str) -> (PathBuf, PathBuf, PathBuf) {
+    let (pci, drm, icd) = (t.dir("pci"), t.dir("drm"), t.dir("icd"));
+    pci_device(&pci, "0000:00:02.0", 0x030000, 0x8086, 0xa7a0);
+    pci_device(&pci, "0000:01:00.0", 0x030000, 0x10de, 0x25ac);
+    runtime_status(&pci, "0000:00:02.0", "active");
+    runtime_status(&pci, "0000:01:00.0", nvidia_status);
+    drm_card(&drm, "card0", "pci", Some(0x8086), Some(0xa7a0));
+    drm_card(&drm, "card1", "pci", Some(0x10de), Some(0x25ac));
+    std::fs::write(icd.join("nvidia_icd.json"), NVIDIA).unwrap();
+    std::fs::write(icd.join("intel_icd.x86_64.json"), INTEL).unwrap();
+    (pci, drm, icd)
+}
+
+// Loading NVIDIA's ICD wakes a suspended dGPU, seconds before the first frame; an awake one may be driving a display.
+#[test]
+fn a_sleeping_nvidia_dgpu_beside_another_gpu_loses_its_driver() {
+    let t = TestDir::new("icdexclude-hybrid-asleep");
+    let (pci, drm, icd) = hybrid_box(&t, "suspended");
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd]), vec!["nvidia_icd.json"]);
+    let t = TestDir::new("icdexclude-hybrid-awake");
+    let (pci, drm, icd) = hybrid_box(&t, "active");
+    assert!(absent_vendor_manifests(&pci, &drm, &[icd]).is_empty(), "an awake dGPU may be the display GPU");
+}
+
+#[test]
+fn a_sleeping_nvidia_gpu_alone_keeps_its_driver() {
+    let t = TestDir::new("icdexclude-nvidia-only");
+    let (pci, drm, icd) = (t.dir("pci"), t.dir("drm"), t.dir("icd"));
+    pci_device(&pci, "0000:01:00.0", 0x030000, 0x10de, 0x25ac);
+    runtime_status(&pci, "0000:01:00.0", "suspended");
+    drm_card(&drm, "card0", "pci", Some(0x10de), Some(0x25ac));
+    std::fs::write(icd.join("nvidia_icd.json"), NVIDIA).unwrap();
+    assert!(absent_vendor_manifests(&pci, &drm, &[icd]).is_empty());
 }

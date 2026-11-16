@@ -13,6 +13,7 @@ pub mod ui_logic_pv1;
 pub mod uischema;
 pub mod uistate;
 pub mod uistore;
+pub mod vkexclusion;
 // The library's state store checks only the ui shape; the binary reads every other document.
 #[allow(dead_code)]
 mod persistdoc;

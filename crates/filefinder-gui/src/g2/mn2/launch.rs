@@ -30,7 +30,10 @@ pub fn launch_argv(argv: &[String], folder: &Path) -> io::Result<Child> {
     let Some((program, args)) = argv.split_first() else {
         return Err(io::Error::other("no program to launch"));
     };
-    Command::new(program)
+    let mut command = Command::new(program);
+    // The launcher's Vulkan filter may hide a sleeping dGPU, which the launched program may want.
+    filefinder::vkexclusion::drop_exclusion(&mut command);
+    command
         .args(args)
         .current_dir(folder)
         .stdin(Stdio::null())

@@ -1,18 +1,16 @@
 // A Vulkan driver for a GPU vendor this box does not hold is disabled before the probe and before qs.
 use crate::vulkan::{is_card, is_hasvk_intel, is_render_node, parse_hex_id, PCI_VENDOR_NVIDIA};
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 // The manifest inventory lives in its own file, read here and by the probe cache's key.
 #[path = "icdmanifests.rs"]
 pub(crate) mod manifests;
 use manifests::{manifests_in, Manifest};
 
-// The loader's own filter: comma-separated, case-insensitive globs over manifest file names, read at vkCreateInstance.
-const DISABLE: &str = "VK_LOADER_DRIVERS_DISABLE";
-// Holds the exact filter Filefinder wrote, so a filter that differs from it is the operator's even when the marker leaked.
-pub const MARKER: &str = "FILEFINDER_VK_DISABLE";
+// The filter's names and its child hand-off live in the library, so the GUI's own spawns drop it too.
+pub use filefinder::vkexclusion::{drop_exclusion, MARKER};
+use filefinder::vkexclusion::{owned, DISABLE};
 // Each of these is the operator choosing drivers, which a launch never second-guesses.
 const OPERATOR_CHOICES: [&str; 5] = ["VK_DRIVER_FILES", "VK_ICD_FILENAMES", "VK_ADD_DRIVER_FILES", "VK_LOADER_DRIVERS_SELECT", DISABLE];
 // A loader settings file can add drivers or choose them outright, so its presence is an operator choice too.
@@ -56,22 +54,6 @@ pub(crate) fn decide_exclusion(var: impl Fn(&str) -> Option<OsString>, pci: &Pat
     (!names.is_empty()).then(|| names.join(","))
 }
 
-// Undo this launcher's exclusion for a child, leaving an operator's own filter untouched.
-pub fn drop_exclusion(command: &mut Command) {
-    let marker = std::env::var_os(MARKER);
-    if owned(std::env::var_os(DISABLE).as_deref(), marker.as_deref()) {
-        command.env_remove(DISABLE);
-    }
-    if marker.is_some() {
-        command.env_remove(MARKER);
-    }
-}
-
-// Sample input: filter "nvidia_icd.json" beside marker "nvidia_icd.json" is Filefinder's; beside "1" or nothing it is the operator's.
-fn owned(filter: Option<&OsStr>, marker: Option<&OsStr>) -> bool {
-    matches!((filter, marker), (Some(filter), Some(marker)) if !marker.is_empty() && filter == marker)
-}
-
 // Empty is absent, the rule QSG_RHI_BACKEND and the pin's loader variables already follow.
 fn operator_chose_drivers(var: impl Fn(&str) -> Option<OsString>) -> bool {
     OPERATOR_CHOICES.iter().any(|name| var(name).is_some_and(|value| !value.is_empty()))
@@ -101,13 +83,44 @@ pub(crate) fn xdg_roots(var: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> 
 
 // Split from exclude_absent_vendors so a test can drive it against a fake sysfs and fake manifest directories.
 fn absent_vendor_manifests(pci: &Path, drm: &Path, dirs: &[PathBuf]) -> Vec<String> {
-    let Some(present) = present_devices(pci, drm) else {
+    let Some(mut present) = present_devices(pci, drm) else {
         return Vec::new();
     };
+    // Loading NVIDIA's driver powers a runtime-suspended dGPU back up, seconds of launch on a hybrid laptop for a GPU the window never draws on.
+    if nvidia_asleep(pci) {
+        present.retain(|(vendor, _)| *vendor != PCI_VENDOR_NVIDIA);
+    }
     let Some(manifests) = manifests_in(dirs) else {
         return Vec::new();
     };
     excluded(&manifests, &present)
+}
+
+// True when every NVIDIA display device is runtime-suspended and another vendor's GPU is here to draw on.
+// A suspended GPU scans out no display, so the compositor and this window are on the other one; reading the status wakes nothing.
+// Sample input: /sys/bus/pci/devices/0000:01:00.0 with vendor 0x10de and power/runtime_status "suspended", beside an Intel 0000:00:02.0.
+fn nvidia_asleep(pci: &Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(pci) else { return false };
+    let (mut nvidia, mut other) = (false, false);
+    for entry in entries.flatten() {
+        let device = entry.path();
+        let read = |name: &str| std::fs::read_to_string(device.join(name)).ok().and_then(|raw| parse_hex_id(&raw));
+        if !read("class").is_some_and(|class| class >> PCI_CLASS_SHIFT == PCI_CLASS_DISPLAY) {
+            continue;
+        }
+        match read("vendor") {
+            Some(PCI_VENDOR_NVIDIA) => {
+                let status = std::fs::read_to_string(device.join("power/runtime_status")).unwrap_or_default();
+                if status.trim() != "suspended" {
+                    return false;
+                }
+                nvidia = true;
+            }
+            Some(_) => other = true,
+            None => return false,
+        }
+    }
+    nvidia && other
 }
 
 // Every display device as (vendor, device), or None when the box holds a GPU this cannot name, so nothing is excluded.

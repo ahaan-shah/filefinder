@@ -219,6 +219,8 @@ fn run(mut job: Job, control: &Control, send: &Sender<Event>) {
         return;
     };
     let mut command = Command::new(program);
+    // The launcher's Vulkan filter may hide a sleeping dGPU, which the launched program may want.
+    filefinder::vkexclusion::drop_exclusion(&mut command);
     command
         .args(args)
         .envs(job.env.iter().map(|(k, v)| (k, v)))
