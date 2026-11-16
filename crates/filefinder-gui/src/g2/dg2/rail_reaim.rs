@@ -15,7 +15,7 @@ impl Shell {
         let aimed = match drags.aims.get(&key) {
             Some(aim) => match aim.spot {
                 Spot::Rail(row) => Some((row, aim.side, aim.place.clone())),
-                Spot::Row(_) | Spot::Tab(_) => return,
+                Spot::Row(_) | Spot::Tab(_) | Spot::Places(_) => return,
             },
             None => None,
         };

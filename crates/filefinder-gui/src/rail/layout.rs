@@ -234,6 +234,7 @@ impl RailElement {
             &mut cache,
         );
         let (dx, dy) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
+        laid.origin = (dx, dy);
         for header in &mut laid.headers {
             header.rect.x += dx;
             header.rect.y += dy;

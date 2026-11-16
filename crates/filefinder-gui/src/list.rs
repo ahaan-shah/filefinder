@@ -75,10 +75,10 @@ pub const GREY_CURSOR: f32 = 0.18;
 pub const TRACK: f32 = 0.06;
 // The cursor rung is accent 18%, a match run accent 14%, and a cut row draws at Omarchy's disabled opacity.
 pub const CURSOR_WASH: f32 = 0.18;
+// One selection plate for every chosen row, the cursor's included, so a Ctrl or Shift selection reads as one even band.
+pub const SELECT_WASH: f32 = 0.32;
 pub const MATCH_WASH: f32 = 0.14;
 pub const CUT_DIM: f32 = 0.55;
-// Omarchy's selection plate is the foreground at 0.35, which the theme tokens ease per palette for 4.5:1 text.
-pub(crate) const MARK_FILL: f32 = 0.35;
 
 /// What the pane's focus, selection and pointer owners say about its rows this frame; the list only reads it.
 #[derive(Clone, Debug, Default)]

@@ -20,7 +20,7 @@ pub(super) fn inks(colors: &ThemeColors, alpha: u8) -> [Hsla; 12] {
     let washes = [
         colors.foreground.alpha(0.),
         colors.accent.alpha(crate::list::CURSOR_WASH as f64),
-        colors.foreground.alpha(crate::list::MARK_FILL as f64),
+        colors.accent.alpha(crate::list::SELECT_WASH as f64),
     ];
     // Text is tested against the actual glass plus the existing cursor/selection washes.
     for ink in [

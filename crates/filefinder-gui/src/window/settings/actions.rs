@@ -191,6 +191,39 @@ impl Shell {
         self.settings_favourite(operation, window, cx);
     }
 
+    /// Folders dropped onto Places join the favourites together, before favourite `at` or at the end.
+    pub(crate) fn add_favourites(
+        &mut self,
+        paths: &[String],
+        at: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let records = paths
+            .iter()
+            .map(|path| {
+                let label = path
+                    .trim_end_matches('/')
+                    .rsplit('/')
+                    .next()
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("/");
+                Json::Obj(vec![
+                    ("path".into(), Json::Str(path.clone())),
+                    ("label".into(), Json::Str(label.into())),
+                ])
+            })
+            .collect();
+        let mut fields = vec![
+            ("op".into(), Json::Str("add".into())),
+            ("records".into(), Json::Arr(records)),
+        ];
+        if let Some(at) = at {
+            fields.push(("at".into(), Json::Num(at.to_string())));
+        }
+        self.settings_favourite(Json::Obj(fields), window, cx);
+    }
+
     pub(super) fn move_settings_favourite(
         &mut self,
         from: usize,

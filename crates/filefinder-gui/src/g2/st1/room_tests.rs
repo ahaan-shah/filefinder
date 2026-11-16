@@ -31,16 +31,18 @@ fn action(value: &str) -> Row {
 #[test]
 fn i50_fit_room_value_yields_to_the_longest_word() {
     let s = Scale::default();
+    // Rows carry no leading mark now, so a narrower pane sets the scene.
+    let pane = PANE - 40.;
     let word = width(&Text::data("Spalten"));
     // A value as wide as its whole share would leave the label less than its one word.
     let long = action(&"x".repeat(60));
-    assert!(control_room(&long, false, PANE, s, 0., width, width).label < word);
-    let room = control_room(&long, false, PANE, s, word, width, width);
+    assert!(control_room(&long, false, pane, s, 0., width, width).label < word);
+    let room = control_room(&long, false, pane, s, word, width, width);
     assert!(room.label >= word, "{room:?} cuts the word {word}px");
-    assert!(room.value < width(&long.value).min(PANE * VALUE_SHARE));
+    assert!(room.value < width(&long.value).min(pane * VALUE_SHARE));
     // A short value keeps its whole width, and the label takes the rest.
     let short = action("Name");
-    let room = control_room(&short, false, PANE, s, word, width, width);
+    let room = control_room(&short, false, pane, s, word, width, width);
     assert!(room.value >= width(&short.value));
     assert!(room.label > word);
     // A caption yields the same way.
@@ -48,7 +50,7 @@ fn i50_fit_room_value_yields_to_the_longest_word() {
         caption: Text::data("y".repeat(60)),
         ..action("Name")
     };
-    let room = control_room(&captioned, false, PANE, s, word, width, width);
+    let room = control_room(&captioned, false, pane, s, word, width, width);
     assert!(room.label >= word, "{room:?} cuts the word {word}px");
 }
 

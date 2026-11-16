@@ -15,7 +15,6 @@ pub const HAIR: f32 = 0.12;
 pub const HOVER: f32 = 0.08;
 pub const SELECTION: f32 = 0.18;
 pub const WASH: f32 = 0.18;
-pub const MARKED: f32 = 0.35;
 pub const CUT: f32 = 0.55;
 pub const EDGE: f32 = 2.;
 /// Theme.clipMarkSize: the clip mark is 12 px square in its reserved strip.
@@ -132,9 +131,9 @@ impl Focus {
                 Some(palette.accent.opacity(WASH))
             }
             _ if cursor && self.grey => Some(palette.foreground.opacity(SELECTION)),
-            _ if cursor => Some(palette.accent.opacity(WASH)),
+            _ if cursor => Some(palette.accent.opacity(crate::list::SELECT_WASH)),
             _ if active && self.selected.binary_search(&index).is_ok() => {
-                Some(palette.foreground.opacity(MARKED))
+                Some(palette.accent.opacity(crate::list::SELECT_WASH))
             }
             _ if lifted || self.hover == Some((slot, index)) => {
                 Some(palette.foreground.opacity(HOVER))

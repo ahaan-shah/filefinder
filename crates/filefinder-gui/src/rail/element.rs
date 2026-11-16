@@ -227,7 +227,12 @@ impl Element for RailElement {
                 }
             }
             // Sidebar.qml's reorder bar: Theme.accentEdge hairlines over the boundary, one in the row above.
-            if let Some((at, below)) = model.reorder.and_then(|held| held.boundary()) {
+            // Folders dropped onto Places draw the same bar where they will join the favourites.
+            if let Some((at, below)) = model
+                .reorder
+                .and_then(|held| held.boundary())
+                .or(model.add_bar)
+            {
                 if let Some(row) = laid.row(at) {
                     let hairline = crate::list::Metrics::for_typeface(&self.typeface).hairline;
                     let y = row.rect.y + if below { row.rect.height } else { 0. } - hairline;

@@ -57,7 +57,7 @@ fn ey159_reverse_tab_enters_chrome_before_rail(cx: &mut TestAppContext) {
     key(cx, handle, "shift-tab");
     assert_eq!(
         call(cx, handle, "focusStop"),
-        Reply::value("chrome:sliders")
+        Reply::value("chrome:settings")
     );
     edit(cx, handle, |shell, _, cx| {
         assert!(

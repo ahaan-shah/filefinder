@@ -1,12 +1,11 @@
 use super::{
     geometry::{self as g, PAD_X},
-    marks::{mark, washed},
+    marks::mark,
     seams::{Ink, Request},
     view::SettingsView,
 };
 use crate::g2::fb1::caption::caseless;
 use filefinder::ui_logic_st1::{
-    caps,
     rows::{Kind, Row},
 };
 use gpui::{
@@ -18,25 +17,27 @@ impl SettingsView {
     /// The head: the title's sliders mark in its own ink, the pane's name, esc and the close mark.
     pub(super) fn head(&self, ink: &Ink, cx: &mut Context<Self>) -> Div {
         let s = self.panel.scale;
+        // Spotsie's page head: the gear, a large semibold title, and a round close button.
         div()
             .h(px(s.head))
             .flex_none()
             .flex()
             .items_center()
-            .gap(px(s.of(g::GAP)))
-            .px(px(s.of(PAD_X)))
+            .gap(px(s.of(10.)))
+            .pl(px(s.of(PAD_X) + s.of(10.)))
+            .pr(px(s.of(10.)))
             .border_b_1()
-            .border_color(ink.rule)
-            .text_size(self.typeface.caption)
+            .border_color(ink.card_frame)
             .text_color(ink.foreground)
-            .child(mark("sliders", s.of(16.), ink.foreground))
+            .child(mark("settings", s.of(18.), ink.foreground))
             .child(
                 // The probe boxes the title text itself, so its centre is the drawn title's, not the head row's.
                 div().flex_1().flex().child(
                     self.probe.attach(
                         div()
                             .flex_none()
-                            .font_weight(FontWeight::BOLD)
+                            .text_size(self.typeface.body)
+                            .font_weight(FontWeight::SEMIBOLD)
                             .whitespace_nowrap()
                             .child(SharedString::from(
                                 self.plugins
@@ -53,16 +54,17 @@ impl SettingsView {
                     ),
                 ),
             )
-            .child(div().text_color(ink.muted).child("esc"))
             .child(
                 div()
                     .id("settings-close")
-                    .size(px(24.))
+                    .size(px(s.of(30.)))
                     .flex()
                     .items_center()
                     .justify_center()
+                    .rounded_full()
                     .cursor_pointer()
-                    .child(mark("x", s.of(16.), ink.foreground))
+                    .hover(|close| close.bg(ink.hover))
+                    .child(mark("x", s.of(15.), ink.muted))
                     .on_click(cx.listener(|view, _, _, cx| {
                         view.panel.requests.push(Request::Close);
                         view.flush(cx);
@@ -78,21 +80,10 @@ impl SettingsView {
             f32::from(self.typeface.caption) * 0.14
         }
     }
-
-    /// A heading in the capitals its language writes, spaced as the boards space it; a typed run keeps its wash.
-    pub(super) fn heading(
-        &self,
-        label: &str,
-        run: Option<(usize, usize)>,
-        lifted: bool,
-        ink: &Ink,
-    ) -> Div {
-        let (text, run) = heading_text(label, run, self.panel.catalog.language());
-        washed(&text, run, lifted, ink.wash14, self.heading_spacing())
-    }
 }
 
 /// A heading as its language writes it, with its typed run in characters: capitals, or in a caseless language the plain string, even where a string falls back to English.
+#[cfg(test)]
 pub(super) fn heading_text(
     label: &str,
     run: Option<(usize, usize)>,
@@ -101,7 +92,7 @@ pub(super) fn heading_text(
     if caseless(language) {
         return (label.to_owned(), run);
     }
-    let upper = |text: &str| caps::heading(text, language);
+    let upper = |text: &str| filefinder::ui_logic_st1::caps::heading(text, language);
     let Some((start, length)) = run else {
         return (upper(label), None);
     };

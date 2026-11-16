@@ -201,7 +201,7 @@ fn gcomp_batch6_toolbar_uses_the_real_u11_settings_and_folder_view_owner() {
         );
     });
     frame(&mut cx, handle);
-    for glyph in ["columns", "sliders"] {
+    for glyph in ["columns", "settings"] {
         let at = edit(&mut cx, handle, |shell, window, cx| {
             let (answer, receive) = std::sync::mpsc::sync_channel(1);
             shell.ipc(

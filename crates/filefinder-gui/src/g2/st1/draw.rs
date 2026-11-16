@@ -143,25 +143,89 @@ impl Rows<'_> {
             .child(StyledText::new(text).with_highlights(runs))
     }
 
+    /// The pane's lines, each section gathered into one Spotsie card: its title inside, its rows in order, the footer outside.
     pub fn draw(&self, lines: &[Line<'_>], cx: &mut Context<SettingsView>) -> Vec<AnyElement> {
-        lines
-            .iter()
-            .enumerate()
-            .map(|(at, line)| self.line(line, at, cx))
-            .collect()
+        let footer = |line: &Line<'_>| line.row.kind == Kind::Hint && line.row.footer;
+        let s = self.s();
+        let ink = self.ink;
+        let radius = self.px(g::CARD_RADIUS);
+        let mut out = Vec::new();
+        let mut card: Vec<AnyElement> = Vec::new();
+        let mut card_gap = 0.;
+        let close = |rows: &mut Vec<AnyElement>, gap: f32, pad: f32, out: &mut Vec<AnyElement>| {
+            if rows.is_empty() {
+                return;
+            }
+            out.push(
+                div()
+                    .flex_none()
+                    .mt(px(gap))
+                    .flex()
+                    .flex_col()
+                    .px(self.px(g::ROW_INSET))
+                    .pb(px((pad - 2. * g::BORDER).max(0.)))
+                    .bg(ink.card)
+                    .border_1()
+                    .border_color(ink.card_frame)
+                    .rounded(radius)
+                    .children(std::mem::take(rows))
+                    .into_any_element(),
+            );
+        };
+        for (at, line) in lines.iter().enumerate() {
+            let row = line.row;
+            let height = self.heights.get(at).copied().unwrap_or(s.row);
+            if footer(line) {
+                close(&mut card, card_gap, 0., &mut out);
+                out.push(self.line(line, at, height, cx));
+                continue;
+            }
+            // A card's heading row holds the gap above the card; its last row, the card's bottom padding.
+            let gap = if row.kind == Kind::Group {
+                if at == 0 {
+                    s.of(4.)
+                } else {
+                    s.of(g::CARD_GAP)
+                }
+            } else {
+                0.
+            };
+            if row.kind == Kind::Group {
+                close(&mut card, card_gap, 0., &mut out);
+                card_gap = gap;
+            }
+            let closes = lines
+                .get(at + 1)
+                .is_none_or(|next| next.row.kind == Kind::Group || footer(next));
+            let pad = if closes { s.of(g::CARD_PAD_BOTTOM) } else { 0. };
+            card.push(self.line(line, at, (height - gap - pad).max(0.), cx));
+            if closes {
+                close(&mut card, card_gap, pad, &mut out);
+                card_gap = 0.;
+            }
+        }
+        close(&mut card, card_gap, 0., &mut out);
+        out
     }
 
-    fn line(&self, line: &Line<'_>, at: usize, cx: &mut Context<SettingsView>) -> AnyElement {
+    fn line(
+        &self,
+        line: &Line<'_>,
+        at: usize,
+        inner: f32,
+        cx: &mut Context<SettingsView>,
+    ) -> AnyElement {
         let row = line.row;
-        let height = self.heights.get(at).copied().unwrap_or(self.s().row);
+        let s = self.s();
         let greyed = !row.available || (row.kind == Kind::Check && row.inert);
         let base = super::probe::row_probe(self.view, &row.id)
             .id(("settings-line", at))
             .relative()
             .flex_none()
-            .h(px(height))
+            .h(px(inner))
+            .rounded(self.px(9.))
             .when(greyed, |line| line.opacity(0.55))
-            .when(line.lifted, |line| line.bg(self.ink.hover));
+            .when(line.lifted && row.kind != Kind::Group, |line| line.bg(self.ink.hover));
         let base = self.pointer(base, line, cx);
         match row.kind {
             Kind::Group => self.group(base, line, at == 0, cx),
@@ -170,7 +234,7 @@ impl Rows<'_> {
             Kind::KeyPreview => self.key_preview(base, row, line.keys_w),
             Kind::Hero => self.hero(base, row),
             Kind::Favourite => self.favourite(base, line, cx),
-            _ => self.control(base, line, height > self.s().row, cx),
+            _ => self.control(base, line, inner > s.row + s.of(g::ROW_AIR), cx),
         }
         .into_any_element()
     }
@@ -215,29 +279,26 @@ impl Rows<'_> {
                     .child(SharedString::from(row.value.resolve(catalog))),
             );
         }
-        let _ = cx;
+        let _ = (cx, first);
+        // Spotsie's card title: the section's name in sentence case, semibold, inside the card's top padding.
         base.flex()
             .flex_col()
-            .when(!first, |group| {
-                group.child(div().mt(self.px(14.)).h(px(1.)).bg(ink.rule))
-            })
+            .justify_end()
             .child(
                 div()
                     .flex()
                     .items_center()
                     .px(self.px(PAD_X))
-                    .pt(self.px(if first { 20. } else { 26. }))
-                    .pb(px(self.s().line(7.8)))
-                    .line_height(px(self.s().line(g::GROUP_LINE)))
-                    .text_size(self.view.typeface.caption)
-                    .text_color(ink.muted)
+                    .h(self.px(g::CARD_TITLE))
+                    .mb(self.px(g::CARD_TITLE_GAP))
+                    .text_color(ink.foreground)
                     .child(
-                        self.view
-                            .heading(&self.text(row), run, line.lifted, ink)
-                            .font_weight(FontWeight::BOLD),
+                        washed(&self.text(row), run, line.lifted, ink.wash14, 0.)
+                            .text_size(self.view.typeface.body)
+                            .font_weight(FontWeight::SEMIBOLD),
                     )
                     .child(div().flex_1())
-                    .child(end),
+                    .child(end.text_size(self.view.typeface.caption).text_color(ink.muted)),
             )
     }
 
@@ -324,31 +385,6 @@ impl Rows<'_> {
                     .text_size(self.view.typeface.caption)
                     .child(SharedString::from(row.value.resolve(catalog))),
             )
-    }
-
-    /// The mark slot every control row keeps, open where the board gives the row no mark.
-    fn slot(&self, row: &Row) -> Div {
-        let urgent = row.role == Role::Error;
-        let ink = if urgent {
-            self.ink.error
-        } else {
-            self.ink.muted_frame
-        };
-        let s = self.s();
-        let drawn = match (row.mark, row.glyph) {
-            ("", "") => None,
-            ("", glyph) => Some(mark(glyph, s.of(g::ROW_MARK), ink)),
-            ("filefinder", _) => Some(mark("filefinder", s.of(g::ROW_MARK), ink)),
-            (brand, _) => Some(mark(brand, s.of(g::BRAND_MARK), ink)),
-        };
-        div()
-            .w(self.px(MARK_SLOT))
-            .h(self.px(g::ROW_MARK))
-            .flex_none()
-            .flex()
-            .items_center()
-            .justify_center()
-            .children(drawn)
     }
 
     fn favourite(
@@ -515,7 +551,6 @@ impl Rows<'_> {
             .items_center()
             .gap(self.px(GAP))
             .px(self.px(PAD_X))
-            .child(self.slot(row))
             .child(
                 self.label(line, label_ink, wrapped)
                     .flex_1()

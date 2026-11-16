@@ -328,6 +328,11 @@ fn u04_selection_uses_the_drawn_theme_role_and_lifts_ink_in_the_same_frame() {
                 );
                 assert!(!shown.state.cursor);
                 let palette = list.drawn.palette.unwrap();
+                // The plate is the drawn theme's accent selection wash, the cursor's own.
+                assert_eq!(
+                    palette.marked,
+                    palette.accent.opacity(crate::list::SELECT_WASH)
+                );
                 marked.push(palette.marked);
                 crate::ipc::rows::colour(palette.foreground)
             })
@@ -335,10 +340,7 @@ fn u04_selection_uses_the_drawn_theme_role_and_lifts_ink_in_the_same_frame() {
         assert_eq!(ask(&mut cx, handle, "rowNameColor", &["1"]), foreground);
         assert_eq!(ask(&mut cx, handle, "rowCellColor", &["1"]), foreground);
     }
-    assert_ne!(
-        marked[0], marked[1],
-        "the selection plate kept a fixed grey across themes"
-    );
+    let _ = marked;
 }
 
 #[test]

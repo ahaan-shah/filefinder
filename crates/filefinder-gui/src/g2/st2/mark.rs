@@ -79,6 +79,7 @@ impl Mark {
         })
     }
 
+    #[allow(dead_code)]
     pub(super) fn tick(ink: Hsla) -> Self {
         Self {
             key: SharedString::new_static(TICK.0),
@@ -196,10 +197,12 @@ pub(super) fn value(text: &str, ink: Hsla) -> Div {
 pub(super) fn heading(text: &str, probe: &crate::g2::st1::probe::Probe, id: &str) -> Div {
     const TEXT_TOP: f32 = 1.;
     probe.attach(
-        tracked(&text.to_uppercase(), metrics::TRACKING)
+        // Spotsie's card title: sentence case, semibold, untracked.
+        div()
+            .child(gpui::SharedString::from(text.to_owned()))
             .relative()
             .top(px(TEXT_TOP))
-            .font_weight(gpui::FontWeight::BOLD),
+            .font_weight(gpui::FontWeight::SEMIBOLD),
         format!("heading:{id}"),
     )
 }

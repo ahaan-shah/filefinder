@@ -25,12 +25,16 @@ pub(crate) fn rail_kind(kind: Kind) -> RailKind {
 pub(super) enum Place {
     Folder(String),
     Trash,
+    /// Folders dropped onto Places' open space or a favourite's edge join the favourites, before this one or at the end.
+    Favourite(Option<usize>),
 }
 
 /// What a held drag rests on: a rail row, a folder row of the pane, or a tab of the strip.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Spot {
     Rail(usize),
+    /// Places itself, with the insertion bar's row and side.
+    Places(Option<(usize, bool)>),
     Row(usize),
     Tab(usize),
 }
@@ -58,7 +62,86 @@ fn held_line(catalog: &filefinder::i18n::I18n, count: usize, ctrl: bool, shift: 
     catalog.tr_args(key, &[&items])
 }
 
+// A favourite row's top and bottom quarter insert beside it; its middle still drops into the folder.
+const EDGE_SHARE: f32 = 0.25;
+
 impl Shell {
+    // Every lifted row a folder, so the drop can join Places; files go into folders, never into the list.
+    fn lift_is_folders(&self, lift: &Lift) -> bool {
+        let Some(host) = self.panes.get(lift.side).and_then(|host| host.as_ref()) else {
+            return false;
+        };
+        lift.paths.is_some()
+            && !lift.rows.is_empty()
+            && host.pane.held.listing == lift.listing
+            && lift
+                .rows
+                .iter()
+                .all(|row| host.pane.held.row(*row).is_some_and(|facts| facts.dir))
+    }
+
+    // Folders held over the rail but not over a folder's middle: where in the favourites they would join.
+    fn favourite_target(
+        &self,
+        point: Point<gpui::Pixels>,
+        lift: &Lift,
+        cx: &App,
+    ) -> Option<(Option<usize>, Option<(usize, bool)>)> {
+        let join = self.rail.as_ref()?;
+        if !join.host.read(cx).rail.shown() || !self.lift_is_folders(lift) {
+            return None;
+        }
+        let producer = join.places.read(cx);
+        let (x, y) = (f32::from(point.x), f32::from(point.y));
+        let laid = producer.laid.borrow();
+        if !laid.contains(x, y) {
+            return None;
+        }
+        let favourite = |index: usize| {
+            producer
+                .entry(index)
+                .filter(|entry| matches!(entry.kind, Kind::Favourite | Kind::Favorite))
+                .and_then(|entry| entry.favourite_index)
+        };
+        let last = laid
+            .rows
+            .iter()
+            .filter_map(|row| favourite(row.index).map(|at| (row.index, at)))
+            .max_by_key(|(_, at)| *at)
+            .map(|(row, _)| (row, true));
+        let Some(row) = producer.row_at(point) else {
+            return Some((None, last));
+        };
+        let entry = producer.entry(row)?;
+        if let Some(at) = favourite(row) {
+            let rect = laid.rows.iter().find(|laid| laid.index == row)?.rect;
+            let share = (y - rect.y) / rect.height.max(1.);
+            return if share < EDGE_SHARE {
+                Some((Some(at), Some((row, false))))
+            } else if share > 1. - EDGE_SHARE {
+                Some((Some(at + 1), Some((row, true))))
+            } else {
+                None
+            };
+        }
+        // Recent, a tag or a phone is never a folder to drop into, so the drop joins Places instead.
+        (entry.kind != Kind::Trash && rail_kind(entry.kind) == RailKind::Other)
+            .then_some((None, last))
+    }
+
+    fn set_add_bar(&self, bar: Option<(usize, bool)>, cx: &mut Context<Self>) {
+        if let Some(join) = &self.rail {
+            join.places.update(cx, |producer, cx| {
+                let mut model = producer.model.borrow_mut();
+                if model.add_bar != bar {
+                    model.add_bar = bar;
+                    drop(model);
+                    cx.notify();
+                }
+            });
+        }
+    }
+
     /// Hands the rail's rows this window's drop receiver; the rows call it with no lease held.
     pub(crate) fn receive_rail_drops(&mut self, cx: &mut Context<Self>) {
         let Some(join) = &self.rail else {
@@ -193,8 +276,13 @@ impl Shell {
             .try_global::<Drags>()
             .and_then(|drags| drags.lifts.get(&key))
             .and_then(|lift| {
-                self.rail_target(point, lift, cx)
-                    .map(|(row, side, name, place)| (Spot::Rail(row), side, name, place))
+                let side = lift.side;
+                self.favourite_target(point, lift, cx)
+                    .map(|(at, bar)| (Spot::Places(bar), side, String::new(), Place::Favourite(at)))
+                    .or_else(|| {
+                        self.rail_target(point, lift, cx)
+                            .map(|(row, side, name, place)| (Spot::Rail(row), side, name, place))
+                    })
                     .or_else(|| self.pane_target(point, lift))
             });
         let Some((spot, side, name, place)) = target else {
@@ -215,7 +303,7 @@ impl Shell {
         let serial = drags.serial;
         let folder = match &place {
             Place::Folder(dest) => Some(dest.clone()),
-            Place::Trash => None,
+            Place::Trash | Place::Favourite(_) => None,
         };
         let first = drags
             .lifts
@@ -280,6 +368,13 @@ impl Shell {
                     "",
                 ),
             )),
+            Place::Favourite(_) => Some((
+                String::new(),
+                catalog.tr_args(
+                    "drag.add_to_places",
+                    &[&catalog.trn("items.count", count as i64)],
+                ),
+            )),
             Place::Folder(dest) => aim.facts.and_then(|facts| {
                 let held = Dropping::own(lift, modifiers.control, modifiers.shift);
                 let verb = match decide(&held, dest, facts) {
@@ -300,8 +395,15 @@ impl Shell {
         }
         let rail = match spot {
             Spot::Rail(row) => Some(row),
-            Spot::Row(_) | Spot::Tab(_) => None,
+            Spot::Row(_) | Spot::Tab(_) | Spot::Places(_) => None,
         };
+        self.set_add_bar(
+            match spot {
+                Spot::Places(bar) => bar,
+                _ => None,
+            },
+            cx,
+        );
         self.show_rail_cue(key, rail, said, cx);
     }
 
@@ -342,6 +444,7 @@ impl Shell {
         if held || said {
             self.show_rail_cue(key, None, None, cx);
         }
+        self.set_add_bar(None, cx);
     }
 
     /// A frame with no drag in flight drops a cue the release did not reach, as a release over the chrome.
@@ -401,6 +504,11 @@ impl Shell {
         if !lift.travelled(at(point)) {
             return;
         }
+        if let Some((at, _)) = self.favourite_target(point, &lift, cx) {
+            let paths = lift.paths.clone().unwrap_or_default();
+            self.add_favourites(&paths, at, window, cx);
+            return;
+        }
         let Some((_, side, _, place)) = self.rail_target(point, &lift, cx) else {
             return;
         };
@@ -408,6 +516,7 @@ impl Shell {
         let then = match place {
             Place::Trash => super::wide::Then::Trash,
             Place::Folder(dest) => super::wide::Then::Into(dest),
+            Place::Favourite(_) => return,
         };
         let owned = Owned::Own {
             lift,

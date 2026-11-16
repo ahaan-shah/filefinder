@@ -164,6 +164,8 @@ pub struct Laid {
     #[cfg(test)]
     pub palette: Option<Palette>,
     pub painted: bool,
+    /// The rail's top-left in the window, so a drop over its open space can be told from one beside it.
+    pub origin: (f32, f32),
     pub width: f32,
     pub height: f32,
     pub content_height: f32,
@@ -174,6 +176,12 @@ pub struct Laid {
 }
 
 impl Laid {
+    /// Whether a window point falls inside the rail.
+    pub fn contains(&self, x: f32, y: f32) -> bool {
+        let (left, top) = self.origin;
+        x >= left && x < left + self.width && y >= top && y < top + self.height
+    }
+
     pub fn row(&self, index: usize) -> Option<&LaidRow> {
         self.rows.iter().find(|row| row.index == index)
     }
@@ -212,6 +220,8 @@ pub struct RowsModel {
     pub add_presses: u64,
     /// The row a held row drag would land on and its caption (move here, copy here or link here), RailDrop.qml's cue.
     pub drop_target: Option<(usize, gpui::SharedString)>,
+    /// Folders held over Places' open space: the rail row the insertion bar sits on, and whether below it.
+    pub add_bar: Option<(usize, bool)>,
     /// A Favorites row held by its reorder drag, SidebarRow.qml's DragHandler.
     pub reorder: Option<Reorder>,
 }

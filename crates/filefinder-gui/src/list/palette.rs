@@ -1,4 +1,3 @@
-use super::MARK_FILL;
 use crate::{palette::Theme, row::NameInk};
 use gpui::{Hsla, TextStyle};
 
@@ -46,7 +45,7 @@ impl Palette {
             accent_frame: theme.accent_frame,
             symlink: roles.symlink,
             executable: roles.executable,
-            marked: foreground.opacity(MARK_FILL),
+            marked: theme.accent.opacity(crate::list::SELECT_WASH),
             muted_frame: roles.muted_frame,
             tags: theme.tag_menu_inks,
         }

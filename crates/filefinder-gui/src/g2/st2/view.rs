@@ -1,5 +1,5 @@
 //! The Plugins pane as GPUI draws it: Settings rows at the boards' metrics, the Add and Remove cards, keys and clicks.
-use super::mark::{metrics as m, tracked, value as row_value, Mark};
+use super::mark::{metrics as m, value as row_value, Mark};
 use super::page::{Card, Key, PluginsPage};
 use super::seam::{Effect, PluginsWire, Tokens};
 use crate::g2::st1::input::{Editor, Host};
@@ -123,26 +123,33 @@ impl PluginsPane {
 
     fn checkbox(&self, on: bool, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
         let t = &self.tokens;
-        let frame = div()
+        // The same pill switch Settings draws: accent track and knob right when on.
+        let height = m::BOX + 2.;
+        let width = height * 1.8;
+        let knob = height - 6.;
+        let _ = self.radius;
+        div()
             .id(("st2-box", index))
-            .size(px(m::BOX))
+            .w(px(width))
+            .h(px(height))
             .flex_none()
-            .flex()
-            .items_center()
-            .justify_center()
-            .border(px(m::BOX_BORDER))
-            .rounded(px(self.radius / 2.))
-            .border_color(if on { t.fg } else { t.muted_frame })
+            .relative()
+            .rounded(px(height / 2.))
+            .bg(if on { t.accent } else { t.muted_frame.opacity(0.45) })
+            .child(
+                div()
+                    .absolute()
+                    .top(px(3.))
+                    .left(px(if on { width - knob - 3. } else { 3. }))
+                    .size(px(knob))
+                    .rounded(px(knob / 2.))
+                    .bg(if on { t.surface } else { t.fg.opacity(0.85) }),
+            )
             .on_click(cx.listener(move |pane, _, _, cx| {
                 cx.stop_propagation();
                 pane.page.toggle(index, pane.wire.as_ref());
                 cx.notify();
-            }));
-        if on {
-            frame.bg(t.fg).child(Mark::tick(t.surface))
-        } else {
-            frame
-        }
+            }))
     }
 
     fn slot(&self, glyph: &str, size: f32, mark_path: &str) -> Div {
@@ -189,15 +196,11 @@ impl PluginsPane {
             }))
             .pb(px(m::HEADING_BOTTOM))
             .line_height(gpui::relative(1.2))
-            .text_size(px(m::CAPTION))
-            .text_color(t.muted)
+            .text_color(t.fg)
             .child(heading)
             .child(div().flex_1());
         if !first {
-            row = row
-                .mt(px(m::HEADING_GAP))
-                .border_t_1()
-                .border_color(t.rule());
+            row = row.mt(px(m::HEADING_GAP));
         }
         if let Some(on) = switch {
             let word = self.page.catalog().tr(if on {
@@ -210,8 +213,9 @@ impl PluginsPane {
                     .flex()
                     .items_center()
                     .gap(px(m::GAP))
-                    .h(px(14.))
-                    .child(tracked(&word, m::TRACKING))
+                    .text_size(px(m::CAPTION))
+                    .text_color(t.muted)
+                    .child(SharedString::from(word))
                     .child(self.checkbox(on, index, cx)),
             );
         }
@@ -353,9 +357,7 @@ impl PluginsPane {
             Row::Rule => div()
                 .id(("st2-row", index))
                 .mt(px(m::RULE_ABOVE))
-                .h(px(m::RULE_BELOW))
-                .border_t_1()
-                .border_color(t.rule()),
+                .h(px(m::RULE_BELOW)),
             Row::Description { text } => note(text, &m::DESCRIPTION),
             Row::Hint { text } => note(text, &m::HINT),
             Row::Plugin {

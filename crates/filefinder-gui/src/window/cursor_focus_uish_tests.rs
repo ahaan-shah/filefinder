@@ -56,7 +56,12 @@ fn cursor_paint(
                 && near(quad.bounds.size.width.0, bounds.size.width)
                 && near(quad.bounds.size.height.0, bounds.size.height)
         };
-        let fill: Hsla = if focused { accent } else { foreground }.opacity(0.18);
+        // One selection plate: the focused cursor wears the accent selection wash, an unfocused one the grey.
+        let fill: Hsla = if focused {
+            accent.opacity(crate::list::SELECT_WASH)
+        } else {
+            foreground.opacity(0.18)
+        };
         assert!(
             quads
                 .iter()

@@ -8,7 +8,8 @@ use filefinder_gui::columns::cache::size_text;
 use filefinder_gui::columns::geometry::{
     cells, mark_box, Layout, Slot, CHEVRON, MARK, MARK_SLOT, PAD_X, SIZE_W,
 };
-use filefinder_gui::columns::paint::{Clip, Focus, Palette, EDGE, HOVER, MARKED, SELECTION, WASH};
+use filefinder_gui::columns::paint::{Clip, Focus, Palette, EDGE, HOVER, SELECTION};
+use filefinder_gui::list::SELECT_WASH;
 use filefinder_gui::columns::{TrackRows, TrackState, TrackView};
 use filefinder_gui::navigation::sort::{DirSizes, Size};
 use filefinder_gui::palette::Theme;
@@ -213,10 +214,10 @@ fn each_row_state_paints_the_board_plate_and_inks() {
         (p.foreground, p.muted_frame),
         "columns.html empty, 40 B"
     );
-    // Cursor with the keyboard: the 18% accent wash, the 2 px accent-frame edge, foreground name, mark and chevron.
+    // Cursor with the keyboard: the accent selection wash, the 2 px accent-frame edge, foreground name, mark and chevron.
     assert_eq!(
         focused.plate(&p, Slot::Active, 1, false),
-        Some(p.accent.opacity(WASH))
+        Some(p.accent.opacity(SELECT_WASH))
     );
     assert!(focused.edge(Slot::Active, 1) && EDGE == 2.);
     assert_eq!(
@@ -240,10 +241,10 @@ fn each_row_state_paints_the_board_plate_and_inks() {
         Some(alpha(p.foreground, SELECTION))
     );
     assert!(!grey.edge(Slot::Active, 1));
-    // A marked row: the 35% plate; a hovered peek row: the 8% plate; the cursor never paints outside the active track.
+    // A marked row: the same accent selection plate as the cursor; a hovered peek row: the 8% plate; the cursor never paints outside the active track.
     assert_eq!(
         focused.plate(&p, Slot::Active, 3, false),
-        Some(alpha(p.foreground, MARKED))
+        Some(p.accent.opacity(SELECT_WASH))
     );
     assert_eq!(
         focused.plate(&p, Slot::Child, 2, false),

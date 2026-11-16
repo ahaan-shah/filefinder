@@ -5,14 +5,14 @@ use filefinder::ui_logic_st1::{
 };
 
 // At text size 14 the 630 by 684 card has a 27px head, 168px rail, 29px rail rows and 37px pane rows.
-pub const CARD_W: f32 = 780.;
+pub const CARD_W: f32 = 900.;
 pub const BOARD_CARD_H: f32 = 760.;
 pub const CLAMP: f32 = 8.;
 pub const BORDER: f32 = 1.;
-pub const RAIL_W: f32 = 184.;
+pub const RAIL_W: f32 = 212.;
 pub const RAIL_PAD_TOP: f32 = 10.;
 pub const RAIL_MARK: f32 = 15.;
-pub const PAD_X: f32 = 20.;
+pub const PAD_X: f32 = 14.;
 pub const GAP: f32 = 12.;
 pub const MARK_SLOT: f32 = 19.;
 pub const ROW_MARK: f32 = 18.;
@@ -24,6 +24,19 @@ pub const CHIP_H: f32 = 24.;
 pub const CHIP_GAP: f32 = 4.;
 pub const CHECK: f32 = 18.;
 pub const FIELD_H: f32 = 30.;
+// Spotsie's settings page: each section is a rounded card on the pane, its title inside.
+// The pane's gutter around the cards, and a row's inset from its card's edge, where its hover plate stops.
+pub const CARD_INSET: f32 = 20.;
+pub const ROW_INSET: f32 = 6.;
+// Space above a card, the card's top padding over its title, the title's line and the gap under it.
+pub const CARD_GAP: f32 = 16.;
+pub const CARD_PAD_TOP: f32 = 16.;
+pub const CARD_TITLE: f32 = 20.;
+pub const CARD_TITLE_GAP: f32 = 6.;
+// The card's padding under its last row.
+pub const CARD_PAD_BOTTOM: f32 = 10.;
+// Magpie's card corner.
+pub const CARD_RADIUS: f32 = 14.;
 // The pane stops 8px above the card's foot.
 pub const PANE_FOOT: f32 = 8.;
 // Headings: 16px over the first, a hairline 7px under the row above and 19px over every later one, 7.8 under.
@@ -86,9 +99,14 @@ impl Scale {
         board * self.ratio
     }
 
-    /// The label column: the row's padding, the mark slot and the gap.
+    /// The label column: the row's padding; Spotsie's rows carry no leading mark.
     pub fn label_x(self) -> f32 {
-        self.of(PAD_X) + self.of(MARK_SLOT) + self.of(GAP)
+        self.of(PAD_X)
+    }
+
+    /// Space a card's heading row takes above its title's line: the gap over the card and its top padding.
+    pub fn card_head(self, first: bool) -> f32 {
+        (if first { self.of(4.) } else { self.of(CARD_GAP) }) + self.of(CARD_PAD_TOP)
     }
 }
 
@@ -101,10 +119,8 @@ impl Default for Scale {
 /// A row's height with its wrapped line count at a text size; only hints wrap.
 pub fn row_height(row: &Row, first: bool, lines: usize, s: Scale) -> f32 {
     let lines = if row.elide_right { 1 } else { lines.max(1) } as f32;
-    let heading = s.line(GROUP_LINE) + s.line(7.8);
     match row.kind {
-        Kind::Group if first => s.of(20.) + heading,
-        Kind::Group => s.of(14.) + BORDER + s.of(26.) + heading,
+        Kind::Group => s.card_head(first) + s.of(CARD_TITLE) + s.of(CARD_TITLE_GAP),
         Kind::Hint if row.footer => {
             s.of(10.) + BORDER + s.of(10.) + s.of(FOOTER_LINE) * lines + s.of(12.)
         }
@@ -151,7 +167,7 @@ pub fn control_room(
         let chips: f32 = row
             .labels
             .iter()
-            .map(|label| (caption(label) + 2. * s.of(CHIP_PAD) + 2. * BORDER).max(s.of(CHIP_H)))
+            .map(|label| (caption(label) + 2. * s.of(CHIP_PAD + 5.)).max(s.of(CHIP_H + 4.)))
             .sum();
         fixed.push(chips + s.of(CHIP_GAP) * (row.labels.len() - 1) as f32);
     }
@@ -186,19 +202,35 @@ pub fn control_room(
     room
 }
 
-/// Every row's height, from the hint and colliding label lines the window shaped, and one line elsewhere.
+/// Whether row `at` closes its card: the last row, or the one before a heading or the footer.
+pub fn closes_card(rows: &[Row], at: usize) -> bool {
+    let row = &rows[at];
+    if row.kind == Kind::Hint && row.footer {
+        return false;
+    }
+    rows.get(at + 1)
+        .is_none_or(|next| next.kind == Kind::Group || (next.kind == Kind::Hint && next.footer))
+}
+
+/// Every row's height, from the hint and colliding label lines the window shaped, and one line elsewhere; a card's last row keeps its padding.
 pub fn heights(rows: &[Row], lines: &[usize], s: Scale) -> Vec<f32> {
     rows.iter()
         .enumerate()
-        .map(|(index, row)| row_height(row, index == 0, lines.get(index).copied().unwrap_or(1), s))
+        .map(|(index, row)| {
+            let own = row_height(row, index == 0, lines.get(index).copied().unwrap_or(1), s);
+            if closes_card(rows, index) {
+                own + s.of(CARD_PAD_BOTTOM)
+            } else {
+                own
+            }
+        })
         .collect()
 }
 
 /// Where a row's first ink starts: a heading's label under its rule and padding, any other row under its padding.
 fn ink_top(row: &Row, first: bool, s: Scale) -> f32 {
     match row.kind {
-        Kind::Group if first => s.of(16.),
-        Kind::Group => s.of(7.) + BORDER + s.of(19.),
+        Kind::Group => s.card_head(first),
         _ => s.of(ROW_PAD_Y),
     }
 }
@@ -253,9 +285,10 @@ pub fn card_size(window_w: f32, window_h: f32, view_h: f32, s: Scale) -> (f32, f
 }
 
 /// The pane's inside: the card less its frame and the rail across, less the head, whose rule it holds, and the foot down.
+/// Its width is a row's, inside the cards' gutter and their row inset.
 pub fn pane_size(card_w: f32, card_h: f32, s: Scale) -> (f32, f32) {
     (
-        card_w - 2. * BORDER - s.of(RAIL_W),
+        card_w - 2. * BORDER - s.of(RAIL_W) - 2. * s.of(CARD_INSET) - 2. * BORDER - 2. * s.of(ROW_INSET),
         card_h - 2. * BORDER - s.head - s.of(PANE_FOOT),
     )
 }

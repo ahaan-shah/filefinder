@@ -90,15 +90,45 @@ impl SettingsView {
             .border_color(ink.rule)
             .flex()
             .flex_col();
-        if self.panel.query.is_some() {
-            rail = rail.child(
-                div().px(px(s.of(PAD_X))).pb(px(s.of(g::GAP))).child(
-                    Self::field(cx.entity(), ink, self.panel.facts.corner, &self.typeface, s)
-                        .relative()
-                        .child(self.search_clear(cx)),
-                ),
-            );
-        }
+        // Spotsie's "Search settings" field heads the rail at all times; a press starts the search typing would.
+        let field = if self.panel.query.is_some() {
+            Self::field(cx.entity(), ink, self.panel.facts.corner, &self.typeface, s)
+                .relative()
+                .child(self.search_clear(cx))
+                .into_any_element()
+        } else {
+            div()
+                .id("settings-search-idle")
+                .h(px(s.of(g::FIELD_H)))
+                .flex()
+                .items_center()
+                .gap(px(s.of(8.)))
+                .px(px(s.of(g::GAP)))
+                .rounded(px(s.of(g::FIELD_H) / 2.))
+                .bg(ink.hover)
+                .cursor_text()
+                .text_color(ink.muted)
+                .child(mark("search", s.of(14.), ink.muted))
+                .child(
+                    div()
+                        .flex_1()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .child(SharedString::from(self.panel.catalog.tr("settings.search_placeholder"))),
+                )
+                .on_click(cx.listener(|view, _, _, cx| {
+                    view.panel.query = Some(String::new());
+                    view.flush(cx);
+                }))
+                .into_any_element()
+        };
+        rail = rail.child(
+            div()
+                .px(px(s.of(6.) + s.of(4.)))
+                .pt(px(s.of(4.)))
+                .pb(px(s.of(g::GAP)))
+                .child(field),
+        );
         rail.children(SECTIONS.iter().map(|section| {
             // While a query stands no section is current; Columns is View's own page.
             let current = !searching
@@ -200,7 +230,8 @@ impl SettingsView {
         let options: Vec<f32> = row
             .labels
             .iter()
-            .map(|label| self.shaped(label.resolve(catalog), self.typeface.caption, window))
+            // The pills draw each word with 5px more padding a side than the board's chips.
+            .map(|label| self.shaped(label.resolve(catalog), self.typeface.caption, window) + 10.)
             .collect();
         if visible::marks(row) {
             return true;
@@ -280,7 +311,20 @@ impl SettingsView {
                     .relative()
                     .flex_1()
                     .h_full()
-                    .child(view.clone());
+                    .px(px(self.panel.scale.of(g::CARD_INSET)))
+                    .pt(px(self.panel.scale.of(4.)))
+                    .pb(px(self.panel.scale.of(g::CARD_INSET)))
+                    .child(
+                        // The plugins page sits in one Spotsie card like every other section.
+                        div()
+                            .size_full()
+                            .overflow_hidden()
+                            .bg(ink.card)
+                            .border_1()
+                            .border_color(ink.card_frame)
+                            .rounded(px(self.panel.scale.of(g::CARD_RADIUS)))
+                            .child(view.clone()),
+                    );
             }
         }
         let mut lines = self.lines();
@@ -329,6 +373,7 @@ impl SettingsView {
             .relative()
             .flex_1()
             .h_full()
+            .px(px(self.panel.scale.of(g::CARD_INSET)))
             .pb(px(self.panel.scale.of(g::PANE_FOOT)))
             .on_scroll_wheel(cx.listener(|view, event: &ScrollWheelEvent, _, cx| {
                 view.panel.wheel(super::wheel::travel(event.delta));
@@ -440,8 +485,15 @@ impl Render for SettingsView {
                 .overflow_hidden()
                 .bg(ink.surface)
                 .border_1()
-                .border_color(ink.muted_frame)
-                .rounded(px(corner))
+                .border_color(ink.card_frame)
+                .rounded(px(corner.max(g::CARD_RADIUS)))
+                .shadow(vec![gpui::BoxShadow {
+                    color: gpui::black().opacity(0.35),
+                    offset: gpui::point(px(0.), px(8.)),
+                    blur_radius: px(32.),
+                    spread_radius: px(0.),
+                    inset: false,
+                }])
                 .child(self.head(&ink, cx))
                 .child(
                     div()

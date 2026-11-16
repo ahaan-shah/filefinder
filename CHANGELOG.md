@@ -4,6 +4,25 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-16
+
+### Added
+- Drag folders onto the sidebar to add them to your places: drop them on an
+  empty part of the sidebar, a heading, or the top or bottom edge of a
+  favourite to place them there. The middle of a favourite still moves files
+  into it.
+- A "Search settings" field always sits at the top of the Settings sidebar.
+
+### Changed
+- Settings looks like Spotsie: each section is a rounded card with its title
+  inside, rows have no leading icons, the header has a large title and a
+  round close button, and Plugins uses toggle switches like the other pages.
+- The toolbar's settings button is a gear.
+- Every selected row, the one under the cursor included, uses the same
+  accent highlight, so a Ctrl or Shift selection reads as one even band.
+- Programs Filefinder launches no longer inherit its Vulkan driver filter,
+  so they can use a sleeping discrete GPU.
+
 ## [0.1.0] - 2026-11-09
 
 The first release: [Flea](https://github.com/thisisgm/flea) 0.4.0 without

@@ -50,13 +50,13 @@ pub(super) fn plate(
 ) -> Option<Hsla> {
     if drawn.cursor {
         Some(if focused {
-            ink.accent.opacity(super::CURSOR_WASH)
+            ink.accent.opacity(crate::list::SELECT_WASH)
         } else {
             ink.foreground.opacity(super::CURSOR_WASH)
         })
     } else if drawn.selected {
         Some(if focused {
-            selected.unwrap_or_else(|| ink.foreground.opacity(super::MARK_PLATE))
+            selected.unwrap_or_else(|| ink.accent.opacity(crate::list::SELECT_WASH))
         } else {
             ink.foreground.opacity(crate::list::TRACK)
         })

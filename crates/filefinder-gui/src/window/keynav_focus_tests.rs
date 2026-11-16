@@ -84,12 +84,12 @@ fn keynav_vfix_chrome_raw_navigation_skips_hidden_and_disabled_controls(cx: &mut
     key(cx, handle, "tab");
     key(cx, handle, "tab");
     chrome(cx, handle, "arrow-up");
-    for glyph in ["search", "list", "columns", "grid", "dual", "sliders"] {
+    for glyph in ["search", "list", "columns", "grid", "dual", "settings"] {
         key(cx, handle, "right");
         chrome(cx, handle, glyph);
     }
     key(cx, handle, "right");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
     key(cx, handle, "left");
     chrome(cx, handle, "dual");
     key(cx, handle, "home");
@@ -97,9 +97,9 @@ fn keynav_vfix_chrome_raw_navigation_skips_hidden_and_disabled_controls(cx: &mut
     key(cx, handle, "left");
     chrome(cx, handle, "arrow-up");
     key(cx, handle, "end");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
     key(cx, handle, "ctrl-left");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
     key(cx, handle, "escape");
     assert_eq!(call(cx, handle, "focusView"), Reply::value("list"));
 
@@ -118,7 +118,7 @@ fn keynav_vfix_chrome_raw_navigation_skips_hidden_and_disabled_controls(cx: &mut
     key(cx, handle, "tab");
     chrome(cx, handle, "arrow-left");
     for glyph in [
-        "arrow-up", "filter", "sort", "list", "columns", "grid", "dual", "sliders",
+        "arrow-up", "filter", "sort", "list", "columns", "grid", "dual", "settings",
     ] {
         key(cx, handle, "right");
         chrome(cx, handle, glyph);
@@ -176,7 +176,7 @@ fn keynav_vfix_chrome_activation_keeps_view_control_and_settings_returns_to_list
 ) {
     let handle = listing(cx);
     key(cx, handle, "shift-tab");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
     key(cx, handle, "left");
     key(cx, handle, "left");
     chrome(cx, handle, "grid");
@@ -190,7 +190,7 @@ fn keynav_vfix_chrome_activation_keeps_view_control_and_settings_returns_to_list
     edit(cx, handle, |shell, _, _| assert!(!shell.settings.opened));
     assert_eq!(call(cx, handle, "focusView"), Reply::value("list"));
     key(cx, handle, "shift-tab");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
 }
 
 #[gpui::test]
@@ -268,7 +268,7 @@ fn keynav_vfix_dual_ring_enters_strip_and_escape_preserves_the_pane(cx: &mut Tes
     }
     strip(cx, handle, 1);
     key(cx, handle, "shift-tab");
-    chrome(cx, handle, "sliders");
+    chrome(cx, handle, "settings");
     key(cx, handle, "tab");
     strip(cx, handle, 1);
     key(cx, handle, "escape");

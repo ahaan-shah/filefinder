@@ -25,7 +25,7 @@ pub const GLYPHS: [&str; 10] = [
     "columns",
     "grid",
     "dual",
-    "sliders",
+    "settings",
 ];
 pub const ACTIONS: [&str; 10] = [
     "back",

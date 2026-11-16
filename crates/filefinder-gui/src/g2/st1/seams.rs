@@ -23,6 +23,9 @@ pub struct Ink {
     pub wash14: Hsla,
     pub wash18: Hsla,
     pub scrim: Hsla,
+    /// A settings section's card: a faint lift over the pane and its 1px soft border, as Spotsie draws them.
+    pub card: Hsla,
+    pub card_frame: Hsla,
 }
 
 impl Ink {
@@ -57,6 +60,8 @@ impl Ink {
             wash14: base.accent.opacity(0.14),
             wash18: base.accent.opacity(0.18),
             scrim: base.background.opacity(0.5),
+            card: base.foreground.opacity(0.035),
+            card_frame: base.foreground.opacity(0.09),
             ..base
         }
     }

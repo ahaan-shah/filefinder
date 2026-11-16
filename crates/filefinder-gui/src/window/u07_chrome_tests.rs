@@ -42,7 +42,7 @@ fn u07_each_visible_toolbar_control_delivers_the_action_its_owner_knows(cx: &mut
         emitted.borrow()
     );
     while requests().is_some() {}
-    for (name, action) in [("search", "search"), ("sliders", "settings")] {
+    for (name, action) in [("search", "search"), ("settings", "settings")] {
         let centre = read(&shell, cx, "chromeButtonCentre", &[name]);
         press(cx, &centre, 1);
         assert_eq!(emitted.borrow().last(), Some(&action));

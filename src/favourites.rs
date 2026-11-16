@@ -89,31 +89,46 @@ pub fn changed(state: &Json, operation: &Json) -> Result<Json, String> {
     let mut next = current.to_vec();
     match operation.get("op").and_then(Json::as_str) {
         Some("add") => {
-            let record = operation
-                .get("record")
-                .ok_or("favorites add needs a record")?;
-            let label = record
-                .get("label")
-                .and_then(Json::as_str)
-                .ok_or("A favorite name must be text.")?;
-            let path = record
-                .get("path")
-                .and_then(Json::as_str)
-                .ok_or("A favorite path must be text.")?;
-            if !label
-                .chars()
-                .any(|character| !character.is_whitespace() && !character.is_control())
-            {
-                return Err("A favorite name needs visible text.".into());
-            }
-            if !valid_path(path) {
-                return Err(
-                    "A favorite needs a full path, a path that starts with ~/, or a network address.".into(),
-                );
-            }
-            // Issue 138, AksharP5: one place is one row, so a place the list holds is kept once.
-            if !next.iter().any(|held| same_place(held, path)) {
-                next.push(record.clone());
+            // One record, or several from a drop onto Places, written in one change so none is lost to a race.
+            let records: Vec<&Json> = match operation.get("records").and_then(Json::as_array) {
+                Some(records) => records.iter().collect(),
+                None => vec![operation
+                    .get("record")
+                    .ok_or("favorites add needs a record")?],
+            };
+            // Where a drop between two rows puts them; past the end, or absent, appends.
+            let mut at = operation
+                .get("at")
+                .and_then(|at| match at {
+                    Json::Num(text) => text.parse::<usize>().ok(),
+                    _ => None,
+                })
+                .map_or(next.len(), |at| at.min(next.len()));
+            for record in records {
+                let label = record
+                    .get("label")
+                    .and_then(Json::as_str)
+                    .ok_or("A favorite name must be text.")?;
+                let path = record
+                    .get("path")
+                    .and_then(Json::as_str)
+                    .ok_or("A favorite path must be text.")?;
+                if !label
+                    .chars()
+                    .any(|character| !character.is_whitespace() && !character.is_control())
+                {
+                    return Err("A favorite name needs visible text.".into());
+                }
+                if !valid_path(path) {
+                    return Err(
+                        "A favorite needs a full path, a path that starts with ~/, or a network address.".into(),
+                    );
+                }
+                // Issue 138, AksharP5: one place is one row, so a place the list holds is kept once.
+                if !next.iter().any(|held| same_place(held, path)) {
+                    next.insert(at, record.clone());
+                    at += 1;
+                }
             }
         }
         // filefinder: put a saved folder in a named section, or back under Favorites with no section.
@@ -253,6 +268,29 @@ mod tests {
     use super::*;
     fn parse(text: &str) -> Json {
         jsondoc::parse(text).expect("fixture JSON")
+    }
+
+    #[test]
+    fn a_drop_adds_its_folders_together_at_the_gap_and_keeps_each_place_once() {
+        let state = parse(r#"{"places":{"favourites":[{"label":"a","path":"/a"},{"label":"b","path":"/b"}]}}"#);
+        let next = changed(
+            &state,
+            &parse(r#"{"op":"add","at":1,"records":[{"label":"x","path":"/x"},{"label":"b","path":"/b"},{"label":"y","path":"/y"}]}"#),
+        )
+        .unwrap();
+        let paths: Vec<&str> = next
+            .get("places")
+            .and_then(|places| places.get("favourites"))
+            .and_then(Json::as_array)
+            .unwrap()
+            .iter()
+            .filter_map(|record| record.get("path").and_then(Json::as_str))
+            .collect();
+        assert_eq!(paths, ["/a", "/x", "/y", "/b"]);
+        // No index appends, as a single record always has.
+        let next = changed(&state, &parse(r#"{"op":"add","records":[{"label":"z","path":"/z"}]}"#)).unwrap();
+        let last = next.get("places").and_then(|p| p.get("favourites")).and_then(Json::as_array).unwrap();
+        assert_eq!(last[2].get("path").and_then(Json::as_str), Some("/z"));
     }
 
     #[test]

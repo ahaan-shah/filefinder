@@ -263,7 +263,11 @@ fn the_wheel_reaches_the_last_row_and_holds_both_ends(cx: &mut TestAppContext) {
         let pane = rect(&view, cx, "pane");
         let row = rect(&view, cx, &format!("row:{last}"));
         // Probe rects are whole pixels, so the feet agree to a pixel.
-        let gap = f32::from(pane.bottom()) - PANE_FOOT - f32::from(row.bottom());
+        // The card's own bottom padding and border sit between the last row and the pane's foot.
+        let card = view.read_with(cx, |view, _| {
+            view.panel.scale.of(super::geometry::CARD_PAD_BOTTOM) - super::geometry::BORDER
+        });
+        let gap = f32::from(pane.bottom()) - PANE_FOOT - f32::from(row.bottom()) - card;
         assert!(
             gap.abs() <= 1.,
             "{section}: the last row's foot sits on the pane's foot, {gap} px apart"

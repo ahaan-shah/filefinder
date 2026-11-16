@@ -47,7 +47,7 @@ fn pb_path_plain_address_is_inert_and_double_click_edits(cx: &mut TestAppContext
     press(cx, &centre, 2);
     assert_eq!(read(&shell, cx, "pathBarOpen", &[]), "true");
     cx.simulate_keystrokes("escape");
-    let settings = read(&shell, cx, "chromeButtonCentre", &["sliders"]);
+    let settings = read(&shell, cx, "chromeButtonCentre", &["settings"]);
     press(cx, &settings, 1);
     cx.update(|window, cx| {
         window.refresh();

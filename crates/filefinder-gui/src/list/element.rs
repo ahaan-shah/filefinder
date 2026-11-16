@@ -417,15 +417,17 @@ impl Element for ListElement {
                         Some(palette.accent.opacity(CURSOR_WASH))
                     } else if s.cursor {
                         Some(if focused {
-                            palette.accent.opacity(CURSOR_WASH)
+                            palette.accent.opacity(crate::list::SELECT_WASH)
                         } else {
                             palette.foreground.opacity(GREY_CURSOR)
                         })
                     } else if s.selected {
                         Some(if self.states.other_pane && !focused {
                             palette.foreground.opacity(GREY_CURSOR)
-                        } else {
+                        } else if focused {
                             palette.marked
+                        } else {
+                            palette.foreground.opacity(GREY_CURSOR)
                         })
                     } else if s.hovered {
                         Some(palette.foreground.opacity(HOVER))
