@@ -1,4 +1,4 @@
-//! EY475: scope changes keep the original folder, query and focus after a Home result lands.
+//! EY475: scope changes keep the original folder, query and focus after a result lands.
 use super::{
     grid_tests::answer_at,
     tests::{edit, frame, key, open},
@@ -24,15 +24,6 @@ fn ey475_tab_rescopes_after_home_results_without_losing_query_or_focus(cx: &mut 
     });
     for (turn, (scope, path, names)) in [
         (
-            Scope::Home,
-            home.as_str(),
-            vec![
-                "Notes/kiwi-a.txt",
-                "Notes/sub/kiwi-b.txt",
-                "Other/kiwi-c.txt",
-            ],
-        ),
-        (
             Scope::Folder,
             notes.as_str(),
             vec!["kiwi-a.txt", "sub/kiwi-b.txt"],
@@ -45,6 +36,11 @@ fn ey475_tab_rescopes_after_home_results_without_losing_query_or_focus(cx: &mut 
                 "Notes/sub/kiwi-b.txt",
                 "Other/kiwi-c.txt",
             ],
+        ),
+        (
+            Scope::Folder,
+            notes.as_str(),
+            vec!["kiwi-a.txt", "sub/kiwi-b.txt"],
         ),
     ]
     .into_iter()

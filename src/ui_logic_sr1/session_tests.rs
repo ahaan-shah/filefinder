@@ -159,12 +159,12 @@ fn enter_keeps_and_escape_returns() {
 }
 
 #[test]
-fn the_scope_is_home_from_inside_it_and_tab_cycles_it() {
+fn the_scope_starts_in_the_folder_and_tab_cycles_it() {
     let p = pane("/home/u/Downloads", "/home/u");
     let mut under = Session::default();
     let out = under.start(&p);
     // search.js:197
-    assert_eq!((sent(&out), under.from.as_str()), (vec!["open /home/u|/home/u/Downloads".to_owned()], "/home/u/Downloads"));
+    assert_eq!((sent(&out), under.from.as_str()), (vec!["open /home/u/Downloads|/home/u/Downloads".to_owned()], "/home/u/Downloads"));
     // search.js:33, search.js:35, search.js:36, search.js:38, search.js:40, search.js:204, search.js:206
     let root = |path, home, scope| Session::scope_root(path, home, scope).unwrap();
     assert_eq!(root("/home/u/Downloads/deep", "/home/u", Scope::Home), "/home/u");
@@ -176,11 +176,11 @@ fn the_scope_is_home_from_inside_it_and_tab_cycles_it() {
     let mut here = typing("scr");
     here.gen = 1;
     let out = here.type_key(&p, Key::Tab);
-    // search.js:213, search.js:214
-    assert_eq!((here.scope, sent(&out)), (Scope::Folder, vec!["open /home/u/Downloads|/home/u/Downloads".to_owned(), "query 2:scr/200".into()]));
+    // Tab widens the folder search to Home and re-sends the standing query.
+    assert_eq!((here.scope, sent(&out)), (Scope::Home, vec!["open /home/u|/home/u/Downloads".to_owned(), "query 2:scr/200".into()]));
     let out = here.type_key(&p, Key::Tab);
-    // search.js:217, search.js:229: with no everywhere producer Tab flips back to Home.
-    assert_eq!((here.scope, sent(&out)[1].as_str()), (Scope::Home, "query 3:scr/200"));
+    // With no everywhere producer Tab flips back to the folder.
+    assert_eq!((here.scope, sent(&out)[1].as_str()), (Scope::Folder, "query 3:scr/200"));
     let mut empty = typing("");
     // search.js:221
     assert_eq!(sent(&empty.type_key(&pane("/d", ""), Key::Tab)), ["open /d|/d"]);
@@ -197,6 +197,8 @@ fn tab_reaches_everywhere_only_with_its_producer() {
     let p = pane("/home/u/Downloads", "/home/u");
     let mut wired = Session::new(Wire { everywhere: true, contents: false });
     wired.start(&p);
+    assert_eq!(wired.scope, Scope::Folder);
+    wired.type_key(&p, Key::Tab);
     assert_eq!(wired.scope, Scope::Home);
     wired.type_key(&p, Key::Tab);
     assert_eq!(wired.scope, Scope::Everywhere);
@@ -208,6 +210,19 @@ fn tab_reaches_everywhere_only_with_its_producer() {
         plain.type_key(&p, Key::Tab);
         assert_ne!(plain.scope, Scope::Everywhere, "no everywhere shape exists at this base");
     }
+}
+
+#[test]
+fn a_widened_scope_lasts_one_search() {
+    let p = pane("/home/u/projects/opentern", "/home/u");
+    let mut session = Session::default();
+    session.start(&p);
+    session.type_key(&p, Key::Tab);
+    assert_eq!(session.scope, Scope::Home);
+    session.close_session();
+    let out = session.start(&p);
+    assert_eq!(session.scope, Scope::Folder);
+    assert_eq!(sent(&out), ["open /home/u/projects/opentern|/home/u/projects/opentern"]);
 }
 
 #[test]

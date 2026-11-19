@@ -271,6 +271,8 @@ impl Session {
         self.leaving = false;
         self.mode = Mode::Off;
         self.kind = Kind::Names;
+        // A Tab-widened scope lasts one search; the next one starts in its own folder again.
+        self.scope = Scope::default();
         self.query.clear();
         self.running = false;
         self.cancelled = false;

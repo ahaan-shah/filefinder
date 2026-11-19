@@ -9,11 +9,11 @@ pub enum Mode {
     Results,
 }
 
-// The three scopes Tab cycles; Home is the default and walks home only from inside it.
+// The three scopes Tab cycles; each search starts in the open folder, and Home walks home only from inside it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Scope {
-    Folder,
     #[default]
+    Folder,
     Home,
     Everywhere,
 }
