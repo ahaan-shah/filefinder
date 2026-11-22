@@ -1,7 +1,8 @@
 //! Background self-update: a newer release installs itself and the window only asks to restart.
 //!
 //! A packaged filefinder-gui checks the latest release a little after launch and then every few hours
-//! through /usr/lib/filefinder/filefinder-update. When one is newer it installs it at once through
+//! through /usr/lib/filefinder/filefinder-update, and looks at the installed version every five
+//! minutes. When a release is newer it installs it at once through
 //! pkexec (the io.github.ahaan-shah.filefinder.update polkit action lets the local session do that
 //! without a password) and then shows a Restart prompt. A version installed some other way, such as
 //! pacman -Syu, raises the same prompt, because what is on disk no longer matches what runs.
@@ -22,6 +23,8 @@ const INSTALLED_CLI: &str = "/usr/bin/filefinder";
 // Let the first window settle and the network come up before the first check.
 const FIRST_CHECK: Duration = Duration::from_secs(45);
 const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+// How often a window looks at the installed version between network checks.
+const LOOK: Duration = Duration::from_secs(5 * 60);
 const RUNNING: &str = env!("CARGO_PKG_VERSION");
 
 /// The installed version a restart would run, once it is newer than this process.
@@ -54,32 +57,40 @@ pub fn start(cx: &mut App) {
         return;
     }
     cx.spawn(async move |cx| {
-        let mut wait = FIRST_CHECK;
+        cx.background_executor().timer(FIRST_CHECK).await;
+        let mut since_online = None::<Duration>;
         loop {
-            cx.background_executor().timer(wait).await;
-            wait = EVERY;
+            // The network check every EVERY; in between only the cheap look at what is on disk, so a
+            // version another window or pacman installed asks for a restart within minutes.
+            let online = since_online.is_none_or(|elapsed| elapsed >= EVERY);
             // A plain thread, because a download can take minutes and GPUI's workers draw pictures.
             let (tx, rx) = async_channel::bounded(1);
             let spawned = std::thread::Builder::new()
                 .name("filefinder-update".into())
                 .spawn(move || {
-                    let _ = tx.send_blocking(cycle());
+                    let found = if online { cycle() } else { on_disk() };
+                    let _ = tx.send_blocking(found);
                 });
-            if spawned.is_err() {
-                continue;
+            if spawned.is_ok() {
+                if let Ok(Some(version)) = rx.recv().await {
+                    let _ = cx.update(|cx| {
+                        cx.global_mut::<Update>().ready = Some(version);
+                        cx.refresh_windows();
+                    });
+                    // Nothing more to do until the restart this prompt asks for.
+                    break;
+                }
             }
-            let Ok(Some(version)) = rx.recv().await else {
-                continue;
-            };
-            let _ = cx.update(|cx| {
-                cx.global_mut::<Update>().ready = Some(version);
-                cx.refresh_windows();
-            });
-            // Nothing more to do until the restart this prompt asks for.
-            break;
+            since_online = Some(if online { Duration::ZERO } else { since_online.unwrap_or_default() + LOOK });
+            cx.background_executor().timer(LOOK).await;
         }
     })
     .detach();
+}
+
+/// The installed version, when it is newer than this process.
+fn on_disk() -> Option<String> {
+    installed().filter(|v| is_newer(v, RUNNING))
 }
 
 /// "0.10.2" -> (0, 10, 2); anything else is unknown.
@@ -140,8 +151,8 @@ fn helper(mut command: Command, token: &str) -> Result<bool, String> {
 /// One check: the version to restart into, once one is installed.
 fn cycle() -> Option<String> {
     // Already updated, by an earlier cycle in another window's process or by the package manager.
-    if let Some(on_disk) = installed().filter(|v| is_newer(v, RUNNING)) {
-        return Some(on_disk);
+    if let Some(version) = on_disk() {
+        return Some(version);
     }
     let token = token();
     let mut check = Command::new(HELPER);
@@ -160,7 +171,7 @@ fn cycle() -> Option<String> {
         eprintln!("filefinder: update install failed: {error}");
         return None;
     }
-    installed().filter(|v| is_newer(v, RUNNING))
+    on_disk()
 }
 
 /// Starts the installed filefinder in `folder`, detached from this process, which then quits.

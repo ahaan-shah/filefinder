@@ -4,6 +4,13 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-11-22
+
+### Fixed
+- Every open Filefinder window shows the Restart pill within five minutes of an
+  update being installed, whether another window or `pacman -Syu` installed
+  it, instead of waiting for its next six-hourly check.
+
 ## [0.3.0] - 2026-11-22
 
 ### Added
