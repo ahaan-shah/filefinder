@@ -11,6 +11,7 @@ use gpui::App;
 use std::io::Write;
 
 mod backend_log;
+mod heap;
 mod renderer;
 
 #[cfg(test)]
@@ -30,6 +31,8 @@ fn finish_opening<T>(opened: Result<T, String>) -> T {
 }
 
 fn main() {
+    // First, before any thread exists to claim an arena of its own.
+    heap::cap_arenas();
     let unlock_device = std::env::var("FILEFINDER_UNLOCK")
         .ok()
         .filter(|value| !value.is_empty());
@@ -105,6 +108,7 @@ fn main() {
             std::process::exit(2);
         });
     let events = server.events.clone();
+    heap::trim_in_background();
     gpui_platform::application().run(move |cx: &mut App| {
         cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
         presentation::ui_fonts::register(cx);

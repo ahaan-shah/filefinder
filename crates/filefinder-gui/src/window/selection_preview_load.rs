@@ -301,7 +301,10 @@ impl SelectionPreview {
             frame.failed |= loaded.is_err();
             frame.image = loaded.ok();
             if frame.image.is_none() {
-                frame.source = None;
+                // dispose evicts by frame.source, so a failed entry dropped here must leave the cache now.
+                if let Some(source) = frame.source.take() {
+                    cx.remove_asset::<ImageAssetLoader>(&source);
+                }
                 if let Mounted::Model(model) = &frame.mounted {
                     model.read(cx).live.borrow_mut().thumbnail = false;
                     frame.failed = false;

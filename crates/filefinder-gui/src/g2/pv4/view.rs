@@ -16,7 +16,10 @@ use filefinder::{
         wire::{self, Data, State},
     },
 };
-use gpui::{div, img, prelude::*, Context, Render, SharedString, Task, Window};
+use gpui::{
+    div, img, prelude::*, App, Context, ImgResourceLoader, Render, Resource, SharedString, Task,
+    Window,
+};
 use std::{cell::RefCell, path::PathBuf, rc::Rc, sync::Arc, time::Instant};
 
 /// Where the preview stands.
@@ -149,7 +152,7 @@ impl Model3dView {
             return;
         }
         if self.path.as_deref() != Some(path) {
-            self.clear();
+            self.clear(cx);
         }
         self.cancel();
         self.path = Some(path.to_string());
@@ -158,7 +161,7 @@ impl Model3dView {
         if self.wire.send(line) {
             self.phase = Phase::Loading;
         } else {
-            self.fail("backend gone".into());
+            self.fail("backend gone".into(), cx);
         }
         cx.notify();
     }
@@ -170,7 +173,7 @@ impl Model3dView {
             cx.defer(move |cx| cx.drop_image(picture, None));
         }
         self.cancel();
-        self.clear();
+        self.clear(cx);
         self.path = None;
         self.phase = Phase::Idle;
         cx.notify();
@@ -184,9 +187,19 @@ impl Model3dView {
         self._build = None;
     }
 
-    fn clear(&mut self) {
+    fn clear(&mut self, cx: &mut App) {
+        let drawn = self.live.borrow().thumbnail;
         self.live.borrow_mut().set(None, false);
         self.data = None;
+        // img(path) keeps the decoded thumbnail in GPUI's asset cache until it is removed, one per model ever shown.
+        if !self.thumbnail.is_empty() {
+            let source = Resource::Path(Arc::from(std::path::Path::new(&self.thumbnail)));
+            // Only a drawn thumbnail was ever asked for; fetching an undrawn one would start its decode.
+            if let Some(Ok(image)) = drawn.then(|| cx.fetch_asset::<ImgResourceLoader>(&source)).flatten() {
+                cx.defer(move |cx| cx.drop_image(image, None));
+            }
+            cx.remove_asset::<ImgResourceLoader>(&source);
+        }
         self.thumbnail.clear();
         self.presented.borrow_mut().retire();
     }
@@ -205,7 +218,7 @@ impl Model3dView {
                 thumbnail,
                 data,
             } => self.build(file, thumbnail, *data, cx),
-            State::Failed { reason } => self.fail(reason),
+            State::Failed { reason } => self.fail(reason, cx),
             State::Cancelled => self.phase = Phase::Idle,
         }
         cx.notify();
@@ -242,7 +255,7 @@ impl Model3dView {
                         view.data = Some(data);
                         view.phase = Phase::Ready;
                     }
-                    Err(reason) => view.fail(reason),
+                    Err(reason) => view.fail(reason, cx),
                 }
                 cx.notify();
             });
@@ -250,8 +263,8 @@ impl Model3dView {
     }
 
     // A failure never leaves the previous plate on screen.
-    fn fail(&mut self, reason: String) {
-        self.clear();
+    fn fail(&mut self, reason: String, cx: &mut App) {
+        self.clear(cx);
         self.phase = Phase::Failed(reason);
     }
 
