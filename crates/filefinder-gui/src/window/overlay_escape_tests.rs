@@ -350,3 +350,6 @@ fn g70_menu_copy_keeps_its_owner_after_other_backend_retires(cx: &mut TestAppCon
 
 #[path = "overlay_owner_tests.rs"]
 mod owners;
+
+#[path = "update_prompt_tests.rs"]
+mod update_prompt;
