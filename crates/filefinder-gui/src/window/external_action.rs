@@ -15,6 +15,9 @@ use gpui::{Context, Window};
 use std::sync::mpsc::SyncSender;
 use std::time::{Duration, Instant};
 
+/// `filefinder --action restartForUpdate`: what the update prompt's Restart does.
+pub(crate) const RESTART_FOR_UPDATE: &str = "restartForUpdate";
+
 // Inside the server's four-second answer bound, with room left for the menu's snapshot and validation.
 const READY_WAIT: Duration = Duration::from_millis(1500);
 const READY_POLL: Duration = Duration::from_millis(20);
@@ -94,6 +97,16 @@ impl Shell {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // The update prompt's own action, outside the key table so no preset binds it by accident.
+        if id == RESTART_FOR_UPDATE {
+            let reply = if self.restart_for_update(cx) {
+                ran()
+            } else {
+                self.action_refused("update.nothing")
+            };
+            waiting.answer(reply);
+            return;
+        }
         match actions::parse(id) {
             None => waiting.answer(unknown(id)),
             Some(Id::Builtin(action)) => {

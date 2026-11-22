@@ -17,6 +17,9 @@ install:
 	install -Dm755 tools/filefinder-filemanager1 "$(DESTDIR)/usr/lib/filefinder/filefinder-filemanager1"
 	install -Dm644 packaging/filefinder.FileManager1.service -t "$(DESTDIR)/usr/share/dbus-1/services"
 	install -Dm755 tools/filefinder-mpris "$(DESTDIR)/usr/lib/filefinder/filefinder-mpris"
+# The background self-update helper and the polkit action that lets the local session run it without a password.
+	install -Dm755 tools/filefinder-update "$(DESTDIR)/usr/lib/filefinder/filefinder-update"
+	install -Dm644 packaging/io.github.ahaan-shah.filefinder.update.policy -t "$(DESTDIR)/usr/share/polkit-1/actions"
 	install -Dm644 packaging/filefinder.desktop -t "$(DESTDIR)/usr/share/applications"
 	install -Dm644 packaging/filefinder.svg -t "$(DESTDIR)/usr/share/icons/hicolor/scalable/apps"
 	install -Dm644 LICENSE THIRD-PARTY-LICENSES.txt -t "$(DESTDIR)/usr/share/licenses/filefinder"

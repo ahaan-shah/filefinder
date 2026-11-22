@@ -86,6 +86,7 @@ impl Render for Shell {
         self.sync_quick_look_warm(window, cx);
         self.sync_selection_previews(window, cx);
         self.sync_columns(window, cx);
+        let update_layer = self.update_layer(window, cx);
         let view = self.shown_view();
         let heights = std::array::from_fn(|side| {
             viewport.map_or_else(
@@ -393,5 +394,6 @@ impl Render for Shell {
             .children(self.network_layers(cx))
             .children(self.carry_flock(window, cx))
             .children(self.unlock_layer(cx))
+            .children(update_layer)
     }
 }

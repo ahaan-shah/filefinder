@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- filefinder-gui installs newer filefinder releases in the background (tools/filefinder-update).
+     The helper only ever fetches ahaan-shah/filefinder, verifies its checksum and package name and
+     refuses anything not newer than what is installed, so the person at the machine needs no password;
+     remote and inactive sessions still authenticate as an administrator. -->
+<policyconfig>
+  <vendor>filefinder</vendor>
+  <vendor_url>https://github.com/ahaan-shah/filefinder</vendor_url>
+  <action id="io.github.ahaan-shah.filefinder.update">
+    <description>Install a filefinder update</description>
+    <message>Authentication is required to update filefinder</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/filefinder/filefinder-update</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">install</annotate>
+  </action>
+</policyconfig>

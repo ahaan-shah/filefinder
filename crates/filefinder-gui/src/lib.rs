@@ -28,6 +28,7 @@ pub mod row;
 pub mod state;
 pub mod strips;
 pub mod tabs;
+pub mod update;
 mod visual;
 pub mod window;
 

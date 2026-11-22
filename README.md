@@ -40,6 +40,9 @@ Once it is public, this works too:
 curl -fsSL https://raw.githubusercontent.com/ahaan-shah/filefinder/main/install.sh | sh
 ```
 
+After that Filefinder updates itself: it installs each new release in the background and shows a
+Restart pill when one is ready. `FILEFINDER_NO_UPDATE=1` turns that off.
+
 On Arch it installs the release's pacman package, which pulls in every dependency. On other
 distributions it unpacks the same files under `/usr` and lists the runtime dependencies to install.
 Either way it asks for `sudo`. Set `FILEFINDER_VERSION=0.1.0` to pin a version.

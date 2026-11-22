@@ -1,6 +1,6 @@
 # Local build of filefinder from this working tree: makepkg -si in packaging/local.
 pkgname=filefinder
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Fast, keyboard-first file manager'
 arch=('x86_64' 'aarch64')
@@ -9,6 +9,7 @@ license=('Apache-2.0' 'BSD-2-Clause' 'BSD-3-Clause' 'CC0-1.0' 'ISC' 'MIT' 'MPL-2
 depends=(
   'bat'                # colours code previews
   'bubblewrap'         # sandboxes thumbnailers, archive tools and previews
+  'curl'               # tools/filefinder-update downloads new releases
   'expect'             # runs tools/filefinder-gio-auth, which answers one GIO mount password prompt
   'fontconfig'         # libfontconfig, linked by filefinder-gui
   'gcc-libs'           # libgcc_s, linked by both binaries
@@ -30,6 +31,7 @@ depends=(
   'libxkbcommon'       # keyboard maps, linked by filefinder-gui
   'libxkbcommon-x11'   # X11 keyboard maps, linked by filefinder-gui
   'mpv'                # libmpv.so.2 for the jailed GPUI audio/video decoder
+  'polkit'             # pkexec, which runs tools/filefinder-update as root for the local session
   'poppler-glib'       # PDF previews, which filefinder-gui loads at runtime
   'python'             # runs tools/filefinder-portal and tools/filefinder-filemanager1, which D-Bus activates
   'python-gobject'     # the D-Bus binding those two services answer with

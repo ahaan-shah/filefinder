@@ -61,6 +61,7 @@ pub(crate) mod surfaces;
 pub(crate) mod text_input;
 mod transitions;
 mod unlock;
+mod update_prompt;
 pub(crate) mod user_keys;
 #[cfg(test)]
 mod user_keys_tests;

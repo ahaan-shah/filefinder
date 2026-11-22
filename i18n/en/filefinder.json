@@ -2557,5 +2557,8 @@
   "keys.tui17.sortRandom": "Shuffle files",
   "keys.tui17.suspend": "Suspend",
   "keys.tui17.wordBackward": "Previous word (field)",
-  "keys.tui17.wordForward": "Next word (field)"
+  "keys.tui17.wordForward": "Next word (field)",
+  "update.ready": "Filefinder %1 is installed",
+  "update.restart": "Restart",
+  "update.nothing": "No update is waiting for a restart."
 }
