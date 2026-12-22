@@ -54,7 +54,7 @@ impl Filename {
             drawn: RefCell::default(),
             focus: cx.focus_handle(),
             save,
-            label: label.to_uppercase().into(),
+            label: label.to_owned().into(),
             tracking,
             probe: Default::default(),
             focused: false,

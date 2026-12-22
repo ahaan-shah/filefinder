@@ -58,7 +58,7 @@ fn copy_onto_rclone_says_it_uploads_in_background() {
                 note: "rclone uploads them in the background"
             }
         ),
-        "Copied 5 items · rclone uploads them in the background · z undoes"
+        "Copied 5 items · rclone uploads them in the background · u undoes"
     );
 }
 
@@ -79,7 +79,7 @@ fn unconfirmed_folder_says_so_in_the_note() {
                 note: "copied, but the drive did not confirm the folder"
             }
         ),
-        "Copied 2 items · copied, but the drive did not confirm the folder · z undoes"
+        "Copied 2 items · copied, but the drive did not confirm the folder · u undoes"
     );
 }
 
@@ -115,7 +115,7 @@ fn no_verdict_note_leaves_the_shipped_line_alone() {
             &card(false, 2, 0),
             outcome(2, 0, 0, false)
         ),
-        "Copied 2 items · z undoes"
+        "Copied 2 items · u undoes"
     );
 }
 
@@ -135,7 +135,7 @@ fn stranded_link_is_named_on_the_linked_line() {
                 note: "the link at /d/b.txt could not be removed: stale; the item it replaced is still in the Trash",
             }
         ),
-        "Linked 1 item · 1 failed · the link at /d/b.txt could not be removed: stale; the item it replaced is still in the Trash · z undoes"
+        "Linked 1 item · 1 failed · the link at /d/b.txt could not be removed: stale; the item it replaced is still in the Trash · u undoes"
     );
 }
 
@@ -145,7 +145,7 @@ fn no_stranded_note_leaves_the_linked_line_alone() {
     // oracle tests/js/ops.js:508
     assert_eq!(
         lines::linked_line(&cat.i18n, "default", outcome(2, 0, 0, false)),
-        "Linked 2 items · z undoes"
+        "Linked 2 items · u undoes"
     );
 }
 
@@ -155,7 +155,7 @@ fn one_renamed_item_takes_the_singular() {
     // oracle tests/js/ops.js:512
     assert_eq!(
         lines::bulk_done_line(&cat.i18n, "default", 1),
-        "Renamed 1 item · z undoes"
+        "Renamed 1 item · u undoes"
     );
 }
 
@@ -165,6 +165,6 @@ fn several_renamed_items_take_the_plural() {
     // oracle tests/js/ops.js:513
     assert_eq!(
         lines::bulk_done_line(&cat.i18n, "default", 5),
-        "Renamed 5 items · z undoes"
+        "Renamed 5 items · u undoes"
     );
 }

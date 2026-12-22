@@ -88,15 +88,15 @@ fn uish_misc_native12_transfer_receipt_has_a_real_transient_undo_target(cx: &mut
         );
         if let Some(receipt) = receipt {
             // v0.3.12 statusActivityState notice is bar.notice, the receipt with its own advice.
-            let notice = format!("{receipt} · z undoes");
+            let notice = format!("{receipt} · u undoes");
             assert_eq!(
                 state.get("notice").and_then(Json::as_str),
                 Some(notice.as_str())
             );
-            assert!(!feedback_read(&shell, cx, "statusPrimary").contains("z undoes"));
+            assert!(!feedback_read(&shell, cx, "statusPrimary").contains("u undoes"));
             assert_eq!(
                 feedback_read(&shell, cx, "lastMessage")
-                    .matches("z undoes")
+                    .matches("u undoes")
                     .count(),
                 1
             );

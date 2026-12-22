@@ -1555,7 +1555,6 @@
   "status.host.unknown": "tidak diketahui",
   "send.providers.empty": "Tidak ada yang dapat dikirim.",
   "send.providers.finished": "LocalSend menyelesaikan transfer.",
-  "send.providers.no_cli": "localsend-cli tidak lagi terpasang.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Mengirim %1 ke %2 dengan LocalSend",
   "send.providers.share_ask_failed": "Tidak dapat meminta tautan berbagi dari Dropbox.",

@@ -10,6 +10,7 @@ pub mod feedback;
 #[cfg(test)]
 mod font_gate;
 pub mod g2;
+pub mod glide;
 pub mod grid;
 pub mod input;
 pub mod ipc;

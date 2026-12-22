@@ -18,7 +18,7 @@ fn filtered(cx: &mut TestAppContext, tabs: usize) -> (Entity<Shell>, &mut Visual
             assert!(shell.tab_action("tabNew", window, cx));
         }
     });
-    cx.simulate_keystrokes("/ a");
+    cx.simulate_keystrokes("f a");
     let line = r#"{"t":"filtered","id":1,"query":"a","n":2,"rows":[0],"ms":0.01,"listing":1}"#;
     act(&shell, cx, |shell, window, cx| {
         shell.receive(

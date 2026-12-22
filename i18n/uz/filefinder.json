@@ -1854,7 +1854,6 @@
   "send.providers.empty": "Yuboradigan narsa yoʻq.",
   "send.providers.finished": "LocalSend fayl uzatishni tugatdi.",
   "send.providers.menu_stale": "Bu menyu eskirgan. Qayta oching.",
-  "send.providers.no_cli": "localsend-cli endi oʻrnatilmagan.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend orqali %1 %2 ga yuborilmoqda",
   "send.providers.share_ask_failed": "Dropbox ilovasidan ulashish havolasini soʻrab boʻlmadi.",

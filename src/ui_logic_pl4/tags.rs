@@ -116,7 +116,7 @@ pub fn undo_hint(catalog: &I18n, preset: &str) -> String {
     presentation::hinted(catalog, "places.tag.undo_hint", preset, "undo")
 }
 
-// The whole answer line: the change, the skip ahead of a z undo hint, only the skip when nothing changed, empty when neither holds.
+// The whole answer line: the change, the skip ahead of the undo hint, only the skip when nothing changed, empty when neither holds.
 pub fn done_line(
     catalog: &I18n,
     preset: &str,
@@ -146,8 +146,7 @@ pub fn done_line_hinted(
         return skip;
     }
     let changed = changed_line(catalog, op, ok, name);
-    // As v0.3.12 Tags.js doneLine, the skip rides only on a trailing " · z undoes"; another undo key, or none, shows no skip.
-    if skip.is_empty() || hint != catalog.tr_args("places.tag.undo_hint", &[&catalog.keycap("z")]) {
+    if skip.is_empty() {
         return changed + hint;
     }
     catalog.tr_args("places.tag.with_skip", &[&changed, &skip]) + hint

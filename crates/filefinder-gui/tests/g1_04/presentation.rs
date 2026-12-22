@@ -162,7 +162,7 @@ fn language_refresh_rebuilds_resolved_sheet_labels_and_keeps_fallback() {
     );
     assert_eq!(
         hinted(&catalog, "keys.hint.filter", "default", "filter"),
-        "Press / to filter this folder by name"
+        "Press f to filter this folder by name"
     );
     assert_eq!(
         hinted(&catalog, "keys.hint.filter", "default", "missing"),

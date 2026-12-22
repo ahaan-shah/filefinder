@@ -42,6 +42,11 @@ pub fn refreshed_cursor(
         .and_then(|old| old.submenu.as_ref())
         .and_then(|leaves| leaves.get(submenu_cursor));
     let target = match (sub_row.map(|row| &next[row]), old_target) {
+        // The line under a list of devices is nobody's choice, so what replaces it takes the cursor.
+        (Some(sub), Some(old_target)) if old_target.id == super::build::NOTE => {
+            let leaves = sub.submenu.as_deref().unwrap_or(&[]);
+            Some(leaves.iter().position(|leaf| !leaf.disabled).unwrap_or(0))
+        }
         (Some(sub), Some(old_target)) if !sub.disabled => sub
             .submenu
             .as_deref()

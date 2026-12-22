@@ -82,8 +82,8 @@ fn review_the_rail_tag_swatch_holds_three_to_one_on_the_rail_surface() {
     let drawn = build(&english(), &s, &theme_tags(&theme));
     let tags = drawn
         .iter()
-        .find(|d| d.heading.as_ref() == "TAGS")
-        .expect("TAGS");
+        .find(|d| d.heading.as_ref() == "Tags")
+        .expect("Tags");
     let tt = theme_tags(&theme);
     let mut under = Vec::new();
     for (at, row) in tags.rows.iter().enumerate() {

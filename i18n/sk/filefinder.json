@@ -1936,7 +1936,6 @@
   "send.providers.empty": "Nie je čo odoslať.",
   "send.providers.finished": "LocalSend dokončil prenos.",
   "send.providers.menu_stale": "Táto ponuka je zastaraná. Znova ju otvorte.",
-  "send.providers.no_cli": "localsend-cli už nie je nainštalovaný.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Odosiela sa %1 do %2 cez LocalSend",
   "send.providers.share_ask_failed": "Nepodarilo sa požiadať Dropbox o odkaz na zdieľanie.",

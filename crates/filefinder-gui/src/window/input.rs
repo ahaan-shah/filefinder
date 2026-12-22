@@ -32,6 +32,26 @@ impl ActionEvent {
     }
 }
 
+const ONCE_A_PRESS: [&str; 17] = [
+    "trash",
+    "trashArm",
+    "deletePermanently",
+    "duplicate",
+    "paste",
+    "movePaste",
+    "undo",
+    "redo",
+    "newFolder",
+    "newFile",
+    "eject",
+    "openTerminal",
+    "openTab",
+    "tabNew",
+    "tabClose",
+    "windowNew",
+    "windowClose",
+];
+
 impl Shell {
     pub fn new_window(&self) {
         let Some(host) = &self.panes[self.focus_side] else {
@@ -311,6 +331,11 @@ impl Shell {
             }
             Dispatch::Action(action) => action,
         };
+        // Holding a key repeats moves and scrolling; an action that changes files or windows runs once a press.
+        if event.is_held && listing && ONCE_A_PRESS.contains(&action) {
+            cx.stop_propagation();
+            return;
+        }
         // A focused column preview keeps Tab and Shift+Tab on its own surface.
         if column_focused && matches!(action, "focusNext" | "focusPrevious") {
             cx.stop_propagation();

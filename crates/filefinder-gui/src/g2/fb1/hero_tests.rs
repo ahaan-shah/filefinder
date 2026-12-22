@@ -195,7 +195,7 @@ fn the_hero_takes_the_boards_sizes_and_raises_its_phrases(cx: &mut TestAppContex
             phrases[1].as_ref(),
             phrases[3].as_ref()
         ),
-        ("NOTHING HERE YET", "A VERY TIDY FOLDER", "QUIET IN HERE")
+        ("Nothing here yet", "A very tidy folder", "Quiet in here")
     );
 }
 
@@ -287,16 +287,16 @@ fn caption_observer_uses_the_painted_font_size_and_tracking(cx: &mut TestAppCont
             Typeface::omarchy_default(),
             14.,
             12.,
-            1.2,
-            "NOTHING HERE YET",
+            0.,
+            "Nothing here yet",
         ),
         (
             english(),
             changed.clone(),
             16.,
             13.,
-            1.2,
-            "NOTHING HERE YET",
+            0.,
+            "Nothing here yet",
         ),
         (
             caseless,

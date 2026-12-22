@@ -8,6 +8,7 @@ fn visual_geometry_column_code_keeps_17px_pitch_and_board_origin() {
         remote: false,
         theme: crate::palette::Theme::default(),
         metrics: crate::list::Metrics::for_typeface(&face),
+        code: face.font.clone(),
         face,
         muted: crate::palette::Theme::default().muted,
         mark: ("file-text".into(), &[]),

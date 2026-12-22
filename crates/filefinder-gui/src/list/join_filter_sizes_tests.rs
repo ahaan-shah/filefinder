@@ -42,7 +42,7 @@ fn geometry(cx: &mut TestAppContext, handle: WindowHandle<crate::state::Shell>) 
 fn sol_filter_dirsize_remainder_ey589_real_query_cancels_held_walks_without_geometry_change() {
     let mut cx = bench::real_cx();
     let handle = folders(&mut cx, "");
-    press(&mut cx, handle, "/");
+    press(&mut cx, handle, "f");
     classify(&mut cx, handle);
     settle(&mut cx);
     let command = request(&mut cx, handle);
@@ -131,7 +131,7 @@ fn sol_filter_dirsize_remainder_ey589_real_query_cancels_held_walks_without_geom
 fn sol_filter_dirsize_remainder_k315_replans_only_the_filtered_viewport() {
     let mut cx = bench::real_cx();
     let handle = folders(&mut cx, "");
-    press(&mut cx, handle, "/");
+    press(&mut cx, handle, "f");
     classify(&mut cx, handle);
     settle(&mut cx);
     let command = request(&mut cx, handle);

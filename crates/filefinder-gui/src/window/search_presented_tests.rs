@@ -141,7 +141,7 @@ fn presented(stamps: &Json, key: &str) -> Option<(u64, String)> {
 fn the_first_presented_frame_of_the_rows_stamps_the_generation(cx: &mut TestAppContext) {
     let (shell, cx, _requests) = mount(cx);
     frame(cx, Some(1_000));
-    key(&shell, cx, "f");
+    key(&shell, cx, "/");
     key(&shell, cx, "a");
     answer(&shell, cx, 1, "Docs/a.txt", false);
     let discarded = frame(cx, None);
@@ -178,7 +178,7 @@ fn the_first_presented_frame_of_the_rows_stamps_the_generation(cx: &mut TestAppC
 fn held_rows_of_an_older_query_never_stamp_the_newer_one(cx: &mut TestAppContext) {
     let (shell, cx, _requests) = mount(cx);
     frame(cx, Some(1_000));
-    key(&shell, cx, "f");
+    key(&shell, cx, "/");
     key(&shell, cx, "a");
     answer(&shell, cx, 1, "Docs/a.txt", false);
     frame(cx, Some(2_000));
@@ -228,7 +228,7 @@ fn held_rows_of_an_older_query_never_stamp_the_newer_one(cx: &mut TestAppContext
 fn a_submission_lost_before_its_terminal_marks_the_coverage_lost(cx: &mut TestAppContext) {
     let (shell, cx, _requests) = mount(cx);
     frame(cx, Some(1_000));
-    key(&shell, cx, "f");
+    key(&shell, cx, "/");
     key(&shell, cx, "a");
     answer(&shell, cx, 1, "Docs/a.txt", false);
     // The first submission of the rows never gets its terminal before the feedback deadline retires it.
@@ -258,7 +258,7 @@ fn a_submission_lost_before_its_terminal_marks_the_coverage_lost(cx: &mut TestAp
 fn an_earlier_submission_without_its_terminal_keeps_the_first_pending(cx: &mut TestAppContext) {
     let (shell, cx, _requests) = mount(cx);
     frame(cx, Some(1_000));
-    key(&shell, cx, "f");
+    key(&shell, cx, "/");
     key(&shell, cx, "a");
     answer(&shell, cx, 1, "Docs/a.txt", false);
     cx.update(|window, _| window.refresh());

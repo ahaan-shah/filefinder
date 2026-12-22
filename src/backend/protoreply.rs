@@ -129,6 +129,11 @@ pub fn thumbed_line(row: usize, file: &str, ms: f64) -> String {
 }
 
 // partial is true when the 2000 ms deadline cut the walk short, see docs/protocol.md "dirsized".
+// The last whole size this folder had; the row's own dirsized line still follows once its fresh walk ends.
+pub fn dirsized_stale_line(row: usize, bytes: u64) -> String {
+    format!(r#"{{"t":"dirsized","row":{},"bytes":{},"partial":false,"stale":true,"ms":0}}"#, row, bytes)
+}
+
 pub fn dirsized_line(row: usize, bytes: u64, partial: bool, ms: f64) -> String {
     format!(
         r#"{{"t":"dirsized","row":{},"bytes":{},"partial":{},"ms":{:.3}}}"#,

@@ -81,7 +81,7 @@ fn root(cx: &mut TestAppContext) -> (Entity<Shell>, &mut VisualTestContext) {
 #[gpui::test]
 fn pb_network_mountinfo_rebuilds_root_rows_without_replacing_gio(cx: &mut TestAppContext) {
     let (shell, cx) = root(cx);
-    cx.simulate_keystrokes("a");
+    cx.simulate_keystrokes("shift-n");
     frame(cx);
     assert_eq!(
         call(&shell, "filefinder", "networkFocus", &[], cx),

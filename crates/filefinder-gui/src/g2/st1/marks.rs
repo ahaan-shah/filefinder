@@ -45,11 +45,6 @@ pub fn mark(name: &str, size: f32, ink: Hsla) -> Div {
     )
 }
 
-/// Letter spacing GPUI's text lacks: each character in its own box with the gap after it; joining scripts stay one run.
-pub fn spaced(text: &str, spacing: f32) -> Div {
-    washed(text, None, false, Hsla::default(), spacing)
-}
-
 fn spaceable(letter: char) -> bool {
     letter.is_ascii()
         || matches!(letter as u32, 0x00C0..=0x024F | 0x0370..=0x03FF | 0x0400..=0x04FF | 0x1E00..=0x1FFF)

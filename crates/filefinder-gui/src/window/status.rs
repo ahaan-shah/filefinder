@@ -351,15 +351,15 @@ impl Render for Footer {
             .child(super::glass::producers::status_backdrop(theme.surface))
             .font_family(typeface.font.family)
             .text_size(typeface.caption)
-            .text_color(ink.foreground)
-            .child(
+            .text_color(if theme.ground.is_some() { ink.metadata } else { ink.foreground })
+            .children(theme.ground.is_none().then(|| {
                 div()
                     .absolute()
                     .top_0()
                     .w_full()
                     .h(px(1.))
-                    .bg(ink.foreground.opacity(0.12)),
-            )
+                    .bg(ink.foreground.opacity(0.12))
+            }))
             .child(
                 text(
                     "counts",

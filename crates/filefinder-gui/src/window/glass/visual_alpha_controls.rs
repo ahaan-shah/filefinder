@@ -76,7 +76,8 @@ fn glass_visual_listing_preserves_the_translucent_file_area(cx: &mut TestAppCont
             .unwrap()
             .get("listing")
             .and_then(Json::as_f64),
-        Some(measured)
+        Some(0.),
+        "the card under the files carries the alpha, once"
     );
 }
 

@@ -58,7 +58,8 @@ fn preview_paging_letters_are_shift_keys() {
     for preset in PRESETS {
         key(preset, "F", "F", SHIFT, "previewPageForward");
         key(preset, "B", "B", SHIFT, "previewPageBack");
-        key(preset, "F", "f", NONE, "search");
+        // Default filters the open folder with f and searches below it with /; the other presets keep the old pair.
+        key(preset, "F", "f", NONE, if preset == "default" { "filter" } else { "search" });
         key_in(preset, "F", "f", NONE, "copydirpath", Context::Menu, Frontend::Gui);
         for (context, forward, back) in [
             (Context::Preview, "previewPageForward", "previewPageBack"),
@@ -134,7 +135,7 @@ fn open_tab_sort_filter_and_sheet_keys() {
         key(preset, "Enter", "", CTRL, "openTab");
         key(preset, "S", "s", NONE, "sortNext");
         key(preset, "S", "S", SHIFT, "sortReverse");
-        key(preset, "Slash", "/", NONE, "filter");
+        key(preset, "Slash", "/", NONE, if preset == "default" { "search" } else { "filter" });
         key(preset, "Question", "?", SHIFT, "keymapSheet");
     }
 }
@@ -272,7 +273,15 @@ fn default_preset_keys() {
     key("default", "X", "x", NONE, "cut");
     key("default", "P", "p", NONE, "paste");
     key("default", "Z", "z", NONE, "undo");
-    key("default", "D", "d", NONE, "trashArm");
+    key("default", "U", "u", NONE, "undo");
+    key("default", "U", "U", SHIFT, "redo");
+    key("default", "D", "d", NONE, "trash");
+    key("default", "D", "D", SHIFT, "deletePermanently");
+    key("default", "N", "n", NONE, "newFolder");
+    key("default", "A", "a", NONE, "newFile");
+    key("default", "Q", "q", NONE, "windowClose");
+    key("default", "Left", "", CTRL, "focusLeft");
+    key("default", "Right", "", CTRL, "focusRight");
     key("default", "D", "", CTRL, "pageDown");
     key("default", "T", "t", NONE, "tabNew");
 }

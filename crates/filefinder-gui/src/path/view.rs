@@ -24,6 +24,8 @@ pub struct Inputs {
     pub aliases: Vec<Alias>,
     pub side: usize,
     pub dual: bool,
+    /// In Dual the chrome names the focused pane's folder too, rather than standing empty.
+    pub follow: bool,
     pub failed: bool,
     pub show_hidden: bool,
     pub blocked: bool,
@@ -32,6 +34,13 @@ pub struct Inputs {
     pub elide_start: bool,
     /// The focused pane's window size, which the peek behind Tab asks for.
     pub first: usize,
+}
+
+impl Inputs {
+    /// Dual without `follow`: the panes draw their own paths and the chrome draws none.
+    pub fn chrome_empty(&self) -> bool {
+        self.dual && !self.follow
+    }
 }
 
 /// What the path surface asks of the window.
@@ -158,7 +167,10 @@ impl PathView {
 
     /// Fits strip slot to its room and reports whether its pane has the keyboard; a hidden strip is cleared instead.
     pub fn fit(&mut self, slot: usize, budget: usize) -> bool {
-        let side = slot.saturating_sub(1).min(1);
+        let side = match slot {
+            0 if self.inputs.dual => self.inputs.side.min(1),
+            _ => slot.saturating_sub(1).min(1),
+        };
         let path = &self.inputs.paths[side];
         let alias = alias_at(path, &self.inputs.aliases);
         if slot == 0 && self.inputs.address_path {

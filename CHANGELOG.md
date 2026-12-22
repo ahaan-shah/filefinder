@@ -4,6 +4,39 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-22
+
+### Changed
+- A new, softer look: rounded cards on a quiet ground, gentler lines and
+  colours from your palette, words in sentence case, more room around text, and
+  motion that glides instead of jumping.
+- Settings is a small floating box instead of filling the window.
+- Simpler one-press keys: `d` trashes, `D` deletes for good, `u` undoes, `U`
+  redoes, `n` makes a folder, `a` a file, `/` searches, `f` filters, `~` goes
+  home, `O` opens a tab and `q` closes the window. Vim, Mac and Windows keys are
+  still in Settings.
+- `Ctrl+←` and `Ctrl+→` move between the sidebar, the files and the preview.
+  Opening a folder in place moved to `Ctrl+Shift+→` and `Ctrl+Shift+←`.
+- Folder sizes appear almost at once. Folders are measured side by side, and one
+  you have seen before shows its last size while it is checked again.
+- Search covers the open folder and everything inside it.
+
+### Added
+- The preview sits on the right in every view, not only in columns.
+- LocalSend works without installing anything else. Files go over an encrypted
+  connection held to the device you picked, and devices with encryption turned
+  off are never offered.
+- Taildrop, for sending files to your own devices over Tailscale.
+
+### Fixed
+- Holding a key down no longer trashes, pastes, undoes or opens things over and
+  over; one press does it once.
+- The message after a file operation says when items were skipped, whatever your
+  undo key is.
+- Smooth highlight and rounded corners on previews, rows and menus.
+- Searching the keyboard shortcuts finds a key typed the way it is shown.
+- A new window uses about a quarter less memory than before.
+
 ## [0.3.1] - 2026-11-22
 
 ### Fixed

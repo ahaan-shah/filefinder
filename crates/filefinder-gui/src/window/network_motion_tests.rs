@@ -16,7 +16,7 @@ fn pb_network_2_network_card_rises_and_keeps_its_close_frame(cx: &mut TestAppCon
     let (shell, cx) = open_root(cx, "default");
     land(&shell, cx, "/files", Vec::new(), 1);
     cx.update(|_, cx| cx.set_reduce_motion(false));
-    cx.simulate_keystrokes("a");
+    cx.simulate_keystrokes("shift-n");
     frame(cx);
     let first = top(cx, "network-motion");
     cx.executor().advance_clock(Duration::from_millis(180));

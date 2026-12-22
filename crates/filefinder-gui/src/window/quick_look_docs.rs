@@ -33,6 +33,7 @@ fn visual_geometry_quick_look_plain_text_ink_starts_at_x132() {
     let look = Look {
         theme: crate::palette::Theme::default(),
         face: crate::list::Typeface::omarchy_default(),
+        code: crate::list::Typeface::omarchy_default().font,
         muted: crate::palette::Theme::default().muted,
         mark: ("file-text".into(), &[]),
     };
@@ -43,6 +44,7 @@ fn visual_geometry_quick_look_plain_text_ink_starts_at_x132() {
 pub(crate) struct Look {
     pub theme: crate::palette::Theme,
     pub face: crate::list::Typeface,
+    pub code: gpui::Font,
     pub muted: gpui::Hsla,
     pub mark: Mark,
 }
@@ -105,7 +107,7 @@ impl Look {
         let mut view = CodeView::new(
             SLOT,
             pv2::code::Typeface {
-                font: self.face.font.clone(),
+                font: self.code.clone(),
                 body: px(card::BODY),
                 caption: px(card::CAPTION),
             },
@@ -372,6 +374,7 @@ mod tests {
         let look = Look {
             theme: crate::palette::Theme::default(),
             face: crate::list::Typeface::omarchy_default(),
+        code: crate::list::Typeface::omarchy_default().font,
             muted: gpui::Hsla::default(),
             mark: (gpui::SharedString::default(), &[]),
         };

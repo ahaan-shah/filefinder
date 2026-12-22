@@ -84,6 +84,7 @@ pub(crate) fn shell_with(backend: Backend, cx: &mut Context<Shell>) -> Shell {
         trash: None,
         rail: None,
         corner: crate::g2::st1::seams::COMPOSITOR_CORNER_DEFAULT,
+        soft: false,
         focus: cx.focus_handle(),
         seam: Seam::new(),
         ipc_events: None,

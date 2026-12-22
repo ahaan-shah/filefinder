@@ -103,10 +103,10 @@ fn rail_favorites_board_sections_read_in_capitals() {
     assert_eq!(
         texts(&drawn),
         [
-            "PLACES:Home,Trash",
-            "FAVORITES:Docs",
-            "NETWORK:NAS",
-            "DEVICES:QEMU HARDDISK"
+            "Places:Home,Trash",
+            "Favorites:Docs",
+            "Network:NAS",
+            "Devices:QEMU HARDDISK"
         ]
     );
     assert_eq!(drawn[3].rows[0].mark, RowMark::Square(Square::On));
@@ -141,10 +141,10 @@ fn plugin_rail_section_board_adds_syncthing_after_devices() {
     assert_eq!(
         texts(&drawn),
         [
-            "PLACES:Home,Trash",
-            "NETWORK:NAS",
-            "DEVICES:QEMU HARDDISK",
-            "SYNCTHING:Photos,Notes,Music"
+            "Places:Home,Trash",
+            "Network:NAS",
+            "Devices:QEMU HARDDISK",
+            "Syncthing:Photos,Notes,Music"
         ]
     );
     let marks: Vec<(RowMark, Option<bool>)> =
@@ -179,8 +179,8 @@ fn tag_marks_board_draws_swatches_in_the_lifted_colours() {
     let drawn = build(&c, &s, &theme_tags(&bench()));
     let tags = drawn
         .iter()
-        .find(|d| d.heading.as_ref() == "TAGS")
-        .expect("TAGS");
+        .find(|d| d.heading.as_ref() == "Tags")
+        .expect("Tags");
     assert_eq!(tags.rows[0].label.as_ref(), "Yellow");
     assert_eq!(
         tags.rows[0].mark,
@@ -194,7 +194,7 @@ fn tag_marks_board_draws_swatches_in_the_lifted_colours() {
     let bare = build(&c, &s, &theme_tags(&ThemeRoles::default()));
     let RowMark::Tag(mark) = bare
         .iter()
-        .find(|d| d.heading.as_ref() == "TAGS")
+        .find(|d| d.heading.as_ref() == "Tags")
         .unwrap()
         .rows[0]
         .mark
@@ -239,7 +239,7 @@ fn the_provider_rebuilds_only_on_a_real_change() {
     assert!(p.update(&c, more, theme_tags(&bench())));
     assert_eq!(
         (p.revision, texts(&p.drawn)[0].as_str()),
-        (2, "PLACES:Home,Recent,Trash")
+        (2, "Places:Home,Recent,Trash")
     );
 }
 

@@ -1,17 +1,6 @@
 use super::{bridge::*, form::*, *};
 
 #[test]
-fn pl2_headings_follow_the_catalog_language() {
-    assert_eq!(heading::heading("isim", "tr"), ("İSİM".into(), true));
-    assert_eq!(
-        heading::heading("κεφαλίδα", "el"),
-        ("ΚΕΦΑΛΙΔΑ".into(), true)
-    );
-    assert_eq!(heading::heading("接続", "ja"), ("接続".into(), false));
-    assert_eq!(heading::heading("المضيف", "ar"), ("المضيف".into(), false));
-}
-
-#[test]
 fn pl2_protocols_and_uri_recipes() {
     let mut form = Form {
         host: "nas.local".into(),

@@ -97,7 +97,7 @@ fn st2_backend_an_add_refuses_what_is_not_a_plugin_by_its_own_code() {
     dir.file("broken/manifest.json", "{\"schemaVersion\":1");
     assert_eq!(add(&broken.display().to_string()), "json");
     assert_no_staging(&env.dir);
-    assert_eq!(ask(&env, r#"{"c":"plugins","op":"add","id":1}"#).1.plugins.len(), 1, "nothing was added");
+    assert_eq!(ask(&env, r#"{"c":"plugins","op":"add","id":1}"#).1.plugins.len(), 2, "nothing was added beside the two built-ins");
 }
 
 #[test]
@@ -172,12 +172,12 @@ fn st2_backend_a_broken_folder_lists_as_failed_under_its_folder_name() {
     dir.file("config/filefinder/plugins/half.done/manifest.json", "{\"schemaVersion\":");
     dir.dir("config/filefinder/plugins/.hidden");
     let (_, listing) = ask(&env, r#"{"c":"plugins","op":"list","id":1}"#);
-    assert_eq!(listing.plugins.len(), 2, "a dot folder is not a plugin");
+    assert_eq!(listing.plugins.len(), 3, "a dot folder is not a plugin");
     let broken = get(&listing, "half.done");
     assert_eq!((broken.manifest.name.as_str(), broken.failure.as_ref().map(|f| f.code)), ("half.done", Some("json")));
     let (done, listing) = ask(&env, r#"{"c":"plugins","op":"remove","id":2,"plugin":"half.done"}"#);
     assert_eq!(code(done), "", "a failed plugin can still be removed from its page");
-    assert_eq!(listing.plugins.len(), 1);
+    assert_eq!(listing.plugins.len(), 2);
 }
 
 #[test]

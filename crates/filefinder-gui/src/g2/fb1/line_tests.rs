@@ -96,7 +96,7 @@ fn a_long_error_keeps_its_whole_hint_and_an_undo_notice_splits_its_target(cx: &m
             "Copied 1 item".into(),
             String::new(),
             String::new(),
-            "z undoes".into()
+            "u undoes".into()
         )
     );
     assert_eq!(run(cx, handle, MESSAGE_MS + 500), 0);
@@ -170,7 +170,7 @@ fn undo_lane(cx: &mut TestAppContext) -> (WindowHandle<MessageLine>, Rc<Cell<usi
     (handle, undone)
 }
 
-/// StatusBar.qml's undo TapHandler is ReleaseWithinBounds: a drag or marquee released over "z undoes" never runs undo.
+/// StatusBar.qml's undo TapHandler is ReleaseWithinBounds: a drag or marquee released over "u undoes" never runs undo.
 #[gpui::test]
 fn a_release_whose_press_began_elsewhere_never_runs_undo(cx: &mut TestAppContext) {
     let (handle, undone) = undo_lane(cx);

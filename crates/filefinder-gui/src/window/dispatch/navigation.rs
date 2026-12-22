@@ -56,6 +56,10 @@ pub(super) fn run(
         "open" | "pageForward" => Step::OpenCursor,
         "parent" => Step::Up,
         "historyBack" => Step::Back,
+        "goHome" => match std::env::var("HOME") {
+            Ok(home) if home.starts_with('/') => Step::OpenPlace(home),
+            _ => return true,
+        },
         "historyForward" => Step::Forward,
         // Focus.js: a reload goes quiet while a walk owns the header.
         "reload" if searching => return true,

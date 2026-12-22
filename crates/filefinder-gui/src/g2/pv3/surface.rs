@@ -155,6 +155,7 @@ impl QuickLook<'_> {
             .child(MediaElement {
                 picture,
                 reserve: size::STRIP,
+                corner: 0.,
                 ink: self.ink,
                 typeface: self.typeface.clone(),
                 cache: self.caches.view.clone(),

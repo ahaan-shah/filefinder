@@ -103,12 +103,14 @@ pub fn known(name: &str) -> bool {
 
 const FILE: usize = 16;
 
-// The official artwork reproduced, monochrome in the row's ink: Tailscale's nine dots, Dropbox's five tiles, LocalSend's ring.
+// The official artwork reproduced, monochrome in the row's ink: Tailscale's nine dots, LocalSend's ring.
 pub fn brand(brand: Brand) -> (SharedString, &'static [u8], f32) {
     let (key, data, ratio): (&str, &str, f32) = match brand {
+        Brand::Tailscale => ("filefinder-menu:brand-tailscale", TAILSCALE, 1.),
         Brand::LocalSend => ("filefinder-menu:brand-localsend", LOCALSEND, 1.),
     };
     (SharedString::new_static(key), data.as_bytes(), ratio)
 }
 
+const TAILSCALE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 169 169" fill="currentColor"><circle cx="30.5" cy="30.5" r="18" opacity="0.4"/><circle cx="84.5" cy="30.5" r="18" opacity="0.4"/><circle cx="138.5" cy="30.5" r="18" opacity="0.4"/><circle cx="30.5" cy="84.5" r="18"/><circle cx="84.5" cy="84.5" r="18"/><circle cx="138.5" cy="84.5" r="18"/><circle cx="30.5" cy="138.5" r="18" opacity="0.4"/><circle cx="84.5" cy="138.5" r="18"/><circle cx="138.5" cy="138.5" r="18" opacity="0.4"/></svg>"#;
 const LOCALSEND: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="27.6" fill="currentColor"/><path d="M95.7 40.91A46.6 46.6 0 0 1 95.7 59.09M88.75 75.89A46.6 46.6 0 0 1 75.89 88.75M59.09 95.7A46.6 46.6 0 0 1 40.91 95.7M24.11 88.75A46.6 46.6 0 0 1 11.25 75.89M4.3 59.09A46.6 46.6 0 0 1 4.3 40.91M11.25 24.11A46.6 46.6 0 0 1 24.11 11.25M40.91 4.3A46.6 46.6 0 0 1 59.09 4.3M75.89 11.25A46.6 46.6 0 0 1 88.75 24.11" fill="none" stroke="currentColor" stroke-width="6.9" stroke-linecap="round"/></svg>"#;

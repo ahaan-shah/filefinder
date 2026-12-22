@@ -84,3 +84,87 @@ pub fn chord(canonical: &str, snapshot: Option<&KeycapSnapshot>, rtl: bool) -> S
     });
     alternatives.collect::<Vec<_>>().join(" / ")
 }
+
+/// The chord a menu or the key sheet draws: the group's own legends, written as `legend` writes them.
+pub fn drawn(canonical: &str, snapshot: Option<&KeycapSnapshot>, rtl: bool) -> String {
+    let text = legend(&chord(canonical, snapshot, false));
+    if !rtl || text.is_empty() {
+        return text;
+    }
+    let alternatives: Vec<_> = text.split(" / ").map(isolate_ltr).collect();
+    alternatives.join(" / ")
+}
+
+/// A chord as a person writes it, "ctrl-shift-right" as "Ctrl+Shift+→"; a typed letter keeps its case, since G is not g.
+pub fn legend(chord: &str) -> String {
+    let word = |key: &str| -> String {
+        match key {
+            "left" => "←".into(),
+            "right" => "→".into(),
+            "up" => "↑".into(),
+            "down" => "↓".into(),
+            "pageup" => "PgUp".into(),
+            "pagedown" => "PgDn".into(),
+            "plus" => "+".into(),
+            "minus" => "-".into(),
+            _ if key.chars().nth(1).is_none() => key.into(),
+            _ => {
+                let mut letters = key.chars();
+                letters
+                    .next()
+                    .map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
+            }
+        }
+    };
+    let press = |part: &str| {
+        let mut rest = part;
+        let mut drawn = String::new();
+        while let Some((held, after)) = rest.split_once('-').filter(|(held, after)| {
+            matches!(*held, "ctrl" | "shift" | "alt" | "super") && !after.is_empty()
+        }) {
+            drawn.push_str(&word(held));
+            drawn.push('+');
+            rest = after;
+        }
+        // With a modifier held, the letter is the key itself, printed as its cap is.
+        if !drawn.is_empty() && rest.chars().nth(1).is_none() {
+            rest.to_uppercase().chars().for_each(|cap| drawn.push(cap));
+        } else {
+            drawn.push_str(&word(rest));
+        }
+        drawn
+    };
+    chord
+        .split(" / ")
+        .map(|alternative| {
+            alternative
+                .split(' ')
+                .map(press)
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
+
+#[cfg(test)]
+mod legend_tests {
+    use super::legend;
+
+    #[test]
+    fn a_chord_reads_as_its_keys_are_printed() {
+        for (chord, drawn) in [
+            ("ctrl-shift-right", "Ctrl+Shift+→"),
+            ("j / down", "j / ↓"),
+            ("ctrl-c / g g", "Ctrl+C / g g"),
+            ("G / end", "G / End"),
+            ("ctrl-shift-minus", "Ctrl+Shift+-"),
+            ("-", "-"),
+            ("f9 / ctrl-b", "F9 / Ctrl+B"),
+            ("ctrl--", "Ctrl+-"),
+            ("", ""),
+        ] {
+            assert_eq!(legend(chord), drawn);
+        }
+    }
+}

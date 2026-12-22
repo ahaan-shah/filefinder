@@ -287,7 +287,7 @@ mod tests {
             fixture.check(&theme).unwrap();
             std::fs::rename(&theme, dir.join(format!("old-{round}"))).unwrap();
             std::fs::rename(&next, &theme).unwrap();
-            let want = crate::palette::Theme::from_text_observed(&colors(background))
+            let want = crate::palette::Theme::soft(&colors(background))
                 .0
                 .background;
             assert_eq!(

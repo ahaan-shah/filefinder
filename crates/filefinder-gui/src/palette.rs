@@ -13,6 +13,8 @@ mod golden_tests;
 pub struct Theme {
     pub glass: GlassInputs,
     pub background: Hsla,
+    /// The window's own ground when the regions stand on it as cards; None draws them flat on `background`.
+    pub ground: Option<Hsla>,
     pub foreground: Hsla,
     pub foreground_bright: Hsla,
     pub surface: Hsla,
@@ -111,6 +113,61 @@ fn role(color: filefinder::theme::Color) -> Hsla {
         a: color.a as f32,
     }
     .into()
+}
+
+/// How far a card and a popover stand off the window's ground, as shares of the text colour.
+const CARD: f32 = 0.06;
+const POPOVER: f32 = 0.11;
+/// The outline of a dialog, a menu or a field on soft cards: there to be felt, not read.
+const EDGE: f32 = 0.3;
+
+/// `EDGE` over a ground of its own.
+pub fn edge(ground: Hsla, ink: Hsla) -> Hsla {
+    mix(ground, ink, EDGE)
+}
+
+/// Opaque, so a pill on a well on a card never adds up as stacked alphas would.
+pub fn mix(ground: Hsla, ink: Hsla, share: f32) -> Hsla {
+    let (g, i): (Rgba, Rgba) = (ground.into(), ink.into());
+    let at = |g: f32, i: f32| g + (i - g) * share;
+    Rgba {
+        r: at(g.r, i.r),
+        g: at(g.g, i.g),
+        b: at(g.b, i.b),
+        a: 1.,
+    }
+    .into()
+}
+
+fn hex_of(colour: Hsla) -> String {
+    crate::ipc::rows::colour(Hsla { a: 1., ..colour })
+}
+
+/// Slot 9 when it is an actual colour that stands off the ground, else the most colourful of slots 2 to 6 that does.
+fn soft_accent(text: &str, plain: &Theme) -> Option<Hsla> {
+    let entries = colours::entries(text);
+    let slot = |name: &str| {
+        let (_, hex) = entries.iter().rev().find(|(key, _)| *key == name)?;
+        u32::from_str_radix(&hex[1..], 16)
+            .ok()
+            .map(|value| gpui::rgb(value))
+    };
+    let chroma = |c: Rgba| c.r.max(c.g).max(c.b) - c.r.min(c.g).min(c.b);
+    let ground = filefinder::ui_logic_pl4::tagtheme::parse(&hex_of(plain.background))?;
+    let contrast = |c: Rgba| {
+        filefinder::ui_logic_pl4::tagtheme::parse(&hex_of(c.into())).map_or(0., |ink| {
+            filefinder::ui_logic_pl4::tagtheme::ratio_of(ink, ground)
+        })
+    };
+    if let Some(ninth) = slot("color9").filter(|c| chroma(*c) >= 0.15 && contrast(*c) >= 2.5) {
+        return Some(ninth.into());
+    }
+    ["color2", "color3", "color4", "color5", "color6"]
+        .into_iter()
+        .filter_map(slot)
+        .filter(|c| chroma(*c) >= 0.15 && contrast(*c) >= 3.)
+        .max_by(|a, b| chroma(*a).total_cmp(&chroma(*b)))
+        .map(Into::into)
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -225,6 +282,7 @@ impl Theme {
             tag_listing_inks: tags.colors.each_ref().map(|hex| ink(hex)),
             glass: Default::default(),
             background: gpui::rgb(background).into(),
+            ground: None,
             foreground: gpui::rgb(foreground).into(),
             foreground_bright: role(core.foregroundBright),
             surface: gpui::rgb(surface).into(),
@@ -255,8 +313,43 @@ impl Theme {
         (theme, ParsedTheme(loaded))
     }
 
+    /// The palette as the live window wears it: cards a step lighter than the ground, popovers a step more, and an accent that
+    /// is a real colour. The shares and the accent rule are the desktop shell's own, so the two read as one system.
+    pub fn soft(text: &str) -> (Self, ParsedTheme) {
+        let (plain, parsed) = Self::from_text_observed(text);
+        let raised = |share| hex_of(mix(plain.background, plain.foreground, share));
+        let mut layered = format!(
+            "{text}\nbackground = \"{}\"\ndark_background = \"{}\"\n",
+            raised(CARD),
+            raised(POPOVER)
+        );
+        if let Some(accent) = soft_accent(text, &plain) {
+            layered.push_str(&format!("accent = \"{}\"\n", hex_of(accent)));
+        }
+        let (theme, _) = Self::from_text_observed(&layered);
+        let theme = Self {
+            ground: Some(plain.background),
+            muted_frame: edge(theme.background, theme.foreground),
+            ..theme
+        };
+        (theme, parsed)
+    }
+
+    /// What the window itself is filled with, behind every card.
+    pub fn floor(&self) -> Hsla {
+        self.ground.unwrap_or(self.background)
+    }
+
+    /// An opaque step from a card toward the text: 0.08 is a well, 0.15 a button, 0.36 the chosen pill.
+    pub fn step(&self, share: f32) -> Hsla {
+        mix(self.background, self.foreground, share)
+    }
+
     /// HIG list and rail-favorites draw the chrome strip on color-mix(in srgb, --surface 55%, --bg).
     pub fn chrome(&self) -> Hsla {
+        if let Some(ground) = self.ground {
+            return ground;
+        }
         let (s, b): (Rgba, Rgba) = (self.surface.into(), self.background.into());
         let mix = |s: f32, b: f32| s * 0.55 + b * 0.45;
         Rgba {

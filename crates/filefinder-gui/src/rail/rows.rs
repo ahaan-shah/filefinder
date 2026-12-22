@@ -19,7 +19,7 @@ pub const PANEL_GAP: f32 = 14.;
 pub const TOP: f32 = 14.;
 // ui/RailHeading.qml: caption 12, tracking 1, lead 0.15 rounded up, bottom rowGap 9.
 pub const HEADING_LEAD: f32 = 0.15;
-pub const HEADING_TRACKING: f32 = 1.;
+pub const HEADING_TRACKING: f32 = 0.;
 pub const BODY: f32 = 14.;
 pub const CAPTION: f32 = 12.;
 pub const ROW_GAP: f32 = 9.;

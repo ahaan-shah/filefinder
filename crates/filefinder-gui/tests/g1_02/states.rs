@@ -54,10 +54,10 @@ fn empty_words_loop_three_cycles_without_advancing_hidden_or_reduced_states() {
         ..State::default()
     };
     let phrases = [
-        "NOTHING HERE YET",
-        "A VERY TIDY FOLDER",
-        "NOT A FILE IN SIGHT",
-        "QUIET IN HERE",
+        "Nothing here yet",
+        "A very tidy folder",
+        "Not a file in sight",
+        "Quiet in here",
     ];
     for _ in 0..3 {
         for expected in phrases {

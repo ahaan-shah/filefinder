@@ -157,11 +157,14 @@ fn a_row_keeps_the_board_cells_in_every_track() {
         ),
         "the painted mark centres its 18.85 square in the slot and on the row"
     );
-    // The active 302 track: name at 46, the 70 wide size ending 9 before the 28 right padding, at 265.
+    // The active 302 track: name at 46, the 70 wide size ending 9 before the chevron's 12, which every row keeps clear.
     let active = cells(302., true, false);
     assert_eq!((active.mark_x, active.name_x), (14., 46.));
-    assert_eq!(active.size_right, Some(302. - 28. - 9.));
-    assert_eq!(active.name_right, 302. - 28. - 9. - SIZE_W - 9.);
+    assert_eq!(active.size_right, Some(302. - 28. - CHEVRON - 9.));
+    assert_eq!(
+        active.name_right,
+        302. - 28. - CHEVRON - 9. - SIZE_W - 9.
+    );
     // The cursor folder in the active track: size then 9, then the 12 chevron ending at the 28 padding.
     let cursor_dir = cells(302., true, true);
     assert_eq!(cursor_dir.chevron_x, Some(302. - 28. - CHEVRON));

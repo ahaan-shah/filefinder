@@ -1854,7 +1854,6 @@
   "send.providers.empty": "بھیجنے کے لیے کچھ نہیں ہے۔",
   "send.providers.finished": "LocalSend نے منتقلی مکمل کر دی۔",
   "send.providers.menu_stale": "وہ مینو پرانا ہو گیا ہے۔ اسے دوبارہ کھولیں۔",
-  "send.providers.no_cli": "localsend-cli اب انسٹال نہیں ہے۔",
   "send.providers.reason": "LocalSend · ⁨%1⁩",
   "send.providers.sending": "LocalSend سے ⁨%1⁩ کو ⁨%2⁩ پر بھیجا جا رہا ہے",
   "send.providers.share_ask_failed": "Dropbox سے شیئر لنک نہیں مانگا جا سکا۔",

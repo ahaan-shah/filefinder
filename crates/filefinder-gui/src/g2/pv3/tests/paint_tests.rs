@@ -168,6 +168,7 @@ impl Render for Card {
                 MediaElement {
                     picture,
                     reserve: 0.,
+                    corner: 0.,
                     ink,
                     typeface: typeface.clone(),
                     cache: self.view.clone(),

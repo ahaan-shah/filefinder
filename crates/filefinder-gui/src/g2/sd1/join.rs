@@ -9,7 +9,8 @@ use filefinder::{
     ui_logic_mn1::build::Context as MenuContext,
     ui_logic_sd1::providers::{self, Role},
 };
-use gpui::{Context, Subscription, Window};
+use gpui::{Context, Subscription, Task, Window};
+use std::time::Duration;
 #[path = "join_process.rs"]
 mod process;
 
@@ -20,9 +21,13 @@ pub(crate) struct Senders {
     // The menu snapshot each side's providers facts ask belongs to; zero while none is out.
     pub(super) asked: [u64; 2],
     pub(super) facts: [Option<Json>; 2],
-    pub(super) activation: Option<super::activation::Activation>,
+    // The send row the pointer or the cursor is on, and the pause before its devices are looked for.
+    resting: Option<((u64, Role), Task<()>)>,
     chosen: Option<Subscription>,
 }
+
+// Long enough that crossing a send row on the way down the menu is not resting on it.
+const REST: Duration = Duration::from_millis(180);
 
 // The pane backend's ordered pipe; false when that backend is gone.
 struct Pipe<'a>(Option<&'a Backend>);
@@ -50,11 +55,12 @@ impl Shell {
     ) {
         self.observe_providers(window, cx);
         self.rclone_menu_opened(side);
-        self.provider_query(side, id, cx);
+        self.menu.providers.asked[side] = id;
+        self.menu_send(side, format!("{{\"c\":\"formats\",\"id\":{id}}}"), cx);
     }
 
     pub(crate) fn providers_menu_closed(&mut self) {
-        self.menu.providers.activation = None;
+        self.menu.providers.resting = None;
         for sender in &self.menu.rclone {
             sender.borrow_mut().menu_closed();
         }
@@ -75,15 +81,6 @@ impl Shell {
                 self.menu.rclone[side].borrow_mut().backend_ended();
                 self.menu.providers.sides[side].backend_dead();
                 self.menu.providers.asked[side] = 0;
-                if self
-                    .menu
-                    .providers
-                    .activation
-                    .as_ref()
-                    .is_some_and(|a| a.side == side)
-                {
-                    self.menu.providers.activation = None;
-                }
                 return false;
             }
             _ => return false,
@@ -141,19 +138,7 @@ impl Shell {
         };
         let states = self.declared_provider_states();
         let hidden = self.menu_hidden();
-        let only = self.menu.providers.activation_role(side);
-        let backend = self.panes[side]
-            .as_ref()
-            .and_then(|host| host.backend.as_ref());
-        let actions = self.menu.providers.sides[side].menu_refresh(
-            &Pipe(backend),
-            &facts,
-            Some(&states),
-            &hidden,
-            now_ms(),
-            only,
-        );
-        self.provider_actions(side, actions, window, cx);
+        self.menu.providers.sides[side].menu_opened(&facts, Some(&states), &hidden);
         self.provider_refresh(window, cx);
     }
 
@@ -164,16 +149,50 @@ impl Shell {
             self.declared_menu_plugins("send-target")
                 .any(|p| p.manifest.id == role.plugin_id())
         };
-        context.localsend_installed = sender.row_on(Role::LocalSend) && declared(Role::LocalSend);
-        context.localsend_peers = sender.peers_for(Role::LocalSend);
-        context.localsend_checking = sender.localsend_checking() && !sender.localsend_answered();
+        let to = |role: Role| sender.send_to(role).filter(|_| declared(role));
+        context.taildrop = to(Role::Taildrop);
+        context.localsend = to(Role::LocalSend);
+    }
+
+    /// A menu flyout may have just opened: once the pointer or the cursor has rested on a send row, look for its
+    /// devices. Passing over the row on the way to another asks the network nothing.
+    pub(crate) fn provider_flyout_opened(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((side, menu, role)) = self.provider_flyout() else {
+            self.menu.providers.resting = None;
+            return;
+        };
+        if self.menu.providers.resting.as_ref().is_some_and(|(at, _)| *at == (menu, role)) {
+            return;
+        }
+        let rest = cx.spawn_in(window, async move |shell, cx| {
+            cx.background_executor().timer(REST).await;
+            let _ = shell.update_in(cx, |shell, window, cx| {
+                if shell.provider_flyout() != Some((side, menu, role)) {
+                    return;
+                }
+                let backend = shell.panes[side]
+                    .as_ref()
+                    .and_then(|host| host.backend.as_ref());
+                if shell.menu.providers.sides[side].row_opened(&Pipe(backend), role, now_ms()) {
+                    shell.provider_refresh(window, cx);
+                }
+            });
+        });
+        self.menu.providers.resting = Some(((menu, role), rest));
+    }
+
+    // The open menu's side and id, and the send row whose flyout is out.
+    fn provider_flyout(&self) -> Option<(usize, u64, Role)> {
+        let captured = self.menu.captured.as_ref().filter(|c| !c.background)?;
+        let menu = self.menu.menu.borrow();
+        let role = Role::from_menu(&menu.flyout.as_ref()?.action)?;
+        Some((captured.side, captured.id, role))
     }
 
     // A provider answer under an open menu rebuilds its rows in place; before the card shows, the load path does.
     pub(crate) fn provider_refresh(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.menu_opened() {
             self.refresh_menu(window, cx);
-            self.provider_activation_ready(window, cx);
             return;
         }
         let Some(side) = self.menu.captured.as_ref().map(|c| c.side) else {
@@ -190,7 +209,6 @@ impl Shell {
         if changed {
             cx.notify();
         }
-        self.provider_activation_ready(window, cx);
     }
 
     fn observe_providers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -215,8 +233,10 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         let side = chosen.captured.side;
-        if chosen.action != "localsend"
-            || chosen.captured.background
+        let Some(role) = Role::from_menu(&chosen.action) else {
+            return;
+        };
+        if chosen.captured.background
             || self.panes.get(side).and_then(Option::as_ref).is_none()
             || !chosen.claim()
         {
@@ -227,8 +247,9 @@ impl Shell {
         let backend = self.panes[side]
             .as_ref()
             .and_then(|host| host.backend.as_ref());
-        let actions = self.menu.providers.sides[side].send_localsend(
+        let actions = self.menu.providers.sides[side].send(
             &Pipe(backend),
+            role,
             &chosen.leaf,
             &chosen.paths,
             &catalog,

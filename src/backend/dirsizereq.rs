@@ -1,6 +1,6 @@
 // Viewport size requests, worker scheduling and generation-checked result publication.
 use crate::backend::dirsizeworker::Done;
-use crate::backend::proto::dirsized_line;
+use crate::backend::proto::{dirsized_line, dirsized_stale_line};
 use crate::backend::state::State;
 use std::io::Write;
 
@@ -16,6 +16,10 @@ pub fn queue_dirsizes(out: &mut impl Write, st: &mut State, rows: &[usize]) {
         }
         if st.dirsize_queue.contains(&row) || st.dirsize_worker.contains(row) {
             continue;
+        }
+        let path = st.base.join(st.listing.name(row));
+        if let Some(bytes) = st.size_cache.as_mut().and_then(|cache| cache.get(&path)) {
+            writeln!(out, "{}", dirsized_stale_line(row, bytes)).ok();
         }
         st.dirsize_queue.push(row);
     }
@@ -51,6 +55,14 @@ pub fn report_done(out: &mut impl Write, st: &mut State, done: Done) {
     let result = done.result;
     st.dirsizes.insert(done.row, (result.bytes, result.partial));
     crate::backend::answersizes::learn(st, done.row, result);
+    if !result.partial && done.row < st.listing.len() {
+        let path = st.base.join(st.listing.name(done.row));
+        let settled = !st.dirsize_worker.busy();
+        if let Some(cache) = &mut st.size_cache {
+            cache.learn(path, result.bytes);
+            if settled { cache.save(false); }
+        }
+    }
     writeln!(out, "{}", dirsized_line(done.row, result.bytes, result.partial, done.ms)).ok();
     out.flush().ok();
 }
@@ -82,7 +94,7 @@ mod tests {
             deferred: Default::default(),
             window_meta: HashMap::new(),
             dirsizes: HashMap::new(),
-            dirsize_queue: Vec::new(),
+            dirsize_queue: Vec::new(), size_cache: None,
             dirsize_worker: crate::backend::dirsizeworker::Worker::new(events),
             search: None,
             search_session: None,

@@ -2,7 +2,7 @@ use super::cells::{centered, fit};
 use std::time::Duration;
 
 #[cfg(test)]
-pub(super) const PHRASES: [&str; 3] = ["NOTHING HERE YET", "A VERY TIDY FOLDER", "QUIET IN HERE"];
+pub(super) const PHRASES: [&str; 3] = ["Nothing here yet", "A very tidy folder", "Quiet in here"];
 pub(super) const ROTATE_MS: u128 = 2800;
 // The Codicons search mark, the one the window's no-match notice draws.
 const SEARCH: &str = "\u{ea6d}";
@@ -66,11 +66,11 @@ mod tests {
         }
         assert_eq!(line(12, 27, 51, false, Duration::ZERO).trim(), "›");
     }
-    // The board centres the search mark at row 14 and NOTHING MATCHES zzz at row 15 of a 27-row pane 51 cells wide.
+    // The board centres the search mark at row 14 and Nothing matches zzz at row 15 of a 27-row pane 51 cells wide.
     #[test]
     fn no_match_notice_draws_the_search_mark_over_its_sentence() {
-        assert_eq!(no_match(12, 27, 51, true, "NOTHING MATCHES zzz"), format!("{}\u{ea6d}{}", " ".repeat(25), " ".repeat(25)));
-        assert_eq!(no_match(13, 27, 51, true, "NOTHING MATCHES zzz"), format!("{}NOTHING MATCHES zzz{}", " ".repeat(16), " ".repeat(16)));
+        assert_eq!(no_match(12, 27, 51, true, "Nothing matches zzz"), format!("{}\u{ea6d}{}", " ".repeat(25), " ".repeat(25)));
+        assert_eq!(no_match(13, 27, 51, true, "Nothing matches zzz"), format!("{}Nothing matches zzz{}", " ".repeat(16), " ".repeat(16)));
         assert_eq!(no_match(12, 27, 51, false, "x").trim(), "›");
         assert_eq!(no_match(14, 27, 51, true, "x").trim(), "");
     }

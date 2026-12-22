@@ -1854,7 +1854,6 @@
   "send.providers.empty": "Gönderilecek bir şey yok.",
   "send.providers.finished": "LocalSend aktarımı tamamladı.",
   "send.providers.menu_stale": "Bu menü güncel değil. Yeniden açın.",
-  "send.providers.no_cli": "localsend-cli artık kurulu değil.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend ile %1, %2 hedefine gönderiliyor",
   "send.providers.share_ask_failed": "Dropbox üzerinden paylaşım bağlantısı istenemedi.",

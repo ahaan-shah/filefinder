@@ -145,7 +145,7 @@ fn fixmenus_ey504_under_a_filter_the_ground_below_the_drawn_rows_opens_the_folde
         .collect();
     rows[3] = entry("notes.txt", FILE);
     land(&shell, cx, "/files", rows, 1);
-    cx.simulate_keystrokes("/ n");
+    cx.simulate_keystrokes("f n");
     reply(
         &shell,
         cx,

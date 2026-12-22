@@ -9,7 +9,7 @@ fn trash_reads_as_the_canvas_draws_it() {
     // oracle tests/js/opstrash.js:22
     assert_eq!(
         lines::trashed(&cat.i18n, "default", 4, 0, ""),
-        "Moved 4 items to Trash · z undoes"
+        "Moved 4 items to Trash · u undoes"
     );
 }
 
@@ -29,7 +29,7 @@ fn partly_failed_trash_reports_both_halves() {
     // oracle tests/js/opstrash.js:28
     assert_eq!(
         lines::trashed(&cat.i18n, "default", 3, 1, ""),
-        "Moved 3 items to Trash, 1 failed · z undoes"
+        "Moved 3 items to Trash, 1 failed · u undoes"
     );
 }
 
@@ -127,7 +127,7 @@ fn partly_failed_trash_names_the_reason_too() {
     // oracle tests/js/opstrash.js:71
     assert_eq!(
         lines::trashed(&cat.i18n, "default", 2, 1, "permission denied"),
-        "Moved 2 items to Trash, 1 failed: permission denied · z undoes"
+        "Moved 2 items to Trash, 1 failed: permission denied · u undoes"
     );
 }
 
@@ -137,6 +137,6 @@ fn successful_trash_never_carries_a_reason() {
     // oracle tests/js/opstrash.js:73
     assert_eq!(
         lines::trashed(&cat.i18n, "default", 2, 0, "permission denied"),
-        "Moved 2 items to Trash · z undoes"
+        "Moved 2 items to Trash · u undoes"
     );
 }

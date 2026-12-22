@@ -25,8 +25,23 @@ pub static PRESET_KEYS: &[Binding] = &[
     Binding::new("windows", "ctrlshift", "2", "ctrl-shift-2", "viewColumns", "listing", "all", 3, 1, "keys.action.viewColumns", true),
     Binding::new("windows", "ctrlshift", "3", "ctrl-shift-3", "viewGrid", "listing", "all", 3, 1, "keys.action.viewGrid", true),
     Binding::new("windows", "ctrlshift", "4", "ctrl-shift-4", "viewDual", "listing", "all", 3, 1, "keys.action.viewDual", true),
-    Binding::new("all", "ctrl", "Right", "ctrl-right", "openInPlace", "listing", "gui", 1, 1, "keys.action.openInPlace", true),
-    Binding::new("all", "ctrl", "Left", "ctrl-left", "closeInPlace", "listing", "gui", 1, 1, "keys.action.closeInPlace", true),
+    Binding::new("all", "ctrlshift", "Right", "ctrl-shift-right", "openInPlace", "listing", "gui", 3, 1, "keys.action.openInPlace", true),
+    Binding::new("all", "ctrlshift", "Left", "ctrl-shift-left", "closeInPlace", "listing", "gui", 3, 1, "keys.action.closeInPlace", true),
+    Binding::new("all", "ctrl", "Left", "ctrl-left", "focusLeft", "listing,rail,preview,pdf,media", "gui", 1, 115, "keys.action.focusLeft", true),
+    Binding::new("all", "ctrl", "Right", "ctrl-right", "focusRight", "listing,rail,preview,pdf,media", "gui", 1, 115, "keys.action.focusRight", true),
+    Binding::new("default", "text", "d", "d", "trash", "listing", "gui", 0, 1, "keys.action.trash", true),
+    Binding::new("default", "text", "D", "D", "deletePermanently", "listing", "gui", 0, 1, "keys.action.deletePermanently", true),
+    Binding::new("default", "text", "u", "u", "undo", "listing", "gui", 0, 1, "keys.action.undo", true),
+    Binding::new("default", "text", "U", "U", "redo", "listing", "gui", 0, 1, "keys.action.redo", true),
+    Binding::new("default", "text", "n", "n", "newFolder", "listing", "gui", 0, 1, "keys.action.newFolder", true),
+    Binding::new("default", "text", "a", "a", "newFile", "listing", "gui", 0, 1, "keys.action.newFile", true),
+    Binding::new("default", "text", "N", "N", "addNetwork", "listing", "gui", 0, 1, "keys.action.addNetwork", true),
+    Binding::new("default", "text", "/", "/", "search", "listing", "gui", 0, 1, "keys.action.search", true),
+    Binding::new("default", "text", "f", "f", "filter", "listing", "gui", 0, 1, "keys.action.filter", true),
+    Binding::new("default", "text", "~", "~", "goHome", "listing", "gui", 0, 1, "keys.action.goHome", true),
+    Binding::new("default", "text", "I", "I", "properties", "listing", "gui", 0, 1, "keys.action.properties", true),
+    Binding::new("default", "text", "O", "O", "openTab", "listing", "gui", 0, 1, "keys.action.openTab", true),
+    Binding::new("default", "text", "q", "q", "windowClose", "listing", "gui", 0, 1, "keys.action.windowClose", true),
     Binding::new("default", "ctrl", "N", "ctrl-n", "windowNew", "listing,rail", "gui", 1, 3, "keys.action.windowNew", true),
     Binding::new("vim", "ctrl", "N", "ctrl-n", "windowNew", "listing,rail", "gui", 1, 3, "keys.action.windowNew", true),
     Binding::new("windows", "ctrl", "N", "ctrl-n", "windowNew", "listing,rail", "gui", 1, 3, "keys.action.windowNew", true),
@@ -319,10 +334,10 @@ pub static BASE_SHEET: &[SheetBinding] = &[
 
 #[rustfmt::skip]
 pub static SHEET_GROUPS: &[SheetGroup] = &[
-    SheetGroup { id: "move", label_key: "keys.group.move", actions: &["cursorDown", "cursorUp", "cursorFirst", "cursorLast", "pageDown", "pageUp", "open", "parent", "pageForward", "historyBack", "historyForward", "focusNext", "focusPrevious", "focusPreview", "tabNew", "openTab", "tabClose", "tabNext", "tabPrevious", "tabMoveLeft", "tabMoveRight", "windowNew", "escape", "carry"] },
+    SheetGroup { id: "move", label_key: "keys.group.move", actions: &["cursorDown", "cursorUp", "cursorFirst", "cursorLast", "pageDown", "pageUp", "open", "parent", "pageForward", "historyBack", "historyForward", "focusNext", "focusPrevious", "focusPreview", "focusLeft", "focusRight", "goHome", "tabNew", "openTab", "tabClose", "tabNext", "tabPrevious", "tabMoveLeft", "tabMoveRight", "windowNew", "windowClose", "escape", "carry"] },
     SheetGroup { id: "look", label_key: "keys.group.look", actions: &["viewList", "viewColumns", "viewGrid", "viewDual", "togglePreview", "factsToggle", "loadPreview", "preview", "previewPageForward", "previewPageBack", "toggleHidden", "sidebar", "zoomIn", "zoomOut", "expand", "openInPlace", "closeInPlace", "mute", "textSizeUp", "textSizeDown", "textSizeReset", "keymapSheet"] },
     SheetGroup { id: "find", label_key: "keys.group.find", actions: &["filter", "search", "searchContents", "reveal", "sortNext", "sortReverse", "pathBar", "reload"] },
-    SheetGroup { id: "change", label_key: "keys.group.change", actions: &["copy", "cut", "paste", "movePaste", "duplicate", "rename", "trash", "deletePermanently", "undo", "redo", "newFolder", "copydirpath", "copyPath", "openAgent", "toggleSelect", "selectAll", "extendDown", "extendUp", "menu", "properties", "addNetwork", "eject", "openTerminal", "settings", "autofitColumns", "copyAs", "pasteAs", "invertSelection", "tags"] },
+    SheetGroup { id: "change", label_key: "keys.group.change", actions: &["copy", "cut", "paste", "movePaste", "duplicate", "rename", "trash", "deletePermanently", "undo", "redo", "newFolder", "newFile", "copydirpath", "copyPath", "openAgent", "toggleSelect", "selectAll", "extendDown", "extendUp", "menu", "properties", "addNetwork", "eject", "openTerminal", "settings", "autofitColumns", "copyAs", "pasteAs", "invertSelection", "tags"] },
 ];
 
 #[rustfmt::skip]

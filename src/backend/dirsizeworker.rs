@@ -1,5 +1,5 @@
-// One worker at a time, replaced when stuck: slow filesystems delay sizes, never navigation.
-use super::{dirsize, events::Event};
+// One batch at a time, replaced when stuck: slow filesystems delay sizes, never navigation.
+use super::{dirsize, dirsizecrew::{self, Pulse}, events::Event};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc::{channel, Receiver, Sender}};
@@ -24,8 +24,12 @@ struct Active {
 
 // A wedged mount stays skipped this long, then one walk tries it again.
 const STUCK_TTL_SECS: u64 = 60;
+// A whole batch ends here with floors, so a tree with no end never holds the crew for good.
+const BATCH_LIMIT: Duration = Duration::from_secs(90);
 // One blocking readdir on a slow share may answer past the deadline, so stuck waits this longer.
 const STUCK_GRACE_MS: u64 = 1000;
+// The batch thread is one of the crew, whose buffers live on the heap.
+const STACK_BYTES: usize = 512 * 1024;
 
 pub struct Worker {
     jobs: super::lazy::Lazy<Sender<Job>>,
@@ -33,41 +37,39 @@ pub struct Worker {
     active: Option<Active>,
     events: crate::backend::events::Sender<Event>,
     started: Option<Instant>,
-    current: Arc<std::sync::Mutex<Option<PathBuf>>>,
+    pulse: Arc<Pulse>,
     stuck: HashMap<PathBuf, (Instant, Arc<AtomicBool>)>,
     abandoned: HashMap<u64, (usize, Arc<AtomicBool>)>,
 }
 
+type Stop<'a> = &'a (dyn Fn() -> bool + Sync);
+type Answer<'a> = &'a (dyn Fn(usize, dirsize::DirSize) + Sync);
+
 // One thread per worker generation; a stuck thread is abandoned, never joined.
-fn spawn_thread<F>(rx: Receiver<Job>, current_gen: Arc<AtomicU64>, events: crate::backend::events::Sender<Event>, walk: F, current: Arc<std::sync::Mutex<Option<PathBuf>>>)
-where F: Fn(&Path, &dyn Fn() -> bool) -> dirsize::DirSize + Send + 'static {
-    // The recursive walker previously used the main thread; retain stack headroom for deep trees.
-    std::thread::Builder::new().name("filefinder-dirsize".into()).stack_size(16 * 1024 * 1024).spawn(move || {
+fn spawn_thread<F>(rx: Receiver<Job>, current_gen: Arc<AtomicU64>, events: crate::backend::events::Sender<Event>, batch: F, pulse: Arc<Pulse>)
+where F: Fn(Vec<(usize, PathBuf)>, Stop<'_>, &Pulse, Answer<'_>) + Send + 'static {
+    std::thread::Builder::new().name("filefinder-dirsize".into()).stack_size(STACK_BYTES).spawn(move || {
         for job in rx {
-            for (row, path) in job.rows {
-                // Account for queued rows after cancellation without entering their paths.
-                let (result, ms) = if current_gen.load(Ordering::Relaxed) != job.generation {
-                    (dirsize::DirSize { bytes: 0, partial: true }, 0.0)
-                } else {
-                    *current.lock().unwrap_or_else(|p| p.into_inner()) = Some(path.clone());
-                    let t = Instant::now();
-                    let result = walk(&path, &|| current_gen.load(Ordering::Relaxed) != job.generation);
-                    (result, t.elapsed().as_secs_f64() * 1000.0)
-                };
-                let done = Done { generation: job.generation, row, result, ms };
-                if events.send(Event::DirSize(done)).is_err() { return; }
-            }
+            let began = Instant::now();
+            let closed = AtomicBool::new(false);
+            let stop = || closed.load(Ordering::Relaxed) || current_gen.load(Ordering::Relaxed) != job.generation;
+            batch(job.rows, &stop, &pulse, &|row, result| {
+                let done = Done { generation: job.generation, row, result, ms: began.elapsed().as_secs_f64() * 1000.0 };
+                if events.send(Event::DirSize(done)).is_err() { closed.store(true, Ordering::Relaxed); }
+            });
+            if closed.load(Ordering::Relaxed) { return; }
         }
     }).expect("could not start directory size worker");
 }
 
-fn production_walk(path: &Path, cancelled: &dyn Fn() -> bool) -> dirsize::DirSize {
-    dirsize::walk_cancellable(path, Instant::now() + Duration::from_millis(dirsize::DEADLINE_MS), &cancelled)
+fn production_batch(rows: Vec<(usize, PathBuf)>, stop: Stop<'_>, pulse: &Pulse, answer: Answer<'_>) {
+    let limit = Instant::now() + BATCH_LIMIT;
+    dirsizecrew::walk(rows, &|| stop() || Instant::now() >= limit, pulse, answer);
 }
 
 // A fresh thread always runs the production walk; a test mock blocks only the first thread.
-fn spawn_production(rx: Receiver<Job>, current_gen: Arc<AtomicU64>, events: crate::backend::events::Sender<Event>, current: Arc<std::sync::Mutex<Option<PathBuf>>>) {
-    spawn_thread(rx, current_gen, events, production_walk, current)
+fn spawn_production(rx: Receiver<Job>, current_gen: Arc<AtomicU64>, events: crate::backend::events::Sender<Event>, pulse: Arc<Pulse>) {
+    spawn_thread(rx, current_gen, events, production_batch, pulse)
 }
 
 // Sample mountinfo: "30 1 8:17 / /media/stick rw - vfat /dev/sdb1 rw" keys "/media/stick".
@@ -82,25 +84,45 @@ fn mark_alive((t, done): &(Instant, Arc<AtomicBool>)) -> bool {
 
 impl Worker {
     pub fn new(events: crate::backend::events::Sender<Event>) -> Self {
-        Self::with_walk(events, production_walk)
+        Self::with_batch(events, production_batch)
     }
 
+    // One mocked walk per row, in order: a row cancelled before its turn is answered without entering its path.
+    #[cfg(test)]
     fn with_walk<F>(events: crate::backend::events::Sender<Event>, walk: F) -> Self
     where F: Fn(&std::path::Path, &dyn Fn() -> bool) -> dirsize::DirSize + Send + 'static {
-        let generation = Arc::new(AtomicU64::new(0));
-        let current = Arc::new(std::sync::Mutex::new(None));
-        let (worker_gen, worker_events, worker_current) = (generation.clone(), events.clone(), Arc::clone(&current));
-        let jobs = super::lazy::Lazy::new(move || {
-            let (jobs, rx) = channel::<Job>();
-            spawn_thread(rx, worker_gen, worker_events, walk, worker_current);
-            jobs
-        });
-        Self { jobs, generation, active: None, events, started: None, current, stuck: HashMap::new(), abandoned: HashMap::new() }
+        Self::with_batch(events, move |rows, stop, pulse, answer| {
+            for (row, path) in rows {
+                if stop() {
+                    answer(row, dirsize::DirSize { bytes: 0, partial: true });
+                    continue;
+                }
+                pulse.hold(&path);
+                let size = walk(&path, &|| stop());
+                pulse.release(&path);
+                answer(row, size);
+            }
+        })
     }
 
-    // Past the walk deadline plus one slow readdir, so the next batch replaces the thread.
+    fn with_batch<F>(events: crate::backend::events::Sender<Event>, batch: F) -> Self
+    where F: Fn(Vec<(usize, PathBuf)>, Stop<'_>, &Pulse, Answer<'_>) + Send + 'static {
+        let generation = Arc::new(AtomicU64::new(0));
+        let pulse = Arc::new(Pulse::default());
+        let (worker_gen, worker_events, worker_pulse) = (generation.clone(), events.clone(), Arc::clone(&pulse));
+        let jobs = super::lazy::Lazy::new(move || {
+            let (jobs, rx) = channel::<Job>();
+            spawn_thread(rx, worker_gen, worker_events, batch, worker_pulse);
+            jobs
+        });
+        Self { jobs, generation, active: None, events, started: None, pulse, stuck: HashMap::new(), abandoned: HashMap::new() }
+    }
+
+    // No row answered and no directory read for the deadline plus one slow readdir, so the next batch replaces the thread.
     pub fn stuck(&self) -> bool {
-        self.started.is_some_and(|t| t.elapsed() >= Duration::from_millis(dirsize::DEADLINE_MS + STUCK_GRACE_MS))
+        let limit = dirsize::DEADLINE_MS + STUCK_GRACE_MS;
+        self.started.is_some_and(|t| t.elapsed() >= Duration::from_millis(limit))
+            && self.pulse.quiet_ms().map_or(true, |quiet| quiet >= limit)
     }
     pub fn busy(&self) -> bool { self.active.is_some() && !self.stuck() }
     pub fn contains(&self, row: usize) -> bool {
@@ -121,16 +143,21 @@ impl Worker {
         assert!(!self.busy());
         // A batch past its deadline abandons its thread, so sizes resume on a fresh worker.
         if self.active.is_some() {
-            if let Some(held) = self.current.lock().unwrap_or_else(|p| p.into_inner()).clone() {
+            let held = self.pulse.held();
+            if !held.is_empty() {
                 let flag = Arc::new(AtomicBool::new(false));
                 if let Some(active) = self.active.as_ref() {
                     self.abandoned.insert(active.generation, (active.pending.len(), Arc::clone(&flag)));
                 }
-                self.stuck.insert(mount_key(&held), (Instant::now(), flag));
+                for path in held {
+                    self.stuck.insert(mount_key(&path), (Instant::now(), Arc::clone(&flag)));
+                }
             }
             self.generation.fetch_add(1, Ordering::Relaxed);
             let (jobs, rx) = channel::<Job>();
-            spawn_production(rx, self.generation.clone(), self.events.clone(), Arc::clone(&self.current));
+            // The abandoned thread keeps its own pulse, so its late progress never vouches for the fresh one.
+            self.pulse = Arc::new(Pulse::default());
+            spawn_production(rx, self.generation.clone(), self.events.clone(), Arc::clone(&self.pulse));
             self.jobs = jobs.into();
             self.active = None;
             self.started = None;

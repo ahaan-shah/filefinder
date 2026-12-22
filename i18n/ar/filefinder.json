@@ -2182,7 +2182,6 @@
   "send.providers.empty": "لا يوجد ما يمكن إرساله.",
   "send.providers.finished": "أكمل ⁦LocalSend⁩ النقل.",
   "send.providers.menu_stale": "هذه القائمة قديمة. أعد فتحها.",
-  "send.providers.no_cli": "لم يعد ⁦localsend-cli⁩ مثبّتًا.",
   "send.providers.reason": "⁦LocalSend⁩ · ⁨%1⁩",
   "send.providers.sending": "جارٍ إرسال ⁨%1⁩ إلى ⁨%2⁩ باستخدام ⁦LocalSend⁩",
   "send.providers.share_ask_failed": "تعذّر طلب رابط مشاركة من ⁦Dropbox⁩.",

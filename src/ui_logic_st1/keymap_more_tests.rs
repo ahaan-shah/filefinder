@@ -48,10 +48,14 @@ fn vim_and_default_hints_name_the_key_they_start_with() {
 }
 
 #[test]
-fn default_sheet_never_advertises_a_lone_d() {
+fn default_deletes_with_one_key_each_and_the_sheet_says_so() {
     let rows = sheet("default", Frontend::Gui, &english());
-    let trash = rows.iter().find(|row| row.action == "trash").expect("trash row");
-    assert!(!trash.keys.split(" / ").any(|spelling| spelling == "d"), "Default sheet never advertises a lone destructive d");
+    let first = |action: &str| {
+        let row = rows.iter().find(|row| row.action == action).expect(action);
+        row.keys.split(" / ").next().unwrap_or_default().to_string()
+    };
+    assert_eq!(first("trash"), "d", "the undoable one is the plain key");
+    assert_eq!(first("deletePermanently"), "D", "the final one needs Shift, and asks first");
 }
 
 #[test]
@@ -76,7 +80,7 @@ fn menu_leaves_answer_their_own_letters_in_every_preset() {
 #[test]
 fn copy_as_hint_and_shift_delete_hint() {
     assert_eq!(hint_for("default", "copyAs"), "c", "Copy as hints its opener");
-    assert_eq!(hint_for("default", "deletePermanently"), "shift-delete", "a shift chord fills an action no plain key names");
+    assert_eq!(hint_for("windows", "deletePermanently"), "shift-delete", "a shift chord fills an action no plain key names");
 }
 
 #[test]
@@ -91,7 +95,8 @@ fn delete_permanently_has_rows_of_its_own_and_answers_shift_delete() {
         })
         .count();
     assert!(own_rows > 0, "the action asked for has rows of its own, so the count below can go red");
-    assert_eq!(hint_for("default", "deletePermanently"), "shift-delete", "and still answers the shift chord");
+    assert_eq!(hint_for("default", "deletePermanently"), "D", "and the hint is its own letter");
+    key("default", "Delete", "", SHIFT, "deletePermanently", Context::Listing);
 }
 
 #[test]
@@ -238,7 +243,7 @@ fn open_in_new_tab_is_in_move_and_drawn_on_the_sheet() {
     let open_tab = rows.iter().find(|row| row.action == "openTab");
     // Sentence case for sheet labels, per CHANGES.md.
     assert_eq!(open_tab.map_or("", |row| row.label.as_str()), "Open in new tab", "and the sheet draws it as open in new tab");
-    assert_eq!(open_tab.map_or("", |row| row.keys.as_str()), "ctrl-enter", "and the sheet caps it as the ctrl enter chord");
+    assert_eq!(open_tab.map_or("", |row| row.keys.as_str()), "O / ctrl-enter", "and the sheet caps its letter ahead of the ctrl enter chord");
 }
 
 fn spellings(rows: &[SheetRow], action: &str) -> usize {

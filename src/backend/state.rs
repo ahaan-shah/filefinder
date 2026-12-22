@@ -58,6 +58,8 @@ pub struct State {
     pub dirsizes: HashMap<usize, (u64, bool)>,
     // Rows still to walk, one at a time; dirsizecancel empties this without touching dirsizes.
     pub dirsize_queue: Vec<usize>,
+    // Whole sizes from earlier walks, stated while the fresh walk runs; tests keep none on disk.
+    pub size_cache: Option<super::dirsizecache::SizeCache>,
     pub dirsize_worker: super::dirsizeworker::Worker,
     // The subtree walk the loop ticks; None means no search is running.
     pub search: Option<Search>,
@@ -112,7 +114,7 @@ impl State {
             thumb_mtimes: HashMap::new(),
             thumb_replies: Default::default(),
             window_meta: HashMap::new(),
-            dirsizes: HashMap::new(), dirsize_queue: Vec::new(), dirsize_worker,
+            dirsizes: HashMap::new(), dirsize_queue: Vec::new(), size_cache: None, dirsize_worker,
             search: None, search_reported: Instant::now(), generation: FIRST_LISTING - 1, held: Held::List,
             search_session: None,
             clip_watching: false,

@@ -69,7 +69,7 @@ fn sol_preview_remainder_ey545_hold_expiry_presents_the_pending_row(cx: &mut Tes
     );
     assert_eq!(
         read(&shell, cx, "previewFacts", &[]),
-        "Kind=HTML document|Size=4.8 kB|State=loading",
+        "Kind=HTML document|Size=4.8 kB|State=Loading",
         "the facts are the pending row's, never the retained JPEG's"
     );
 
@@ -87,5 +87,5 @@ fn sol_preview_remainder_ey545_hold_expiry_presents_the_pending_row(cx: &mut Tes
     pump(cx);
     assert!(cx.debug_bounds("column-preview-waiting").is_none());
     assert!(!mark_shown(&shell, cx), "the landed page stops the Omi");
-    assert!(!read(&shell, cx, "previewFacts", &[]).contains("State=loading"));
+    assert!(!read(&shell, cx, "previewFacts", &[]).contains("State=Loading"));
 }

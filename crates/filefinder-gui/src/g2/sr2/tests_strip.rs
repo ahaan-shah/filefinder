@@ -201,10 +201,10 @@ fn the_strip_words_come_from_the_filter_catalog() {
         present::summary(&counts(1200, 1300, 0, Scope::Folder), "work", &i18n),
         "1,200 of 1,300 shown"
     );
-    assert_eq!(i18n.tr("filter.esc_clears"), "esc clears");
+    assert_eq!(i18n.tr("filter.esc_clears"), "Esc clears");
     assert_eq!(
         i18n.tr_args("filter.nothing_matches", &["zzz"]),
-        "NOTHING MATCHES zzz"
+        "Nothing matches zzz"
     );
 }
 

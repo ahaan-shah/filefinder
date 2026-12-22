@@ -10,15 +10,15 @@ use filefinder::jsondoc::Json;
 use gpui::{Context, Task, Window};
 use std::{rc::Rc, time::Duration};
 
-// ui/Pane.qml: the first rest is 70 ms, subsequent rests 120 ms, with 240 answered rows.
-const FIRST_MS: u64 = 70;
-const SETTLE_MS: u64 = 120;
+// Sizes are asked for right after the first paint, then once a scroll rests, with 240 answered rows.
+const FIRST_MS: u64 = 8;
+const SETTLE_MS: u64 = 60;
 const CAP: usize = 240;
 
 #[derive(Debug)]
 pub enum Reply {
     Filesystem { path: String, class: String },
-    Sized { row: usize, size: Size },
+    Sized { row: usize, size: Size, stale: bool },
 }
 
 pub(crate) fn parse(document: &Json) -> Result<Option<Reply>, String> {
@@ -49,6 +49,7 @@ pub(crate) fn parse(document: &Json) -> Result<Option<Reply>, String> {
                     .and_then(Json::as_bool)
                     .ok_or("partial must be a boolean")?,
             },
+            stale: document.get("stale").and_then(Json::as_bool) == Some(true),
         }),
         _ => None,
     })
@@ -344,11 +345,14 @@ impl Shell {
                     cx.notify();
                 }
             }
-            Reply::Sized { row, size } if host.sizes.held.listing == host.pane.held.listing => {
+            Reply::Sized { row, size, stale } if host.sizes.held.listing == host.pane.held.listing => {
                 let Some(at) = host.sizes.waiting.iter().position(|asked| *asked == row) else {
                     return;
                 };
-                host.sizes.waiting.swap_remove(at);
+                // An earlier visit's size is drawn at once; the row keeps waiting for its fresh walk.
+                if !stale {
+                    host.sizes.waiting.swap_remove(at);
+                }
                 host.sizes.sizes.remember(row, size, CAP);
                 let mut list = host.list.borrow_mut();
                 list.view.folder_size(host.pane.held.listing, row, size);

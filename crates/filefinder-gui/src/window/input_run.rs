@@ -31,6 +31,10 @@ impl Shell {
         if listing && action == "escape" && self.escape_cancels_arm(arm_live, cx) {
             return KeyRun::Kept;
         }
+        if matches!(action, "focusLeft" | "focusRight") {
+            self.focus_sideways(action == "focusRight", window, cx);
+            return KeyRun::Ran;
+        }
         if matches!(action, "focusNext" | "focusPrevious")
             && self.dual_tab(action == "focusNext", window, cx)
         {

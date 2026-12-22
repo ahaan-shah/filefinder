@@ -299,7 +299,7 @@ pub fn build(entries: &[Entry], env: &Env, window: &Window, minimum: f32, maximu
             let key = (!wrapping)
                 .then_some(entry.key_text(env.preset, env.key_hints))
                 .filter(|k| !k.is_empty())
-                .map(|k| keycaps::chord(k, caps.as_ref(), rtl))
+                .map(|k| keycaps::drawn(k, caps.as_ref(), rtl))
                 .map(|k| shape(k, caption, env.typeface, window));
             let parts = RowParts {
                 label: label.as_ref().map_or(0., Shaped::width),

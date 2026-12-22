@@ -144,12 +144,12 @@ fn ey241_copy_as_path_leaf_after_c_copies_the_path(cx: &mut TestAppContext) {
             .as_deref(),
         Some(path.as_str())
     );
-    // The sweep's copyas-query-path: after the path leaf, f opens search.
-    keys(cx, &fixture, "f");
+    // The sweep's copyas-query-path: after the path leaf, / opens search.
+    keys(cx, &fixture, "/");
     let searching = update(cx, fixture.handle, |shell, _, _| {
         shell.panes[0].as_ref().unwrap().search.owner.active()
     });
-    assert!(searching, "f after the Copy As path leaf opens search");
+    assert!(searching, "/ after the Copy As path leaf opens search");
 }
 
 // P opens the lone Paste As flyout over an empty folder, then each Paste As leaf key sends its link into the folder.

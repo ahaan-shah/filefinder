@@ -43,7 +43,7 @@ fn opens_on_view_at_its_first_control() {
     let panel = panel("{}");
     assert_eq!(
         (panel.section, panel.side, panel.title().as_str()),
-        ("view", Side::Pane, "View")
+        ("view", Side::Pane, "Settings")
     );
     assert!(focusable(&panel.rows[panel.cursor]));
     assert_eq!(label(&panel), "Last-used view");
@@ -146,7 +146,7 @@ fn columns_opens_its_page_and_back_returns_to_view() {
         press(&mut panel, &["j"]);
     }
     press(&mut panel, &["enter"]);
-    assert_eq!((panel.section, panel.title().as_str()), ("columns", "View"));
+    assert_eq!((panel.section, panel.title().as_str()), ("columns", "Settings"));
     while panel.rows[panel.cursor].id != "backView" {
         press(&mut panel, &["j"]);
     }
@@ -174,7 +174,7 @@ fn slash_searches_every_section_and_enter_opens_the_row() {
     let mut panel = panel("{}");
     press(&mut panel, &["/"]);
     assert_eq!(panel.query.as_deref(), Some(""));
-    assert_eq!(panel.title(), "View", "an empty query keeps the section");
+    assert_eq!(panel.title(), "Settings", "an empty query keeps the section");
     press(&mut panel, &["t", "r", "a", "s", "h"]);
     assert_eq!(
         panel.title(),
@@ -364,7 +364,7 @@ fn the_sheet_query_types_ranks_steps_and_runs() {
         .iter()
         .map(|row| format!("{} {}", row.keys, row.label.resolve(&sheet.catalog)))
         .collect();
-    assert_eq!(shown, ["shift-delete Delete permanently"]);
+    assert_eq!(shown, ["D / shift-delete Delete permanently"]);
     sheet.key("down", "");
     assert_eq!(sheet.cursor, 0, "one row wraps onto itself");
     sheet.key("enter", "");

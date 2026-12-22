@@ -6,8 +6,13 @@ use crate::backend::testdir::TestDir;
 pub(super) const NVIDIA: &str = "{\"ICD\":{\"library_path\":\"libGLX_nvidia.so.0\"}}\n";
 const RADEON: &str = "{\"ICD\":{\"library_path\":\"libvulkan_radeon.so\"}}\n";
 const INTEL: &str = "{\"ICD\":{\"library_path\":\"libvulkan_intel.so\"}}\n";
-pub(super) const LAVAPIPE: &str = "{\"ICD\":{\"library_path\":\"libvulkan_lvp.so\"}}\n";
+const LAVAPIPE: &str = "{\"ICD\":{\"library_path\":\"libvulkan_lvp.so\"}}\n";
 const HASVK: &str = "{\"ICD\":{\"library_path\":\"libvulkan_intel_hasvk.so\"}}\n";
+
+// Nothing in the environment, as most of these boxes want it.
+pub(super) fn absent_vendor_manifests(pci: &Path, drm: &Path, dirs: &[PathBuf]) -> Vec<String> {
+    super::absent_vendor_manifests(pci, drm, dirs, |_| None)
+}
 
 fn pci_device(root: &Path, slot: &str, class: u32, vendor: u32, device: u32) {
     let dir = root.join(slot);
@@ -51,7 +56,7 @@ fn only_a_known_vendor_with_no_gpu_here_is_disabled_and_nvidia_comes_first() {
     let t = TestDir::new("icdexclude-amd");
     let (pci, drm, icd) = amd_box(&t);
     std::fs::write(icd.join("virtio_icd.x86_64.json"), "{\"ICD\":{\"library_path\":\"/usr/lib/libvulkan_virtio.so\"}}\n").unwrap();
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd]), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json"]);
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd]), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 // A dGPU with nvidia-drm unloaded owns no DRM card, a 3D controller is still a display controller, and a card counts too.
@@ -61,10 +66,10 @@ fn a_gpu_the_pci_bus_or_a_drm_card_names_keeps_its_driver() {
     let (pci, drm, icd) = amd_box(&t);
     let dirs = [icd];
     pci_device(&pci, "0000:01:00.0", 0x030200, 0x10de, 0x27e0);
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json"]);
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json", "lvp_icd.x86_64.json"]);
     std::fs::remove_dir_all(pci.join("0000:01:00.0")).unwrap();
     drm_card(&drm, "card2", "pci", Some(0x8086), Some(0xa788));
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json"]);
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 // hasvk drives Gen7 and Gen8 Intel only, so a Raptor Lake iGPU keeps ANV and loses hasvk.
@@ -261,6 +266,48 @@ fn a_sleeping_nvidia_dgpu_beside_another_gpu_loses_its_driver() {
     let t = TestDir::new("icdexclude-hybrid-awake");
     let (pci, drm, icd) = hybrid_box(&t, "active");
     assert!(absent_vendor_manifests(&pci, &drm, &[icd]).is_empty(), "an awake dGPU may be the display GPU");
+}
+
+fn connector(drm: &Path, name: &str, status: &str) {
+    std::fs::create_dir_all(drm.join(name)).unwrap();
+    std::fs::write(drm.join(name).join("status"), format!("{status}\n")).unwrap();
+}
+
+// The same laptop with the dGPU awake for something else: its ports are empty and the panel hangs off the iGPU.
+#[test]
+fn an_awake_nvidia_dgpu_with_no_screen_loses_its_driver_unless_it_is_asked_for() {
+    let t = TestDir::new("icdexclude-hybrid-idle");
+    let (pci, drm, icd) = hybrid_box(&t, "active");
+    let dirs = [icd];
+    connector(&drm, "card0-eDP-1", "connected");
+    connector(&drm, "card1-HDMI-A-1", "disconnected");
+    let with = |name: &'static str, value: &'static str| {
+        super::absent_vendor_manifests(&pci, &drm, &dirs, move |asked| (asked == name).then(|| value.into()))
+    };
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["nvidia_icd.json"]);
+    assert_eq!(with("AQ_DRM_DEVICES", "/dev/dri/card0:/dev/dri/card1"), vec!["nvidia_icd.json"]);
+    assert!(with("AQ_DRM_DEVICES", "/dev/dri/card1:/dev/dri/card0").is_empty(), "the compositor renders on it");
+    assert!(with("AQ_DRM_DEVICES", "/dev/dri/by-path/pci-0000:00:02.0-card").is_empty(), "a list this cannot follow");
+    assert!(with("__NV_PRIME_RENDER_OFFLOAD", "1").is_empty(), "prime-run asked for it");
+    connector(&drm, "card1-HDMI-A-1", "connected");
+    assert!(absent_vendor_manifests(&pci, &drm, &dirs).is_empty(), "it drives a screen");
+    connector(&drm, "card1-HDMI-A-1", "unknown");
+    assert!(absent_vendor_manifests(&pci, &drm, &dirs).is_empty(), "it may drive one");
+}
+
+// The CPU driver is the last resort, so it goes only where a driver for a GPU in the box is installed.
+#[test]
+fn lavapipe_stays_until_a_driver_for_this_gpu_is_there() {
+    let t = TestDir::new("icdexclude-lavapipe");
+    let (pci, drm, icd) = (t.dir("pci"), t.dir("drm"), t.dir("icd"));
+    pci_device(&pci, "0000:00:02.0", 0x030000, 0x8086, 0xa7a0);
+    drm_card(&drm, "card0", "pci", Some(0x8086), Some(0xa7a0));
+    std::fs::write(icd.join("lvp_icd.json"), LAVAPIPE).unwrap();
+    std::fs::write(icd.join("radeon_icd.json"), RADEON).unwrap();
+    let dirs = [icd];
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["radeon_icd.json"]);
+    std::fs::write(dirs[0].join("intel_icd.json"), INTEL).unwrap();
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &dirs), vec!["lvp_icd.json", "radeon_icd.json"]);
 }
 
 #[test]

@@ -81,9 +81,6 @@ impl Shell {
             self.menu_outcome(Outcome::Refused("menu.refusal.moved"), window, cx);
             return;
         }
-        if !capture.background && capture.ready && self.provider_before_activation(window, cx) {
-            return;
-        }
         if refresh::validate_choice(
             &self.menu_choice_entries(&action, &leaf),
             &action,

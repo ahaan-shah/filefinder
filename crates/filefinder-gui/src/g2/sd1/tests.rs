@@ -1,12 +1,13 @@
-//! ProviderSend against a fake backend; review round 1 findings with a unit shape have a named case.
+//! ProviderSend against a fake backend.
 use super::seams::{Action, ProviderState, Wire};
 use super::ProviderSend;
 use filefinder::i18n::{I18n, Paths};
-use filefinder::ui_logic_sd1::providers::{Facts, Role, PLUGIN_LOCALSEND};
+use filefinder::ui_logic_mn1::entry::Text;
+use filefinder::ui_logic_sd1::providers::{Facts, Role, Tool};
 use std::cell::RefCell;
 use std::path::PathBuf;
 mod browser;
-mod localsend;
+mod devices;
 mod plugins;
 
 #[derive(Default)]
@@ -35,10 +36,13 @@ fn english() -> I18n {
 }
 
 fn facts() -> Facts {
+    let here = Tool {
+        installed: true,
+        reason: String::new(),
+    };
     Facts {
-        localsend_command: "/usr/bin/localsend-cli".into(),
-        localsend_reason: String::new(),
-        ..Facts::default()
+        localsend: here.clone(),
+        taildrop: here,
     }
 }
 
@@ -51,6 +55,30 @@ fn on(plugin: &str) -> ProviderState {
 }
 
 fn states() -> Vec<ProviderState> {
-    vec![on(PLUGIN_LOCALSEND)]
+    Role::ALL.iter().map(|role| on(role.plugin_id())).collect()
 }
 
+// A sender whose menu just opened with everything on.
+fn opened() -> (ProviderSend, Fake, I18n) {
+    let mut send = ProviderSend::default();
+    send.menu_opened(&facts(), Some(&states()), &[]);
+    (send, Fake::default(), english())
+}
+
+fn peers(id: u64, looking: bool, found: &[(&str, &str)], reason: &str) -> String {
+    let rows: Vec<String> = found
+        .iter()
+        .map(|(id, name)| format!(r#"{{"id":"{id}","name":"{name}","address":"10.0.0.{}"}}"#, id.len()))
+        .collect();
+    format!(
+        r#"{{"t":"localsendpeers","via":"localsend","id":{id},"looking":{looking},"peers":[{}],"reason":"{reason}"}}"#,
+        rows.join(",")
+    )
+}
+
+fn labels(send: &ProviderSend, role: Role) -> Vec<&str> {
+    send.peers_for(role)
+        .iter()
+        .map(|peer| peer.label.as_str())
+        .collect()
+}

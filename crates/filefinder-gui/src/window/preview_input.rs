@@ -49,7 +49,7 @@ impl Shell {
         let Some(preview) = host.preview.clone().filter(|p| p.read(cx).visible) else {
             return quiet;
         };
-        let subject = Subject::for_pane(host);
+        let subject = Subject::for_pane(host, self.view != super::startup::View::Columns);
         match event.action {
             "loadPreview" => {
                 preview.update(cx, |view, cx| view.follow(subject, false, true, window, cx))

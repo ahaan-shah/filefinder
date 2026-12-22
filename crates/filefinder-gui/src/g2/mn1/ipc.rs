@@ -33,6 +33,7 @@ pub(super) fn glyph(line: &Line) -> &str {
 pub(super) fn lead_name(lead: &Lead) -> &str {
     match lead {
         Lead::Cut(name) => name,
+        Lead::Brand(Brand::Tailscale) => "tailscale",
         Lead::Brand(Brand::LocalSend) => "localsend",
         Lead::Tag(_) => "tag",
         Lead::Check(true) => "checkmark",

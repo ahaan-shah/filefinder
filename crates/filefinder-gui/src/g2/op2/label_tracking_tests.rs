@@ -135,8 +135,8 @@ fn label_tracking_extract_password_uses_the_board_spacing(cx: &mut TestAppContex
             cx,
             Scene::Archive(extract.card(&catalog)),
             body,
-            &["PASSWORD"],
-            1.2,
+            &["Password"],
+            0.,
         );
     }
 }
@@ -156,8 +156,8 @@ fn label_tracking_compress_tracks_chips_and_fields(cx: &mut TestAppContext) {
             cx,
             Scene::Archive(compress.card(&catalog)),
             body,
-            &["FORMAT", "NAME", "PASSWORD", "CONFIRM"],
-            1.2,
+            &["Format", "Name", "Password", "Confirm"],
+            0.,
         );
     }
 }
@@ -174,7 +174,7 @@ fn label_tracking_unlock_passphrase_uses_the_board_spacing(cx: &mut TestAppConte
             Scene::Unlock(Box::new(card), text),
             body,
             &[&expected],
-            1.2,
+            0.,
         );
     }
 }
@@ -182,11 +182,7 @@ fn label_tracking_unlock_passphrase_uses_the_board_spacing(cx: &mut TestAppConte
 #[gpui::test]
 fn label_tracking_captions_obey_all_caseless_locales_and_turkish(cx: &mut TestAppContext) {
     for language in ["ja-JP", "zh_CN", "ko", "ar", "fa", "he", "ur", "th", "tr"] {
-        let (expected, tracking) = if language == "tr" {
-            ("İZİN", 1.2)
-        } else {
-            ("izin", 0.)
-        };
+        let (expected, tracking) = ("izin", 0.);
         let catalog = english();
         let mut extract = Extract::closed();
         extract.open("/fixture/locked.7z", "/fixture/unpacked", "", &catalog);

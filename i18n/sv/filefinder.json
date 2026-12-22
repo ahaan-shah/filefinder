@@ -1854,7 +1854,6 @@
   "send.providers.empty": "Det finns inget att skicka.",
   "send.providers.finished": "LocalSend slutförde överföringen.",
   "send.providers.menu_stale": "Menyn är inaktuell. Öppna den igen.",
-  "send.providers.no_cli": "localsend-cli är inte längre installerat.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Skickar %1 till %2 med LocalSend",
   "send.providers.share_ask_failed": "Kunde inte be Dropbox om en delningslänk.",

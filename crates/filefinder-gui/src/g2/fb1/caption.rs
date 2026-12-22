@@ -6,8 +6,8 @@ use gpui::{
 };
 use std::{cell::Cell, rc::Rc};
 
-/// The hero caption's letter spacing, `.statecap` at 1.2px on every hero board.
-pub const TRACKING: f32 = 1.2;
+/// The caption's letter spacing: none, as every label reads in sentence case.
+pub const TRACKING: f32 = 0.;
 
 /// The scripts the boards draw with no capitals and no tracking, `.statecap:is(:lang(ja), ...)`.
 pub const CASELESS: [&str; 12] = [
@@ -28,13 +28,9 @@ pub fn tracking_for(language: &str) -> f32 {
     }
 }
 
-/// The boards leave caseless scripts unchanged, including Latin words embedded in their captions.
-pub fn heading_for(text: &str, language: &str) -> String {
-    if caseless(language) {
-        text.to_owned()
-    } else {
-        filefinder::ui_logic_st1::caps::heading(text, language)
-    }
+/// A caption as its language writes it: the catalog's own sentence case, never capitals.
+pub fn heading_for(text: &str, _language: &str) -> String {
+    text.to_owned()
 }
 
 /// What a Tracked caption painted: its text, ink, tracking and box, for tests.

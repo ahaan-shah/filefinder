@@ -15,10 +15,8 @@ pub(super) fn paint_ground(
         return;
     }
     if model.hovered == Some(row.index) {
-        window.paint_quad(
-            fill(plate_of(row.rect), palette.foreground.opacity(crate::list::HOVER))
-                .corner_radii(px(PLATE_RADIUS)),
-        );
+        let ink = palette.foreground.opacity(crate::list::HOVER);
+        window.paint_quad(pill(row.rect, ink));
     }
     let keyboard = model.focused && !model.pointer_focus;
     let highlighted = if keyboard { model.cursor } else { model.lit };
@@ -31,13 +29,19 @@ pub(super) fn paint_ground(
         } else {
             palette.accent.opacity(0.16)
         };
-        window.paint_quad(fill(plate_of(row.rect), plate).corner_radii(px(PLATE_RADIUS)));
+        window.paint_quad(pill(row.rect, plate));
     }
 }
 
 /// How far a sidebar row's plate sits in from the rail's sides, and how round it is.
-const PLATE_INSET: f32 = 8.;
-const PLATE_RADIUS: f32 = 9.;
+const PLATE_INSET: f32 = 6.;
+const PLATE_RADIUS: f32 = 16.;
+
+fn pill(rect: Rect, ink: gpui::Hsla) -> gpui::PaintQuad {
+    let plate = plate_of(rect);
+    let radius = (plate.size.height / 2.).min(px(PLATE_RADIUS));
+    fill(plate, ink).corner_radii(radius)
+}
 
 fn plate_of(rect: Rect) -> Bounds<Pixels> {
     Bounds::new(
@@ -71,7 +75,7 @@ pub(super) fn paint_mark(
             // GM's tags ruling: always the tag's own solid colour, never the text ink or a digit.
             let mut colour = tag.fill.unwrap_or(palette.tags[tag.index]);
             colour.a = 1.;
-            window.paint_quad(fill(box_, colour));
+            window.paint_quad(fill(box_, colour).corner_radii(px(metrics.tag / 2.)));
         }
         RowMark::Square(square) => {
             use filefinder::ui_logic_pl4::rail::Square;
@@ -89,7 +93,8 @@ pub(super) fn paint_mark(
                     size(px(metrics.dot), px(metrics.dot)),
                 ),
                 colour,
-            ));
+            )
+            .corner_radii(px(metrics.dot / 2.)));
         }
         RowMark::None => {
             if let Some((key, data)) = glyph::svg(row.glyph) {
@@ -176,17 +181,8 @@ pub(super) fn detail_ink(model: &RowsModel, index: usize, palette: &Palette) -> 
 
 /// drag-cut-move: the drop target takes the cursor's accent wash and edge, one destination lit at a time.
 pub(super) fn paint_cue(row: &LaidRow, palette: &Palette, window: &mut Window) {
-    window.paint_quad(fill(
-        box_of(row.rect),
-        palette.accent.opacity(crate::list::CURSOR_WASH),
-    ));
-    window.paint_quad(fill(
-        Bounds::new(
-            point(px(row.rect.x), px(row.rect.y)),
-            size(px(2.), px(row.rect.height)),
-        ),
-        palette.accent_frame,
-    ));
+    let ink = palette.accent.opacity(crate::list::CURSOR_WASH);
+    window.paint_quad(pill(row.rect, ink));
 }
 
 /// Theme.accentEdge, the reorder bar's thickness in hairlines.

@@ -56,7 +56,7 @@ fn m9_g2rows_02_search_never_types_into_the_live_listing_filter(cx: &mut TestApp
     });
     cx.update(|window, cx| window.draw(cx).clear(cx));
     while requests().is_some() {}
-    cx.simulate_keystrokes("/ x");
+    cx.simulate_keystrokes("f x");
     assert_eq!(
         requests().as_deref(),
         Some(r#"{"c":"filter","query":"x","id":1}"#),

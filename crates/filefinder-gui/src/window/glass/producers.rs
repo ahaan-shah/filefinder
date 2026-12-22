@@ -83,36 +83,70 @@ pub(crate) fn text_ink(color: Hsla, window: &Window, cx: &App) -> Hsla {
     super::recipe::lookup(&theme, inks, color)
 }
 
+fn rail_overlaid(window: &Window, cx: &App) -> bool {
+    cx.try_global::<Windows>()
+        .and_then(|book| {
+            book.0
+                .borrow()
+                .get(&window.window_handle().window_id())
+                .map(|v| v.rail_overlay)
+        })
+        .unwrap_or(false)
+}
+
+fn listing_alpha(theme: &Theme, target: f32) -> f32 {
+    if target < 1. && theme.glass.automatic && theme.glass.mode == Mode::Glassy {
+        f32::from(theme.glass.wanted_list_alpha) / 255.
+    } else if target < 1. && !theme.glass.automatic {
+        target
+    } else {
+        1.
+    }
+}
+
+/// A card's fill: what the listing would be painted on in the flat layout.
+pub(crate) fn card(color: Hsla, window: &Window, cx: &App) -> Hsla {
+    let theme = cx.try_global::<Theme>().copied().unwrap_or_default();
+    Hsla {
+        a: listing_alpha(&theme, requested(window, cx)),
+        ..color
+    }
+}
+
 pub(crate) fn color(owner: Producer, mut color: Hsla, window: &Window, cx: &App) -> Hsla {
     let theme = cx.try_global::<Theme>().copied().unwrap_or_default();
-    let known = color == theme.background || color == theme.surface || color == theme.chrome();
+    let known = color == theme.background || color == theme.surface || color == theme.chrome() || color == theme.floor();
+    // A region on a card leaves its ground to the card's own rounded fill; a colour of its own still shows.
+    if theme.ground.is_some()
+        && known
+        && matches!(
+            owner,
+            Producer::Listing
+                | Producer::Header
+                | Producer::Rail
+                | Producer::Path
+                | Producer::Chrome
+                | Producer::Tabs
+                | Producer::Status
+        )
+        && !(owner == Producer::Rail && rail_overlaid(window, cx))
+    {
+        color.a = 0.;
+        return color;
+    }
     let target = requested(window, cx);
-    let overlay = owner == Producer::Rail
-        && cx
-            .try_global::<Windows>()
-            .and_then(|book| {
-                book.0
-                    .borrow()
-                    .get(&window.window_handle().window_id())
-                    .map(|v| v.rail_overlay)
-            })
-            .unwrap_or(false);
+    let overlay = owner == Producer::Rail && rail_overlaid(window, cx);
     let alpha = if owner == Producer::Unknown || !known || overlay {
         1.
     } else if owner == Producer::Body {
-        if target < 1. {
+        // Under cards the body is the one ground the bars and gaps show, so it carries the user's alpha itself.
+        if target < 1. && theme.ground.is_none() {
             0.
         } else {
-            1.
+            target
         }
     } else if matches!(owner, Producer::Listing | Producer::Header) {
-        if target < 1. && theme.glass.automatic && theme.glass.mode == Mode::Glassy {
-            f32::from(theme.glass.wanted_list_alpha) / 255.
-        } else if target < 1. && !theme.glass.automatic {
-            target
-        } else {
-            1.
-        }
+        listing_alpha(&theme, target)
     } else {
         target
     };

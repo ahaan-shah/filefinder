@@ -139,7 +139,7 @@ fn a_watch_starts_once_and_the_second_is_silent() {
         deferred: Default::default(),
         window_meta: Default::default(),
         dirsizes: Default::default(),
-        dirsize_queue: Vec::new(),
+        dirsize_queue: Vec::new(), size_cache: None,
         dirsize_worker: Worker::new(events),
         search: None,
         search_session: None,

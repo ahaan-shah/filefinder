@@ -709,9 +709,9 @@ sheet = false
 
 [[preset]]
 name = "all"
-mods = "ctrl"
+mods = "ctrlshift"
 key = "Right"
-keys = "ctrl-right"
+keys = "ctrl-shift-right"
 action = "openInPlace"
 label = "Open in place"
 context = "listing"
@@ -719,11 +719,164 @@ frontend = "gui"
 
 [[preset]]
 name = "all"
+mods = "ctrlshift"
+key = "Left"
+keys = "ctrl-shift-left"
+action = "closeInPlace"
+label = "Close in place"
+context = "listing"
+frontend = "gui"
+
+# Ctrl+Left and Ctrl+Right walk the window's areas as they sit on screen: the places, the files, the preview.
+[[preset]]
+name = "all"
 mods = "ctrl"
 key = "Left"
 keys = "ctrl-left"
-action = "closeInPlace"
-label = "Close in place"
+action = "focusLeft"
+label = "Area to the left"
+context = "listing,rail,preview,pdf,media"
+frontend = "gui"
+
+[[preset]]
+name = "all"
+mods = "ctrl"
+key = "Right"
+keys = "ctrl-right"
+action = "focusRight"
+label = "Area to the right"
+context = "listing,rail,preview,pdf,media"
+frontend = "gui"
+
+# Default's one-press file keys, each on the first letter of what it does. A press that loses anything
+# asks first (D), and d goes to the trash, where u brings it back.
+[[preset]]
+name = "default"
+mods = "text"
+key = "d"
+keys = "d"
+action = "trash"
+label = "Move to Trash"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "D"
+keys = "D"
+action = "deletePermanently"
+label = "Delete permanently"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "u"
+keys = "u"
+action = "undo"
+label = "Undo"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "U"
+keys = "U"
+action = "redo"
+label = "Redo"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "n"
+keys = "n"
+action = "newFolder"
+label = "New folder"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "a"
+keys = "a"
+action = "newFile"
+label = "New file"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "N"
+keys = "N"
+action = "addNetwork"
+label = "Add network place"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "/"
+keys = "/"
+action = "search"
+label = "Find"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "f"
+keys = "f"
+action = "filter"
+label = "Filter"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "~"
+keys = "~"
+action = "goHome"
+label = "Home folder"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "I"
+keys = "I"
+action = "properties"
+label = "Get info"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "O"
+keys = "O"
+action = "openTab"
+label = "Open in new tab"
+context = "listing"
+frontend = "gui"
+
+[[preset]]
+name = "default"
+mods = "text"
+key = "q"
+keys = "q"
+action = "windowClose"
+label = "Close window"
 context = "listing"
 frontend = "gui"
 
@@ -737,14 +890,15 @@ frontend = "gui"
 [sheetgroups]
 move = ["cursorDown", "cursorUp", "cursorFirst", "cursorLast", "pageDown", "pageUp", "open",
         "parent", "pageForward", "historyBack", "historyForward", "focusNext", "focusPrevious", "focusPreview",
-        "tabNew", "openTab", "tabClose", "tabNext", "tabPrevious", "tabMoveLeft", "tabMoveRight", "windowNew", "escape",
+        "focusLeft", "focusRight", "goHome",
+        "tabNew", "openTab", "tabClose", "tabNext", "tabPrevious", "tabMoveLeft", "tabMoveRight", "windowNew", "windowClose", "escape",
         "carry"]
 look = ["viewList", "viewColumns", "viewGrid", "viewDual", "togglePreview", "factsToggle", "loadPreview", "preview", "previewPageForward", "previewPageBack",
         "toggleHidden", "sidebar", "zoomIn", "zoomOut", "expand", "openInPlace", "closeInPlace", "mute", "textSizeUp", "textSizeDown",
         "textSizeReset", "keymapSheet"]
 find = ["filter", "search", "searchContents", "reveal", "sortNext", "sortReverse", "pathBar", "reload"]
 change = ["copy", "cut", "paste", "movePaste", "duplicate", "rename", "trash",
-          "deletePermanently", "undo", "redo", "newFolder", "copydirpath", "copyPath", "openAgent",
+          "deletePermanently", "undo", "redo", "newFolder", "newFile", "copydirpath", "copyPath", "openAgent",
           "toggleSelect", "selectAll", "extendDown", "extendUp", "menu", "properties", "addNetwork", "eject",
           "openTerminal", "settings", "autofitColumns", "copyAs", "pasteAs", "invertSelection", "tags"]
 
@@ -987,7 +1141,12 @@ tabPrevious = "Previous tab"
 tabMoveLeft = "Move tab left"
 tabMoveRight = "Move tab right"
 windowNew = "New window"
+windowClose = "Close window"
 escape = "Close or go back"
+focusLeft = "Area to the left"
+focusRight = "Area to the right"
+goHome = "Home folder"
+newFile = "New file"
 openInPlace = "Open in place"
 closeInPlace = "Close in place"
 viewList = "List view"

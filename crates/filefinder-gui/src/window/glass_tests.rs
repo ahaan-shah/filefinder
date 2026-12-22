@@ -99,6 +99,17 @@ fn draw(handle: WindowHandle<super::root::Root>, cx: &mut TestAppContext) {
         .unwrap();
 }
 
+/// The live window stands its regions on cards; these two scenes measure the flat strips other launches still draw.
+fn flat(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        let theme = cx.try_global::<crate::palette::Theme>().copied();
+        cx.set_global(crate::palette::Theme {
+            ground: None,
+            ..theme.unwrap_or_default()
+        });
+    });
+}
+
 /// Writes the colour input and each `(index, text)` input, then installs what production resolves from them.
 fn install(cx: &mut TestAppContext, name: &str, files: &[(usize, &str)]) -> Fixture {
     let fixture = Fixture::new(name);

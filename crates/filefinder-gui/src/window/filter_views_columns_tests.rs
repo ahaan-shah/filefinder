@@ -235,7 +235,7 @@ fn ey12_columns_search_that_finds_nothing_keeps_the_columns() {
         .update(&mut cx, |shell, window, _| {
             assert_eq!(
                 shell.no_match_headline(0).as_deref(),
-                Some("NOTHING MATCHES zqq")
+                Some("Nothing matches zqq")
             );
             let columns = shell.panes[0].as_ref().unwrap().columns.as_ref().unwrap();
             let parents = columns

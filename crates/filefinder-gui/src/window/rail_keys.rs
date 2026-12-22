@@ -40,7 +40,7 @@ impl Shell {
             return Some(true);
         }
         if matches!(action, Match::Action(name) if matches!(name,
-            "focusNext" | "focusPrevious" | "focusPreview" | "keymapSheet" |
+            "focusNext" | "focusPrevious" | "focusPreview" | "focusLeft" | "focusRight" | "keymapSheet" |
             "pathBar" | "windowNew" | "reload" | "openTerminal" | "settings" |
             "copydirpath") || name.starts_with("tab") || name.starts_with("textSize"))
         {

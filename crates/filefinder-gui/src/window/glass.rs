@@ -160,8 +160,11 @@ impl Adapter for Reader<'_> {
         };
         let alpha = alpha(self.window, self.cx);
         let (painted, ready) = producers::observed(self.window, self.cx);
-        let list_alpha =
-            f32::from(painted[producers::Producer::Listing as usize].unwrap_or(255)) / 255.;
+        let list_alpha = if theme.ground.is_some() {
+            producers::card(theme.background, self.window, self.cx).a
+        } else {
+            f32::from(painted[producers::Producer::Listing as usize].unwrap_or(255)) / 255.
+        };
         let grounds = producers::Producer::ALL
             .iter()
             .map(|&p| {
@@ -231,6 +234,10 @@ pub(crate) fn alpha(window: &Window, cx: &App) -> f32 {
 
 pub(crate) fn ground(color: gpui::Hsla, window: &Window, cx: &App) -> gpui::Hsla {
     producers::color(producers::Producer::Tabs, color, window, cx)
+}
+
+pub(crate) fn card(color: gpui::Hsla, window: &Window, cx: &App) -> gpui::Hsla {
+    producers::card(color, window, cx)
 }
 
 pub(crate) fn rail_overlay(window: &Window, overlay: bool, cx: &mut App) {

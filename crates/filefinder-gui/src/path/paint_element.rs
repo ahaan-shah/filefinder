@@ -1,6 +1,16 @@
 //! Crumb Element rendering; shaping and palette ownership stay in paint.
 use super::*;
 
+impl CrumbElement {
+    /// The Git label is the focused pane's own, so the other pane's strip leaves it off.
+    fn labelled(&self, cx: &App) -> bool {
+        match self.place {
+            Place::Chrome => true,
+            Place::Pane(side) => side == self.view.read(cx).inputs.side,
+        }
+    }
+}
+
 impl Element for CrumbElement {
     type RequestLayoutState = ();
     type PrepaintState = (Hitbox, Ink, bool);
@@ -42,7 +52,7 @@ impl Element for CrumbElement {
         let pad = self.pad(&paint.scale());
         let ink = Ink::of(Palette::inherited(&window.text_style(), theme));
         // Dual draws each path on its own pane, so the chrome keeps its slot and builds no crumbs.
-        if self.place == Place::Chrome && self.view.read(cx).inputs.dual {
+        if self.place == Place::Chrome && self.view.read(cx).inputs.chrome_empty() {
             paint.area = Some(bounds);
             paint.runs[slot].clear();
             return (
@@ -53,7 +63,7 @@ impl Element for CrumbElement {
         }
         let advance = paint.advance(Size::Caption, window);
         let label = &self.view.read(cx).inputs.git_label;
-        let git_width = if label.is_empty() {
+        let git_width = if label.is_empty() || !self.labelled(cx) {
             0.
         } else {
             f32::from(
@@ -94,7 +104,7 @@ impl Element for CrumbElement {
         cx: &mut App,
     ) {
         let view = self.view.read(cx);
-        if self.place == Place::Chrome && view.inputs.dual {
+        if self.place == Place::Chrome && view.inputs.chrome_empty() {
             return;
         }
         let slot = self.place.slot();
@@ -117,10 +127,16 @@ impl Element for CrumbElement {
                 point(bounds.origin.x, bounds.bottom() - px(1.)),
                 size(bounds.size.width, px(1.)),
             );
-            window.paint_quad(fill(rule, ink.muted_frame));
+            if !crate::state::layout::soft(cx) {
+                window.paint_quad(fill(rule, ink.muted_frame));
+            }
         }
         // The ancestors rest muted in the chrome and in the foreground on a dual pane; the leaf and a lit parent draw in the foreground.
-        let rest = if pane { ink.foreground } else { ink.muted };
+        let rest = if pane && (*focused || !crate::state::layout::soft(cx)) {
+            ink.foreground
+        } else {
+            ink.muted
+        };
         let style = match strip.hovered.and_then(|at| strip.crumbs().get(at)) {
             Some(crumb) if crumb.parent() => CursorStyle::PointingHand,
             _ => CursorStyle::IBeam,
@@ -133,7 +149,7 @@ impl Element for CrumbElement {
             bounds.size.height
         };
         // The git label trails the leaf, so it moves with the crumbs as part of the one line.
-        let git = (!view.inputs.git_label.is_empty())
+        let git = (!view.inputs.git_label.is_empty() && self.labelled(cx))
             .then(|| paint.shape(&view.inputs.git_label, Size::Caption, false, window));
         let trail = git
             .as_ref()

@@ -69,7 +69,7 @@ fn ipc_reader_port_c_last_message_keeps_paste_and_undo_hints(cx: &mut TestAppCon
     let (handle, _requests) = open(cx);
     for (hint, expected) in [
         (Hint::Paste, "Copied 1 item · p pastes"),
-        (Hint::Undo, "Copied 1 item · z undoes"),
+        (Hint::Undo, "Copied 1 item · u undoes"),
         (Hint::None, "Copied 1 item"),
         (Hint::Dismiss, "Copied 1 item"),
     ] {
@@ -84,7 +84,7 @@ fn ipc_reader_port_c_secondary_reads_the_live_lane(cx: &mut TestAppContext) {
     assert_eq!(read(cx, handle, "statusSecondary"), Reply::value(""));
     for (hint, expected) in [
         (Hint::Paste, " · p pastes"),
-        (Hint::Undo, " · z undoes"),
+        (Hint::Undo, " · u undoes"),
         (Hint::None, ""),
     ] {
         say(cx, handle, hint);
@@ -105,11 +105,11 @@ fn ipc_reader_port_c_error_advice_does_not_invent_a_dismiss_suffix(cx: &mut Test
     frame(cx, handle);
     assert_eq!(
         read(cx, handle, "lastMessage"),
-        Reply::value("This location has no Trash · shift-delete deletes")
+        Reply::value("This location has no Trash · D deletes")
     );
     assert_eq!(
         read(cx, handle, "statusSecondary"),
-        Reply::value(" · esc dismisses · shift-delete deletes")
+        Reply::value(" · esc dismisses · D deletes")
     );
 }
 

@@ -1854,7 +1854,6 @@
   "send.providers.empty": "යැවීමට කිසිවක් නැත.",
   "send.providers.finished": "LocalSend ගොනු මාරුව අවසන් කළා.",
   "send.providers.menu_stale": "එම මෙනුව යල්පැන ඇත. නැවත විවෘත කරන්න.",
-  "send.providers.no_cli": "localsend-cli තවදුරටත් ස්ථාපිතව නැත.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend සමඟ %1 %2 වෙත යවමින්",
   "send.providers.share_ask_failed": "Dropbox වෙතින් බෙදාගැනීමේ සබැඳියක් ඉල්ලිය නොහැකි විය.",

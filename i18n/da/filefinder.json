@@ -1815,7 +1815,6 @@
   "send.providers.empty": "Der er intet at sende.",
   "send.providers.finished": "LocalSend afsluttede overførslen.",
   "send.providers.menu_stale": "Menuen er forældet. Åbn den igen.",
-  "send.providers.no_cli": "localsend-cli er ikke længere installeret.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Sender %1 til %2 med LocalSend",
   "send.providers.share_ask_failed": "Kunne ikke bede Dropbox om et delingslink.",

@@ -21,21 +21,12 @@ use std::{
 };
 
 const PREFIX: &str = "plugin-send:";
-fn builtin(action: &str) -> Option<Role> {
-    match action {
-        "localsend" => Some(Role::LocalSend),
-        _ => None,
-    }
-}
 
-/// The built-in provider a send row names, by its own verb or by the plugin-send action it is rewritten to.
+/// The built-in provider a send row names, by its own verb or by its plugin's.
 pub(crate) fn send_role(action: &str) -> Option<Role> {
-    builtin(action).or_else(|| {
-        action.strip_prefix(PREFIX).and_then(|id| {
-            [Role::LocalSend]
-                .into_iter()
-                .find(|r| r.plugin_id() == id)
-        })
+    Role::from_menu(action).or_else(|| {
+        let plugin = action.strip_prefix(PREFIX)?;
+        Role::ALL.into_iter().find(|role| role.plugin_id() == plugin)
     })
 }
 
@@ -49,7 +40,7 @@ impl Shell {
     }
 
     pub(crate) fn declared_provider_states(&self) -> Vec<ProviderState> {
-        [Role::LocalSend]
+        Role::ALL
             .iter()
             .map(|role| ProviderState {
                 plugin: role.plugin_id().into(),
@@ -251,23 +242,11 @@ impl Shell {
             ),
         ]);
         if let Some(role) = role {
-            let action = if action == "sharelink" {
-                action
-            } else {
-                role.menu_id()
-            };
             let chosen = Chosen {
                 captured: capture.clone(),
-                action: action.into(),
+                action: role.menu_id().into(),
                 leaf: leaf.into(),
-                paths: request
-                    .get("paths")
-                    .and_then(Json::as_array)
-                    .unwrap_or(&[])
-                    .iter()
-                    .filter_map(Json::as_str)
-                    .map(str::to_owned)
-                    .collect(),
+                paths: paths.to_vec(),
                 claimed: Rc::new(Cell::new(false)),
             };
             self.provider_chosen(&chosen, window, cx);

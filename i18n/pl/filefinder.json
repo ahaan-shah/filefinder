@@ -1977,7 +1977,6 @@
   "send.providers.empty": "Nie ma nic do wysłania.",
   "send.providers.finished": "LocalSend zakończył transfer.",
   "send.providers.menu_stale": "To menu jest nieaktualne. Otwórz je ponownie.",
-  "send.providers.no_cli": "localsend-cli nie jest już zainstalowany.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Wysyłanie do %2 przez LocalSend · %1",
   "send.providers.share_ask_failed": "Nie udało się poprosić Dropbox o link udostępniania.",

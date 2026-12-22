@@ -1,5 +1,5 @@
 #[path = "state_layout.rs"]
-mod layout;
+pub(crate) mod layout;
 
 use crate::{
     backend::{Backend, Failure},
@@ -53,6 +53,8 @@ pub struct Shell {
     pub(crate) rail: Option<crate::window::rail::Join>,
     /// Live compositor rounding, square until it is readable; visual scenes can override it.
     pub(crate) corner: f32,
+    /// The regions stand on their own cards; true once a live theme carries a ground.
+    pub(crate) soft: bool,
     pub(crate) locale: Snapshot,
     pub(crate) labels: Labels,
     pub(crate) path_labels: [SharedString; 2],
@@ -148,6 +150,7 @@ impl Shell {
             trash: None,
             rail: None,
             corner: crate::g2::st1::seams::COMPOSITOR_CORNER_DEFAULT,
+            soft: layout::soft(cx),
             slots: Slots::default(),
             chrome: Default::default(),
             chrome_move: Default::default(),

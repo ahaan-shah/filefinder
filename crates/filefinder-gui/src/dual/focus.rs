@@ -101,6 +101,59 @@ impl Shell {
         true
     }
 
+    /// Ctrl+Left and Ctrl+Right walk the areas as they sit on screen: places, the files of each pane, the preview. Both ends hold.
+    pub(crate) fn focus_sideways(
+        &mut self,
+        right: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let side = self.focus_side;
+        let preview = self.panes[side]
+            .as_ref()
+            .and_then(|host| host.preview.clone());
+        let on_preview = preview
+            .as_ref()
+            .is_some_and(|preview| preview.read(cx).focus.is_focused(window));
+        let on_rail = self.dual_focus.rail.contains_focused(window, cx)
+            || self
+                .rail
+                .as_ref()
+                .is_some_and(|join| join.focus_pending == Some(true));
+        let last = usize::from(self.view == View::Dual && self.panes[1].is_some());
+        self.keyboard.disarm();
+        let files = match (right, on_rail, on_preview) {
+            (true, _, true) | (false, true, _) => return,
+            (true, true, _) => Some(0),
+            (false, _, true) => Some(side),
+            (true, _, _) if side < last => Some(side + 1),
+            (false, _, _) if side > 0 => Some(side - 1),
+            _ => None,
+        };
+        if let Some(to) = files {
+            if let Some(join) = &mut self.rail {
+                join.focus_pending = None;
+            }
+            self.focus_pane(to, cx);
+            window.focus(&self.focus, cx);
+            self.keyboard.context = filefinder::keys::Context::Listing;
+        } else if right {
+            let Some(preview) = preview.filter(|preview| preview.read(cx).visible) else {
+                return;
+            };
+            let handle = preview.read(cx).focus.clone();
+            window.focus(&handle, cx);
+            self.keyboard.context = preview.read(cx).key_context();
+        } else if self.rail.as_ref().is_some_and(|join| {
+            join.host.read(cx).rail.mode() != crate::rail::Mode::Hidden
+        }) {
+            self.focus_rail(true, cx);
+            window.focus(&self.dual_focus.rail, cx);
+            self.keyboard.context = filefinder::keys::Context::Rail;
+        }
+        cx.notify();
+    }
+
     pub(crate) fn focus_rail(&self, held: bool, cx: &mut Context<Self>) {
         if let Some(join) = &self.rail {
             join.places.update(cx, |producer, cx| {

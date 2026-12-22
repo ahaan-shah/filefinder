@@ -101,6 +101,14 @@ pub(super) fn answer(cx: &mut TestAppContext, window: WindowHandle<Root>, op: &s
     });
 }
 
+/// The preset that still asks for the key twice before it reviews a permanent deletion.
+pub(super) fn two_press_preset(cx: &mut gpui::TestAppContext, window: WindowHandle<Root>) {
+    shell(cx, window, |shell, window, cx| {
+        let patch = filefinder::jsondoc::parse(r#"{"keys":"windows"}"#).unwrap();
+        shell.change_settings(patch, window, cx);
+    });
+}
+
 pub(super) fn opened(cx: &mut TestAppContext, window: WindowHandle<Root>) {
     shell(cx, window, |shell, window, cx| {
         shell.mount_trash(window, cx);
@@ -156,6 +164,7 @@ fn u32_native_row_click_arm_other_key_and_cancel_keep_identities_and_counts() {
         selected.get("rows").unwrap().as_array().unwrap()[0].get("selected"),
         Some(&Json::Bool(true))
     );
+    two_press_preset(&mut cx, window);
     cx.simulate_keystrokes(window.into(), "d");
     let prompt = call(&mut cx, window, "lastMessage", &[]);
     assert_eq!(
@@ -248,6 +257,7 @@ fn u32_unpainted_rows_stale_tokens_and_failed_producer_do_not_act() {
     opened(&mut cx, window);
     assert!(call(&mut cx, window, "trashRowCentre", &["2"]).is_empty());
     assert!(call(&mut cx, window, "trashRowCentre", &["-1"]).is_empty());
+    two_press_preset(&mut cx, window);
     cx.simulate_keystrokes(window.into(), "d d");
     answer(
         &mut cx,

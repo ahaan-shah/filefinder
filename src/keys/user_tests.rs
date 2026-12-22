@@ -266,7 +266,7 @@ fn text_and_code_spellings_of_one_chord_are_refused_in_either_order() {
     for (first, second) in [("text", "code"), ("code", "text")] {
         let keys = parse(&format!("[[{first}]]\nkey = \"q\"\naction = \"copy\"\n[[{second}]]\nkey = \"q\"\naction = \"paste\"\n"));
         assert_eq!(
-            keys.verdicts("default", &none, &projection()),
+            keys.verdicts("windows", &none, &projection()),
             vec![Verdict::Live, Verdict::Repeated]
         );
         let input = Input {
@@ -275,7 +275,7 @@ fn text_and_code_spellings_of_one_chord_are_refused_in_either_order() {
             modifiers: 0,
         };
         assert_eq!(
-            find(&keys, "default", input, &none).map(|b| b.action.as_str()),
+            find(&keys, "windows", input, &none).map(|b| b.action.as_str()),
             Some("copy")
         );
     }

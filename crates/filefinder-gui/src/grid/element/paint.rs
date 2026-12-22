@@ -366,6 +366,7 @@ impl Element for GridElement {
             window,
             cx,
         );
+        let soft = crate::state::layout::soft(cx);
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             for drawn in &state.drawn {
                 let frame = bounds_of(
@@ -384,8 +385,10 @@ impl Element for GridElement {
                     window.paint_quad(fill(frame, ground).corner_radii(px(12.)));
                 }
                 if drawn.cursor && self.focus.focused() {
+                    // On soft cards the plate marks the cursor; a faint rim tells it from other selected tiles.
+                    let rim = if soft { ink.accent.opacity(0.35) } else { ink.accent_frame };
                     window.paint_quad(
-                        outline(frame, ink.accent_frame, BorderStyle::Solid).corner_radii(px(12.)),
+                        outline(frame, rim, BorderStyle::Solid).corner_radii(px(12.)),
                     );
                 }
                 if drawn.drop.is_some() {

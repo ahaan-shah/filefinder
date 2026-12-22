@@ -50,7 +50,6 @@ pub(super) fn card(
                 || catalog.tr("jobs.copyto.field"),
                 |card| card.field_label.clone(),
             )
-            .to_uppercase()
             .into(),
         size: m.caption,
         line: m.label_line,

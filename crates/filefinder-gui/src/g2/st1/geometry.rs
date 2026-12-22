@@ -4,13 +4,18 @@ use filefinder::ui_logic_st1::{
     visible, Text,
 };
 
-// At text size 14 the 630 by 684 card has a 27px head, 168px rail, 29px rail rows and 37px pane rows.
-pub const CARD_W: f32 = 900.;
-pub const BOARD_CARD_H: f32 = 760.;
+// A small floating box: a label and its value sit close enough to read in one glance, and a long section scrolls.
+pub const CARD_W: f32 = 640.;
+pub const BOARD_CARD_H: f32 = 518.;
+/// The tallest the pane grows before its section scrolls.
+pub const PANE_MAX: f32 = 458.;
 pub const CLAMP: f32 = 8.;
 pub const BORDER: f32 = 1.;
-pub const RAIL_W: f32 = 212.;
-pub const RAIL_PAD_TOP: f32 = 10.;
+/// The rail across, its gutter included: the search field and every section's plate fill what is left.
+pub const RAIL_W: f32 = 158.;
+pub const RAIL_INSET: f32 = 12.;
+/// The space between the search field and the sections, and under the last of them.
+pub const RAIL_GAP: f32 = 10.;
 pub const RAIL_MARK: f32 = 15.;
 pub const PAD_X: f32 = 14.;
 pub const GAP: f32 = 12.;
@@ -26,17 +31,22 @@ pub const CHECK: f32 = 18.;
 pub const FIELD_H: f32 = 30.;
 // Spotsie's settings page: each section is a rounded card on the pane, its title inside.
 // The pane's gutter around the cards, and a row's inset from its card's edge, where its hover plate stops.
-pub const CARD_INSET: f32 = 20.;
+pub const CARD_INSET: f32 = 12.;
 pub const ROW_INSET: f32 = 6.;
 // Space above a card, the card's top padding over its title, the title's line and the gap under it.
-pub const CARD_GAP: f32 = 16.;
-pub const CARD_PAD_TOP: f32 = 16.;
+pub const CARD_GAP: f32 = 10.;
+pub const CARD_PAD_TOP: f32 = 11.;
 pub const CARD_TITLE: f32 = 20.;
-pub const CARD_TITLE_GAP: f32 = 6.;
+pub const CARD_TITLE_GAP: f32 = 2.;
 // The card's padding under its last row.
-pub const CARD_PAD_BOTTOM: f32 = 10.;
-// Magpie's card corner.
+pub const CARD_PAD_BOTTOM: f32 = 6.;
 pub const CARD_RADIUS: f32 = 14.;
+/// The box's own corner, a step rounder than the cards inside it.
+pub const BOX_RADIUS: f32 = 20.;
+/// What the box's head stands over a list header: the title sits as far under the box's edge as it is over the cards.
+pub const HEAD_AIR: f32 = 24.;
+/// The space above and below a rail row's plate.
+pub const RAIL_ROW_GAP: f32 = 1.;
 // The pane stops 8px above the card's foot.
 pub const PANE_FOOT: f32 = 8.;
 // Headings: 16px over the first, a hairline 7px under the row above and 19px over every later one, 7.8 under.
@@ -52,17 +62,18 @@ pub const WRAP_LINE: f32 = 17.5;
 // A control row's value and caption stop at these shares of the pane.
 pub const VALUE_SHARE: f32 = 0.56;
 pub const CAPTION_SHARE: f32 = 0.5;
-// View's four marks: each 16 wide, 17 apart.
-pub const VIEW_MARK: f32 = 16.;
-pub const VIEW_MARK_GAP: f32 = 17.;
+// View's four marks, each in a round chip.
+pub const VIEW_MARK: f32 = 15.;
+// A chevron's own air on its trailing side, given back so its ink ends where a switch does.
+pub const CHEVRON_AIR: f32 = 6.;
 // A chip's text inset on each side.
 pub const CHIP_PAD: f32 = 7.;
 // Layout lands each box on a whole pixel, so the label's maths keeps this much in hand.
 pub const LAYOUT_SLACK: f32 = 1.;
 // The row padding a control's ink starts under.
 pub(super) const ROW_PAD_Y: f32 = 8.;
-// Extra height every control row gets over a list row, so Settings breathes like Magpie's.
-pub(super) const ROW_AIR: f32 = 12.;
+// Extra height every control row gets over a list row.
+pub(super) const ROW_AIR: f32 = 3.;
 const BOARD_BODY: f32 = 14.;
 
 // Theme.railRowRatio: a rail row is 0.78 of a padded row.
@@ -85,7 +96,7 @@ impl Scale {
             ratio: f32::from(face.body) / BOARD_BODY,
             row: metrics.nominal_row,
             rail_row: (metrics.nominal_row * RAIL_ROW_RATIO).round(),
-            head: metrics.header,
+            head: metrics.header + HEAD_AIR,
         }
     }
 
@@ -106,7 +117,7 @@ impl Scale {
 
     /// Space a card's heading row takes above its title's line: the gap over the card and its top padding.
     pub fn card_head(self, first: bool) -> f32 {
-        (if first { self.of(4.) } else { self.of(CARD_GAP) }) + self.of(CARD_PAD_TOP)
+        (if first { 0. } else { self.of(CARD_GAP) }) + self.of(CARD_PAD_TOP)
     }
 }
 
@@ -162,7 +173,7 @@ pub fn control_room(
     let mut fixed = Vec::new();
     if segment && visible::marks(row) {
         let count = row.labels.len() as f32;
-        fixed.push(count * s.of(VIEW_MARK) + (count - 1.) * s.of(VIEW_MARK_GAP) + s.of(GAP));
+        fixed.push(count * s.of(CHIP_H + 4.) + (count - 1.) * s.of(CHIP_GAP));
     } else if segment {
         let chips: f32 = row
             .labels
@@ -273,10 +284,12 @@ pub fn fade_shown(heights: &[f32], scroll: f32, viewport: f32) -> bool {
     heights.iter().sum::<f32>() - scroll - viewport > BORDER
 }
 
-/// The card's size in a window: the board's width and as tall as View needs at the text size, both 8px clear of every edge.
+/// The card's size in a window: tall enough for the rail and for View up to `PANE_MAX`, 8px clear of every edge.
 pub fn card_size(window_w: f32, window_h: f32, view_h: f32, s: Scale) -> (f32, f32) {
-    let rail = s.of(RAIL_PAD_TOP) + 8. * s.rail_row + s.of(RAIL_PAD_TOP);
-    let want = s.head + 2. * BORDER + rail.max(view_h + s.of(PANE_FOOT));
+    let sections = filefinder::ui_logic_st1::pages::SECTIONS.len() as f32;
+    let search = s.of(FIELD_H) + s.of(RAIL_GAP);
+    let rail = search + sections * (s.rail_row + 2. * RAIL_ROW_GAP) + s.of(RAIL_INSET);
+    let want = s.head + 2. * BORDER + rail.max(view_h.min(s.of(PANE_MAX)) + s.of(PANE_FOOT));
     let span = |want: f32, room: f32| want.ceil().min(room.floor()).max(0.);
     (
         span(s.of(CARD_W), window_w - 2. * CLAMP),

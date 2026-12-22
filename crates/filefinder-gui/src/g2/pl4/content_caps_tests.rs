@@ -1,4 +1,4 @@
-//! I50-26: rail headings take the language's own capitals, and neither capitals nor tracking in a caseless language.
+//! Rail headings read as their catalog writes them, in every language.
 use super::{build, heading_text};
 use crate::row::fit_tests::catalog;
 use filefinder::ui_logic_pl4::{
@@ -9,13 +9,13 @@ use filefinder::ui_logic_pl4::{
 #[test]
 fn i50_fit_rail_heading_caps() {
     for (language, key, heading) in [
-        ("tr", "places.heading.tags", "ET\u{130}KETLER"),
+        ("tr", "places.heading.tags", "Etiketler"),
         (
             "el",
             "places.heading.places",
-            "\u{3a4}\u{39f}\u{3a0}\u{39f}\u{398}\u{395}\u{3a3}\u{399}\u{395}\u{3a3}",
+            "Τοποθεσίες",
         ),
-        ("en", "places.heading.places", "PLACES"),
+        ("en", "places.heading.places", "Places"),
     ] {
         let catalog = catalog(language);
         assert_eq!(
@@ -27,7 +27,7 @@ fn i50_fit_rail_heading_caps() {
     let german = catalog("de");
     assert_eq!(
         heading_text(&german, &Heading::Plugin("Gr\u{f6}\u{df}e".into())).to_string(),
-        "GR\u{d6}SSE"
+        "Größe"
     );
     assert!(heading_text(&german, &Heading::None).is_empty());
 }

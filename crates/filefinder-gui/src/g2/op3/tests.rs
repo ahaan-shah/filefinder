@@ -88,7 +88,7 @@ fn open_with_opens_on_the_search_with_the_default_waiting_grey() {
     let i18n = english();
     let card = open_with().card(&i18n);
     assert_eq!(card.title, "Open notes.txt With");
-    assert_eq!(card.esc, "esc");
+    assert_eq!(card.esc, "Esc");
     assert_eq!(card.width, 630.);
     let Block::Field(search) = &card.body[0] else {
         panic!("the search leads")

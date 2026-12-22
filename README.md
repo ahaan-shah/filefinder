@@ -16,12 +16,13 @@
   <a href="https://github.com/ahaan-shah/filefinder/releases">Releases</a>
 </p>
 
-- **Four views.** List, columns, grid and two panes, with tabs and natural sorting.
+- **Four views.** List, columns, grid and two panes, with tabs, natural sorting and a preview beside any of them.
 - **Quick Look.** Space previews images, PDFs, text, Markdown (with maths and diagrams), media, archives and 3D models.
 - **File operations.** Copy, move, rename, trash, compress and extract, with undo. Rename many files at once.
 - **Tags.** Seven colour tags, set with `T` then `1` to `7`, found with `tag:red`.
-- **Search.** Ranked results as you type, and file contents with `Ctrl+G`.
-- **Network.** SMB, SFTP, FTPS, WebDAV, NFS and rclone remotes, plus LocalSend to nearby devices.
+- **Search.** Ranked results as you type from the open folder and everything inside it, and file contents with `Ctrl+G`.
+- **Network.** SMB, SFTP, FTPS, WebDAV, NFS and rclone remotes.
+- **Sharing.** Send files to nearby devices with LocalSend, or to your own with Taildrop, from the right-click menu.
 - **Devices.** USB and encrypted drives, phones and cameras, mounted from the sidebar.
 - **Disk images.** Write an ISO or IMG to a USB drive, even compressed or zipped, and verify every byte.
 - **Desktop integration.** Default file manager, "Show in folder" and Open/Save dialogs.
@@ -64,7 +65,7 @@ of `~/.config/filefinder/language` (for example `de`).
 `-`, or look inside an archive, ISO image or package.
 
 **Dragging** moves files within a device and copies them across devices. Hold Ctrl to copy, Shift to
-move, or both to link. Drop files on Trash in the sidebar to trash them, and `z` brings them back.
+move, or both to link. Drop files on Trash in the sidebar to trash them, and `u` brings them back.
 Drag a file into a terminal to paste its path.
 
 ## Keyboard
@@ -73,16 +74,21 @@ Press **?** for the full keymap, or **,** to change settings.
 
 | Action | Keys |
 |---|---|
+| Sidebar / files / preview | `Ctrl+←` / `Ctrl+→` |
 | Move / parent / enter | `j` `k` / `h` / `l`, or `Alt+↑` / `Alt+↓` |
 | Back / forward | `Alt+←` / `Alt+→` |
 | Open with the default app | `Enter`, or `Ctrl+O` |
-| Quick Look / properties | `Space` / `Ctrl+I` or `Alt+Enter` |
+| Quick Look / properties | `Space` / `I`, `Ctrl+I` or `Alt+Enter` |
 | Select / extend selection / invert | `v` / `Shift` + arrows / `Ctrl+Shift+I` |
 | Copy / cut / paste | `y` `x` `p`, or `Ctrl+C` `Ctrl+X` `Ctrl+V` |
-| Rename / trash / undo / redo | `r` or `F2` / `dd` or `Delete` / `z` / `Ctrl+Shift+Z` |
+| Rename / trash / delete for good | `r` or `F2` / `d` or `Delete` / `D` |
+| Undo / redo | `u` or `z` / `U` or `Ctrl+Shift+Z` |
 | Tag the selection | `T`, then `1` to `7` |
-| New folder / new window / new tab | `Ctrl+Shift+N` / `Ctrl+N` / `Ctrl+T` |
-| Search / filter the list | `f` / `/` |
+| New folder / new file | `n` or `Ctrl+Shift+N` / `a` |
+| New tab / open in a new tab / new window | `Ctrl+T` / `O` / `Ctrl+N` |
+| Open or close a folder in place | `Ctrl+Shift+→` / `Ctrl+Shift+←` |
+| Search here and below / filter the list | `/` / `f` |
+| Home folder / close the window | `~` / `q` |
 | Enter a path, or jump to a folder by name | `:` or `Ctrl+L`, then a path or a name |
 | List / grid / columns | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` |
 | Show hidden files / toggle the sidebar | `Ctrl+H` or `.` / `F9` |

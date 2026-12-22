@@ -1,7 +1,7 @@
 // The strip's and status bar's words for a search, each a whole catalog template under the search. prefix.
 use super::matching::tilde;
 use super::types::{Kind, Scope};
-use crate::i18n::{substitute, I18n};
+use crate::i18n::I18n;
 
 // The strip's count beside the scope: the count with its crawl while the walk runs, alone once landed, nothing for an empty query.
 pub fn note(i18n: &I18n, total: usize, running: bool, empty: bool, shares_skipped: bool) -> String {
@@ -46,14 +46,12 @@ pub fn scope_label(i18n: &I18n, root: Option<&str>, home: &str, scope: Scope, ki
     }
 }
 
-// The no-match headline: the template in Omarchy's capitals, the query as typed since names are case-sensitive.
+// The no-match headline, the query as typed since names are case-sensitive.
 pub fn nothing_matches(i18n: &I18n, answered: &str) -> String {
     if answered.is_empty() {
         return String::new();
     }
-    let template = i18n.tr("search.nothing_matches");
-    let capitals: Vec<String> = template.split("%1").map(str::to_uppercase).collect();
-    substitute(&capitals.join("%1"), &[answered])
+    i18n.tr_args("search.nothing_matches", &[answered])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

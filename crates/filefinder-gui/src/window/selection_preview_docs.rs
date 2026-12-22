@@ -28,6 +28,7 @@ pub(crate) struct Look {
     pub remote: bool,
     pub theme: crate::palette::Theme,
     pub face: crate::list::Typeface,
+    pub code: gpui::Font,
     pub metrics: crate::list::Metrics,
     pub muted: gpui::Hsla,
     pub mark: Mark,
@@ -50,7 +51,7 @@ impl Look {
         let mut view = CodeView::new(
             SLOT,
             pv2::code::Typeface {
-                font: self.face.font.clone(),
+                font: self.code.clone(),
                 body: self.face.caption,
                 caption: self.face.caption,
             },

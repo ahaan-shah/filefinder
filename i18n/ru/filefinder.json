@@ -2018,7 +2018,6 @@
   "send.providers.empty": "Нечего отправлять.",
   "send.providers.finished": "LocalSend завершил передачу.",
   "send.providers.menu_stale": "Это меню устарело. Откройте его снова.",
-  "send.providers.no_cli": "localsend-cli больше не установлен.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Отправка через LocalSend на %2: %1",
   "send.providers.share_ask_failed": "Не удалось запросить у Dropbox ссылку для доступа.",

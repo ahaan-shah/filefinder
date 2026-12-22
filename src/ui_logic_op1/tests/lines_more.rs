@@ -92,7 +92,7 @@ fn made_folder_names_its_reversal() {
     // oracle tests/js/ops.js:408
     assert_eq!(
         lines::made(&cat.i18n, "default", "/d/New Folder"),
-        "Created New Folder · z undoes"
+        "Created New Folder · u undoes"
     );
 }
 

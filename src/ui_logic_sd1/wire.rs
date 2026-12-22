@@ -1,17 +1,20 @@
-//! The backend's localsend replies parsed once into events; foreign, out-of-order or malformed lines change nothing.
+//! The backend's replies about LocalSend and Taildrop parsed once into events; foreign, out-of-order or malformed lines change nothing.
 //! Sample input: {"t":"localsendsent","id":3,"ok":true,"reason":""}
+use super::providers::Role;
 use crate::jsondoc::{self, Json};
 
-// One device the backend discovered, named the way its owner named it.
+// One device the backend discovered, named the way its owner named it; a send goes to its id.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Discovered {
+    pub id: String,
     pub name: String,
     pub address: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-    Peers { id: u64, peers: Vec<Discovered>, reason: String },
+    // `looking` while more devices may still answer.
+    Peers { id: u64, looking: bool, peers: Vec<Discovered>, reason: String },
     Sent { id: u64, ok: bool, reason: String },
 }
 
@@ -39,7 +42,7 @@ fn peers(doc: &Json) -> Result<Vec<Discovered>, String> {
     let mut out = Vec::new();
     if let Some(items) = doc.get("peers").and_then(Json::as_array) {
         for item in items {
-            out.push(Discovered { name: text(item, "name")?, address: text(item, "address")? });
+            out.push(Discovered { id: text(item, "id")?, name: text(item, "name")?, address: text(item, "address")? });
         }
     }
     Ok(out)
@@ -49,7 +52,12 @@ fn peers(doc: &Json) -> Result<Vec<Discovered>, String> {
 pub fn parse_line(line: &str) -> Option<Event> {
     let doc = jsondoc::parse(line).ok()?;
     match doc.get("t").and_then(Json::as_str)? {
-        "localsendpeers" => Some(Event::Peers { id: number(&doc, "id").ok()?, peers: peers(&doc).ok()?, reason: text(&doc, "reason").ok()? }),
+        "localsendpeers" => Some(Event::Peers {
+            id: number(&doc, "id").ok()?,
+            looking: flag(&doc, "looking"),
+            peers: peers(&doc).ok()?,
+            reason: text(&doc, "reason").ok()?,
+        }),
         "localsendsent" => {
             Some(Event::Sent { id: number(&doc, "id").ok()?, ok: flag(&doc, "ok"), reason: text(&doc, "reason").ok()? })
         }
@@ -57,15 +65,17 @@ pub fn parse_line(line: &str) -> Option<Event> {
     }
 }
 
-pub fn peers_line(id: u64) -> String {
-    format!(r#"{{"c":"localsend","op":"peers","peer":"","paths":[],"id":{id}}}"#)
+pub fn peers_line(id: u64, role: Role) -> String {
+    format!(r#"{{"c":"localsend","op":"peers","via":"{}","id":{id}}}"#, role.menu_id())
 }
 
-// Paths are absolute and resolved once by the caller from one listing.
-pub fn send_line(id: u64, peer: &str, paths: &[String]) -> String {
+// Paths are absolute and resolved once by the caller from one listing; `name` is only what the person reads.
+pub fn send_line(id: u64, role: Role, peer: &str, name: &str, paths: &[String]) -> String {
     format!(
-        r#"{{"c":"localsend","op":"send","peer":"{}","paths":{},"id":{id}}}"#,
+        r#"{{"c":"localsend","op":"send","via":"{}","peer":"{}","name":"{}","paths":{},"id":{id}}}"#,
+        role.menu_id(),
         crate::json::escape(peer),
+        crate::json::escape(name),
         crate::json::string_array(paths)
     )
 }
@@ -76,11 +86,16 @@ mod tests {
 
     #[test]
     fn peers_and_terminal_lines_parse_and_anything_else_drops() {
-        let event = parse_line(r#"{"t":"localsendpeers","id":3,"peers":[{"name":"Clean Lemon","address":"192.168.21.23"}],"reason":""}"#)
+        let event = parse_line(r#"{"t":"localsendpeers","via":"localsend","id":3,"looking":true,"peers":[{"id":"ab","name":"Clean Lemon","address":"192.168.21.23"}],"reason":""}"#)
             .expect("peers parse");
         assert_eq!(
             event,
-            Event::Peers { id: 3, peers: vec![Discovered { name: "Clean Lemon".into(), address: "192.168.21.23".into() }], reason: String::new() }
+            Event::Peers {
+                id: 3,
+                looking: true,
+                peers: vec![Discovered { id: "ab".into(), name: "Clean Lemon".into(), address: "192.168.21.23".into() }],
+                reason: String::new(),
+            }
         );
         let event = parse_line(r#"{"t":"localsendsent","id":3,"ok":false,"reason":"Send cancelled."}"#).expect("sent parses");
         assert_eq!(event, Event::Sent { id: 3, ok: false, reason: "Send cancelled.".into() });
@@ -94,10 +109,10 @@ mod tests {
 
     #[test]
     fn request_lines_carry_the_backend_s_field_shape() {
-        assert_eq!(peers_line(3), r#"{"c":"localsend","op":"peers","peer":"","paths":[],"id":3}"#);
+        assert_eq!(peers_line(3, Role::Taildrop), r#"{"c":"localsend","op":"peers","via":"taildrop","id":3}"#);
         assert_eq!(
-            send_line(4, "Clean Lemon", &["/home/gm/a.txt".to_string()]),
-            r#"{"c":"localsend","op":"send","peer":"Clean Lemon","paths":["/home/gm/a.txt"],"id":4}"#
+            send_line(4, Role::LocalSend, "ab", "Clean \"Lemon\"", &["/home/gm/a.txt".to_string()]),
+            r#"{"c":"localsend","op":"send","via":"localsend","peer":"ab","name":"Clean \"Lemon\"","paths":["/home/gm/a.txt"],"id":4}"#
         );
     }
 }

@@ -26,17 +26,49 @@ impl Shell {
         {
             return;
         }
-        let Some(view) = self.operation_overlay(side, window, cx) else {
-            return;
-        };
-        if !chosen.claim() {
+        if self.operation_overlay(side, window, cx).is_none() || !chosen.claim() {
             return;
         }
         let folder = chosen.captured.path.clone();
-        let Some(id) = self.fileops_creation_requested(side, "newFile", &folder, cx) else {
+        self.new_file_card(side, &folder, window, cx);
+    }
+
+    /// The New file key: the card opens on the folder the pane shows.
+    pub(crate) fn open_new_file_here(
+        &mut self,
+        side: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.recent_refuses(side, "menu.refusal.recent_new_file", cx) {
+            return;
+        }
+        let Some(folder) = self
+            .panes
+            .get(side)
+            .and_then(Option::as_ref)
+            .filter(|host| host.backend.is_some())
+            .map(|host| host.path.clone())
+        else {
             return;
         };
-        view.update(cx, |overlay, cx| overlay.new_file(id, &folder, cx));
+        self.new_file_card(side, &folder, window, cx);
+    }
+
+    fn new_file_card(
+        &mut self,
+        side: usize,
+        folder: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(view) = self.operation_overlay(side, window, cx) else {
+            return;
+        };
+        let Some(id) = self.fileops_creation_requested(side, "newFile", folder, cx) else {
+            return;
+        };
+        view.update(cx, |overlay, cx| overlay.new_file(id, folder, cx));
         self.show_operation(&view, cx);
         self.flush_operations(side, cx);
     }

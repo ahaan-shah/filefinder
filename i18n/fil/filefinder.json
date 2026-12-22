@@ -1815,7 +1815,6 @@
   "send.providers.empty": "Walang maipapadala.",
   "send.providers.finished": "Natapos ng LocalSend ang paglilipat.",
   "send.providers.menu_stale": "Luma na ang menu na iyon. Buksan itong muli.",
-  "send.providers.no_cli": "Hindi na naka-install ang localsend-cli.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Ipinapadala ang %1 sa %2 gamit ang LocalSend",
   "send.providers.share_ask_failed": "Hindi mahingian ng link ng pagbabahagi ang Dropbox.",

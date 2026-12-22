@@ -132,6 +132,7 @@ impl Shell {
             let look = Look {
                 theme,
                 face: self.active_typeface(),
+                code: crate::presentation::Fonts::code(&self.active_typeface(), cx),
                 muted: crate::list::Palette::inherited(&window.text_style(), theme).metadata,
                 mark: super::mark(row),
             };

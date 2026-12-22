@@ -1372,7 +1372,6 @@
   "send.providers.empty": "Tiada apa-apa untuk dihantar.",
   "send.providers.finished": "LocalSend menyelesaikan pemindahan.",
   "send.providers.menu_stale": "Menu itu sudah lapuk. Buka semula.",
-  "send.providers.no_cli": "localsend-cli tidak lagi dipasang.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Menghantar %1 ke %2 dengan LocalSend",
   "send.providers.share_ask_failed": "Dropbox tidak dapat diminta untuk pautan perkongsian.",

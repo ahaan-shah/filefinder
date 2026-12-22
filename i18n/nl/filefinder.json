@@ -1992,7 +1992,6 @@
   "send.providers.dropbox_timeout": "Dropbox antwoordde niet op tijd",
   "send.providers.empty": "Er is niets om te verzenden.",
   "send.providers.finished": "LocalSend heeft de overdracht voltooid.",
-  "send.providers.no_cli": "localsend-cli is niet meer geïnstalleerd.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "%1 naar %2 verzenden met LocalSend",
   "send.providers.share_ask_failed": "Dropbox kon niet om een deelkoppeling worden gevraagd.",

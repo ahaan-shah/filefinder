@@ -201,7 +201,7 @@ fn a_second_tap_of_a_shift_click_keeps_the_landing(cx: &mut TestAppContext) {
 fn a_tap_that_reveals_a_search_result_keeps_the_landing(cx: &mut TestAppContext) {
     let (shell, cx) = landed_on_beta_in(cx, rows());
     cx.update(|window, cx| shell.update(cx, |shell, cx| window.focus(&shell.focus, cx)));
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     let found = vec![row("notes.txt", false), row("sub/deep", true)];
     cx.update(|window, cx| {
         shell.update(cx, |shell, cx| {

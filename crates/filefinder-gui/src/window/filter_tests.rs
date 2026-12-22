@@ -104,7 +104,7 @@ fn m9_integ_filter_protocol_drives_all_view_rows(cx: &mut TestAppContext) {
     frame(cx, handle);
     while read().is_some() {}
     // "/" gives the line the caret and mounts the strip; nothing is asked until a key is typed.
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     edit(cx, handle, |shell, _, _| {
         assert!(shell.panes[0].as_ref().unwrap().filter.owner.typing());
         assert!(
@@ -228,7 +228,7 @@ fn m9_integ_filter_protocol_drives_all_view_rows(cx: &mut TestAppContext) {
     frame(cx, handle);
     assert_eq!(drawn_list(cx, handle).first(), Some(&(0, 0)));
     // Close rows draw only beside an empty exact list, in rank order, and Ctrl+A never marks one.
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     press(cx, handle, "x", Some("x"), false);
     assert_eq!(
         read().as_deref(),
@@ -262,7 +262,7 @@ fn m9_integ_filter_protocol_drives_all_view_rows(cx: &mut TestAppContext) {
         "a step follows rank order"
     );
     // An answer that breaks the close contract is a protocol error, never half used.
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     press(cx, handle, "y", Some("y"), false);
     assert_eq!(
         read().as_deref(),
@@ -317,7 +317,7 @@ fn filter_stamps_record_the_query_change_then_its_narrowing(cx: &mut TestAppCont
     };
     let idle = stamps(cx, handle);
     assert_eq!((at(&idle, "keyAt"), at(&idle, "narrowedAt")), (0., 0.));
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     press(cx, handle, "n", Some("n"), false);
     let typed = stamps(cx, handle);
     assert!(at(&typed, "keyAt") > 0., "the typed key stamps keyAt");

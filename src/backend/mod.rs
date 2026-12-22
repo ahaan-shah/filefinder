@@ -173,10 +173,10 @@ pub mod proto;
 pub mod contents;
 mod contentsreq;
 mod providers;
-// Directive 71: the LocalSend row's peers and its send, driven against localsend-cli on a pty.
+// Sharing to the person's other devices: the shared request, and the two ways it goes out.
+pub mod share;
 pub mod localsend;
-// The same CLI's own drawing, read back into rows and sentences.
-pub mod localsendtext;
+pub mod taildrop;
 pub mod permissions;
 pub mod picker;
 pub mod menu_actions;
@@ -378,6 +378,8 @@ pub mod reaphold;
 #[cfg(test)]
 pub mod renametiming;
 
+pub mod dirsizecache;
+pub mod dirsizecrew;
 pub mod dirsizeworker;
 // The decode-free RAW container walker: the largest embedded JPEG preview plus EXIF facts.
 pub mod rawembed;

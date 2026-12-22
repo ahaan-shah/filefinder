@@ -61,6 +61,7 @@ struct Row<'a> {
 
 fn brand_name(brand: filefinder::ui_logic_mn1::Brand) -> &'static str {
     match brand {
+        filefinder::ui_logic_mn1::Brand::Tailscale => "tailscale",
         filefinder::ui_logic_mn1::Brand::LocalSend => "localsend",
     }
 }

@@ -82,7 +82,7 @@ fn searched_on(query: &str, mode: u32, cx: &mut TestAppContext) -> Vec<String> {
 fn keymap_sheet_perm_finds_permissions_in_the_cursor_menu(cx: &mut TestAppContext) {
     assert_eq!(
         searched("perm", cx),
-        ["shift-delete|Delete permanently", "|Permissions…"]
+        ["D / shift-delete|Delete permanently", "|Permissions…"]
     );
 }
 
@@ -147,7 +147,7 @@ fn keymap_sheet_keyboard_lists_its_own_row(cx: &mut TestAppContext) {
 #[gpui::test]
 fn keymap_sheet_single_symbol_keys_list_their_rows(cx: &mut TestAppContext) {
     for (query, row) in [
-        ("/", "/|Filter"),
+        ("/", "/ / ctrl-f|Find"),
         (":", ": / ctrl-l|Go to folder"),
         ("{", "{|Move tab left"),
         ("}", "}|Move tab right"),

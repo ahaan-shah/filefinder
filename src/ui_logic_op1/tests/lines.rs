@@ -142,7 +142,7 @@ fn transfer_done_names_its_undo_when_something_landed() {
             &card(false, 2, 0),
             outcome(2, 0, 0, false)
         ),
-        "Copied 2 items · z undoes"
+        "Copied 2 items · u undoes"
     );
     // oracle tests/js/ops.js:49
     assert_eq!(
@@ -152,7 +152,7 @@ fn transfer_done_names_its_undo_when_something_landed() {
             &card(true, 1, 0),
             outcome(1, 0, 0, false)
         ),
-        "Moved 1 item · z undoes"
+        "Moved 1 item · u undoes"
     );
     // oracle tests/js/ops.js:52
     assert_eq!(
@@ -162,7 +162,7 @@ fn transfer_done_names_its_undo_when_something_landed() {
             &card(false, 2, 0),
             outcome(1, 1, 0, false)
         ),
-        "Copied 1 of 2 · 1 failed · z undoes"
+        "Copied 1 of 2 · 1 failed · u undoes"
     );
 }
 
@@ -197,7 +197,7 @@ fn transfer_done_offers_no_undo_when_nothing_landed() {
             &card(false, 5, 0),
             outcome(3, 0, 2, true)
         ),
-        "Copied 3 of 5 · 2 skipped · cancelled · z undoes"
+        "Copied 3 of 5 · 2 skipped · cancelled · u undoes"
     );
 }
 
@@ -212,7 +212,7 @@ fn transfer_done_keeps_the_full_count_inventory() {
             &card(false, 5, 0),
             outcome(2, 1, 2, false)
         ),
-        "Copied 2 of 5 · 1 failed · 2 skipped · z undoes"
+        "Copied 2 of 5 · 1 failed · 2 skipped · u undoes"
     );
 }
 

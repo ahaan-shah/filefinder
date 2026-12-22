@@ -118,7 +118,7 @@ fn pb_rest_2_enter_resolves_selected_rows_outside_the_viewport(cx: &mut TestAppC
 #[gpui::test]
 fn s1_pb_rest_2_escape_clears_a_standing_filter_before_the_marks(cx: &mut TestAppContext) {
     let (shell, cx) = start(cx, false, false);
-    cx.simulate_keystrokes("/ a");
+    cx.simulate_keystrokes("f a");
     reply(
         &shell,
         cx,
@@ -207,7 +207,7 @@ fn pb_rest_2_stale_selection_reply_never_opens_a_departed_folder(cx: &mut TestAp
 #[gpui::test]
 fn pb_rest_2_standing_filter_ctrl_d_and_ctrl_u_move_half_a_page(cx: &mut TestAppContext) {
     let (shell, cx) = start(cx, false, false);
-    cx.simulate_keystrokes("/ a");
+    cx.simulate_keystrokes("f a");
     let rows = (0..40)
         .map(|index| index.to_string())
         .collect::<Vec<_>>()

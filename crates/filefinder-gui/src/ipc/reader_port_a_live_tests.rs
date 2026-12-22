@@ -255,7 +255,7 @@ fn ipc_status_secondary_includes_the_split_undo_link_before_extras(cx: &mut Test
             messages.set_retry("Try again");
         });
     });
-    value(cx, handle, "statusSecondary", " · z undoes · Try again");
+    value(cx, handle, "statusSecondary", " · u undoes · Try again");
     update(cx, handle, |shell, _, cx| {
         shell.status_messages(cx, |messages, now| {
             messages.say(
@@ -271,14 +271,14 @@ fn ipc_status_secondary_includes_the_split_undo_link_before_extras(cx: &mut Test
         cx,
         handle,
         "statusSecondary",
-        " · rclone uploads them in the background · z undoes · Try again",
+        " · rclone uploads them in the background · u undoes · Try again",
     );
     update(cx, handle, |shell, _, cx| {
         shell.status_messages(cx, |messages, now| {
             messages.say("Failed", true, "", Hint::Undo, now)
         });
     });
-    value(cx, handle, "statusSecondary", " · esc dismisses · z undoes");
+    value(cx, handle, "statusSecondary", " · esc dismisses · u undoes");
 }
 
 #[gpui::test]

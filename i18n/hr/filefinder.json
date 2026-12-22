@@ -1896,7 +1896,6 @@
   "send.providers.empty": "Nema sadržaja za slanje.",
   "send.providers.finished": "LocalSend je dovršio prijenos.",
   "send.providers.menu_stale": "Taj izbornik je zastario. Ponovno ga otvorite.",
-  "send.providers.no_cli": "localsend-cli više nije instaliran.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Slanje %1 na %2 putem programa LocalSend",
   "send.providers.share_ask_failed": "Nije moguće zatražiti poveznicu za dijeljenje od Dropboxa.",

@@ -75,7 +75,7 @@ fn the_menu_open_on_a_file_runs_the_opener(cx: &mut TestAppContext) {
 #[gpui::test]
 fn search_enter_reveal_menu_open_still_opens_the_audio_result(cx: &mut TestAppContext) {
     let (shell, cx, _, _keep) = shell(cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     super::search_open_tests::answer(
         &shell,
         cx,

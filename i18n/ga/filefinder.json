@@ -1588,7 +1588,6 @@
   "send.providers.empty": "Níl aon rud le seoladh.",
   "send.providers.finished": "Chríochnaigh LocalSend an t-aistriú.",
   "send.providers.menu_stale": "Tá an roghchlár sin as dáta. Oscail arís é.",
-  "send.providers.no_cli": "Níl localsend-cli suiteáilte a thuilleadh.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "%1 á sheoladh chuig %2 le LocalSend",
   "send.providers.share_ask_failed": "Níorbh fhéidir nasc comhroinnte a iarraidh ar Dropbox.",

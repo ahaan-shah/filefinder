@@ -209,7 +209,7 @@ fn bgmenu_below_rows_preserves_marks_and_row_targets_in_every_view() {
 fn bgmenu_empty_grid_ground_starts_below_the_filter_strip() {
     let mut cx = crate::list::bench::real_cx();
     let handle = listing(&mut cx, View::Grid, true);
-    VisualTestContext::from_window(handle.into(), &cx).simulate_keystrokes("/");
+    VisualTestContext::from_window(handle.into(), &cx).simulate_keystrokes("f");
     frame(&mut cx, handle);
     let (strip, pane) = edit(&mut cx, handle, |shell, window, _| {
         (

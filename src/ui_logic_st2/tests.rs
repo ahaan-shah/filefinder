@@ -99,7 +99,7 @@ fn st2_the_installed_list_is_the_board_rows_with_a_failure_in_its_own_word() {
         Row::Plugin { name, on, failure, .. } => (name.clone(), *on, failure.clone()),
         other => panic!("{other:?}"),
     }).collect();
-    assert_eq!(drawn, [("LocalSend".into(), true, None), ("Checksums".into(), true, Some("failed to start".into()))]);
+    assert_eq!(drawn, [("LocalSend".into(), true, None), ("Taildrop".into(), true, None), ("Checksums".into(), true, Some("failed to start".into()))]);
     assert!(rows[1..].iter().all(Row::focusable));
 }
 
@@ -128,7 +128,8 @@ fn st2_a_built_in_page_has_no_source_group() {
     let localsend = &builtins(&jsondoc::parse("{}").unwrap())[0];
     let rows = pages::page_rows(localsend, &Update::Idle, &i18n);
     assert!(!rows.iter().any(|r| r.id() == pages::UPDATE_ID || r.id() == pages::REMOVE_ID));
-    assert!(rows.contains(&Row::Fact { text: "Runs localsend".into(), value: String::new() }));
+    let taildrop = &builtins(&jsondoc::parse("{}").unwrap())[1];
+    assert!(pages::page_rows(taildrop, &Update::Idle, &i18n).contains(&Row::Fact { text: "Runs tailscale".into(), value: String::new() }));
     assert!(rows.contains(&Row::Fact { text: "Uses the network".into(), value: String::new() }));
 }
 
@@ -167,5 +168,5 @@ fn st2_a_disabled_or_failed_plugin_contributes_nothing() {
     plugins.push(checksums(true, Some(Invalid::new("start", "bin/filefinder-checksums"))));
     plugins.push(checksums(false, None));
     let ids: Vec<&str> = pages::contributing(&plugins).map(|p| p.manifest.id.as_str()).collect();
-    assert_eq!(ids, ["filefinder.localsend"], "a failed start and a switched-off plugin draw no rows anywhere");
+    assert_eq!(ids, ["filefinder.localsend", "filefinder.tailscale"], "a failed start and a switched-off plugin draw no rows anywhere");
 }

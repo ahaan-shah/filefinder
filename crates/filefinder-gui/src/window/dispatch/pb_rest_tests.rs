@@ -55,7 +55,7 @@ fn pb_rest_sheet_search_starts_the_mounted_search(cx: &mut TestAppContext) {
 fn pb_rest_sheet_reveal_uses_the_search_result(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     land(&shell, cx, "/files", vec![row("notes.txt", false)], 1);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(&shell, cx, 1, vec![row("sub/notes.txt", false)]);
     cx.simulate_keystrokes("enter");
     choose(cx, "reveal");

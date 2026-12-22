@@ -1896,7 +1896,6 @@
   "send.providers.empty": "Nu există nimic de trimis.",
   "send.providers.finished": "LocalSend a terminat transferul.",
   "send.providers.menu_stale": "Acel meniu nu mai este actual. Redeschide-l.",
-  "send.providers.no_cli": "localsend-cli nu mai este instalat.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Se trimite %1 către %2 cu LocalSend",
   "send.providers.share_ask_failed": "Nu s-a putut solicita o legătură de partajare de la Dropbox.",

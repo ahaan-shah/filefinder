@@ -134,7 +134,7 @@ fn t3_empty_and_locked_states_match_reference_cells_without_preview_side_effects
     m.empty_at = std::time::Instant::now() - Duration::from_secs(6);
     let rows = grid(&render::frame(&m, &theme, &map, 130, 31, Duration::ZERO), 130, 31);
     assert_eq!(rows[14].chars().skip(28).take(51).collect::<String>().trim(), crate::tui::icons::FOLDER);
-    assert_eq!(rows[15].chars().skip(28).take(51).collect::<String>().trim(), "QUIET IN HERE");
+    assert_eq!(rows[15].chars().skip(28).take(51).collect::<String>().trim(), "Quiet in here");
     assert!(rows[30].starts_with(" 0 items"));
     let (mut w, reader) = crate::tui::wire::echo_wire();
     let mut m = model(); m.cursor = 4; m.preview_path = m.path.join("Locked");

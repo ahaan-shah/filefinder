@@ -58,7 +58,7 @@ fn expected(keys: &str, snapshot: &KeycapSnapshot) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     };
-    keys.split(" / ").map(parts).collect::<Vec<_>>().join(" / ")
+    keycaps::legend(&keys.split(" / ").map(parts).collect::<Vec<_>>().join(" / "))
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn i50_gui_keycap_active_layout() {
         sheet
             .rows
             .iter()
-            .all(|row| sheet.cap(&row.keys) == row.keys),
+            .all(|row| sheet.cap(&row.keys) == keycaps::legend(&row.keys)),
         "an unknown group draws canonical legends"
     );
     for name in ["German", "French", "English (Dvorak)", "Russian"] {
@@ -90,7 +90,7 @@ fn i50_gui_keycap_active_layout() {
         sheet
             .rows
             .iter()
-            .any(|row| sheet.cap(&row.keys) != row.keys),
+            .any(|row| sheet.cap(&row.keys) != keycaps::legend(&row.keys)),
         "German relabels at least one key the GUI sheet shows"
     );
     // I50-11-AMBIG: an ambiguous part keeps its canonical legend and never withholds the rest.
@@ -170,10 +170,7 @@ fn i50_gui_keycap_query_refresh() {
     );
     for (index, row) in sheet.ranked.iter().enumerate() {
         let drawn = expected(&canonical[row.action.as_str()], &german);
-        assert_eq!(
-            (row.keys.as_str(), sheet.result_keys(index)),
-            (drawn.as_str(), drawn.as_str())
-        );
+        assert_eq!(sheet.result_keys(index), drawn);
     }
     // A keycap only the German group draws finds its row, as the drawn text is what the query matches.
     let (action, cap) = sheet
@@ -292,7 +289,7 @@ fn i50_gui_keycap_menu_hint_same_snapshot(cx: &mut gpui::TestAppContext) {
             "{}",
             entry.action
         );
-        relabelled += usize::from(drawn != canonical);
+        relabelled += usize::from(drawn != keycaps::legend(canonical));
         if let Some(row) = sheet.rows.iter().find(|row| row.keys == canonical) {
             assert_eq!(
                 drawn,

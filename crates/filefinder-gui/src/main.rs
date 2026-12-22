@@ -86,7 +86,9 @@ fn main() {
             let server = filefinder::ipc::endpoint::runtime()
                 .and_then(|runtime| Server::bind(&runtime))
                 .map_err(|error| ("ipc.start_failed", error.to_string()))?;
+            let named = args.path.clone();
             let mut launch = Launch::resolve(settings, args, &home);
+            launch.forget_missing(&home, named.as_deref());
             launch.unlock = unlock_device;
             filefinder_gui::g2::pl1::source::seed::finish(devices, started);
             Ok::<_, (&str, String)>((launch, server, presentation::Service::start()))

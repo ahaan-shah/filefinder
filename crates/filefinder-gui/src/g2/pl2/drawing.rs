@@ -61,7 +61,6 @@ pub struct BoxPaint {
 #[derive(Default)]
 pub struct Drawn {
     pub ime: crate::path::field::Line,
-    pub tracking: f32,
     pub revision: u64,
     pub text: Vec<Text>,
     pub boxes: Vec<BoxPaint>,
@@ -97,26 +96,6 @@ impl Drawn {
         let line = window
             .text_system()
             .layout_line(text, px(font_size), &[run], None);
-        let line = if rect.h == 14. && self.tracking != 0. {
-            let mut runs = line.runs.clone();
-            for run in &mut runs {
-                for glyph in &mut run.glyphs {
-                    glyph.position.x +=
-                        px(text[..glyph.index].chars().count() as f32 * self.tracking);
-                }
-            }
-            std::sync::Arc::new(gpui::LineLayout {
-                font_size: line.font_size,
-                width: line.width
-                    + px(text.chars().count().saturating_sub(1) as f32 * self.tracking),
-                ascent: line.ascent,
-                descent: line.descent,
-                runs,
-                len: line.len,
-            })
-        } else {
-            line
-        };
         self.text.push(Text {
             field: None,
             rect,

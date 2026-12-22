@@ -84,7 +84,7 @@ impl PdfView {
                         bounds.origin + point(px(0.), px(top as f32)),
                         size(px(s.width as f32), px(height as f32)),
                     );
-                    page(window, rect, image, veil);
+                    page(window, rect, bounds, self.corner, image, veil);
                 }
             } else if let (Some((x, y, w, h)), Some(image)) = (self.single_rect(), s.single_image())
             {
@@ -92,17 +92,42 @@ impl PdfView {
                     bounds.origin + point(px(x as f32), px(y as f32)),
                     size(px(w as f32), px(h as f32)),
                 );
-                page(window, rect, image, veil);
+                page(window, rect, bounds, self.corner, image, veil);
             }
         });
     }
 }
 
 // The page's own paper is inside its raster, so a page that has not landed draws nothing and never flashes white.
-fn page(window: &mut Window, rect: Bounds<Pixels>, image: &Arc<RenderImage>, veil: Option<Hsla>) {
-    let _ = window.paint_image(rect, rect, Corners::default(), Arc::clone(image), 0, false);
+// A page cut by the frame takes the frame's rounding there; its own edges inside the frame stay square paper.
+fn page(
+    window: &mut Window,
+    rect: Bounds<Pixels>,
+    frame: Bounds<Pixels>,
+    corner: f32,
+    image: &Arc<RenderImage>,
+    veil: Option<Hsla>,
+) {
+    let shown = rect.intersect(&frame);
+    let near = |a: Pixels, b: Pixels| (f32::from(a) - f32::from(b)).abs() < corner / 2.;
+    let round = |meets: bool| px(if meets { corner } else { 0. });
+    let (left, right) = (
+        near(shown.left(), frame.left()),
+        near(shown.right(), frame.right()),
+    );
+    let (top, bottom) = (
+        near(shown.top(), frame.top()),
+        near(shown.bottom(), frame.bottom()),
+    );
+    let corners = Corners {
+        top_left: round(top && left),
+        top_right: round(top && right),
+        bottom_left: round(bottom && left),
+        bottom_right: round(bottom && right),
+    };
+    let _ = window.paint_image(shown, rect, corners, Arc::clone(image), 0, false);
     if let Some(veil) = veil {
-        window.paint_quad(fill(rect, veil));
+        window.paint_quad(fill(shown, veil).corner_radii(corners));
     }
 }
 

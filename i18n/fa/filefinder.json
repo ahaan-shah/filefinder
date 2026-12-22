@@ -1815,7 +1815,6 @@
   "send.providers.empty": "چیزی برای ارسال نیست.",
   "send.providers.finished": "LocalSend انتقال را پایان داد.",
   "send.providers.menu_stale": "آن منو قدیمی است. دوباره آن را باز کنید.",
-  "send.providers.no_cli": "localsend-cli دیگر نصب نیست.",
   "send.providers.reason": "LocalSend · ⁨%1⁩",
   "send.providers.sending": "در حال ارسال ⁨%1⁩ به ⁨%2⁩ با LocalSend",
   "send.providers.share_ask_failed": "درخواست پیوند اشتراک‌گذاری از Dropbox ممکن نشد.",

@@ -104,13 +104,13 @@ fn filter040_while_an_answer_is_out_the_pane_speaks_for_the_answer_it_draws() {
     }
     assert_eq!(
         present::no_match(&filter, 1, &i18n).as_deref(),
-        Some("NOTHING MATCHES oz")
+        Some("Nothing matches oz")
     );
     let pending = filter.backspace(&mut pane).unwrap();
     assert_eq!(filter.query(), "o", "the line shows what is typed");
     assert_eq!(
         present::no_match(&filter, 1, &i18n).as_deref(),
-        Some("NOTHING MATCHES oz"),
+        Some("Nothing matches oz"),
         "the headline names the query its rows answer"
     );
     assert_eq!(

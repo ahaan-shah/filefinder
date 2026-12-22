@@ -1815,7 +1815,6 @@
   "send.providers.empty": "भेजने के लिए कुछ नहीं है।",
   "send.providers.finished": "LocalSend ने स्थानांतरण पूरा किया।",
   "send.providers.menu_stale": "वह मेनू पुराना हो गया है। उसे फिर खोलें।",
-  "send.providers.no_cli": "localsend-cli अब इंस्टॉल नहीं है।",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend से %1 को %2 पर भेज रहे हैं",
   "send.providers.share_ask_failed": "Dropbox से साझा लिंक नहीं माँगा जा सका।",

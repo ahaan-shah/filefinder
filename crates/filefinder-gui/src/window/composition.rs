@@ -37,15 +37,35 @@ pub struct Geometry {
     pub rail: Rect,
     pub rail_overlay: bool,
     pub panes: [Rect; 2],
+    /// The selection preview right of the panes; empty where the view draws its own or the window is narrow.
+    pub preview: Rect,
     pub status: Rect,
+    /// One list header or Dual path row, which the toolbar's height no longer decides once the regions are cards.
+    pub header: f32,
+    /// The rounded cards behind the rail, the panes and the preview; all empty in the flat layout.
+    pub cards: [Rect; 4],
 }
+
+/// The toolbar's band, the ground between cards, and a card's corner.
+pub const BAR: f32 = 40.;
+pub const GAP: f32 = 8.;
+pub const CARD_RADIUS: f32 = 18.;
+/// How far a card's content keeps from its top and bottom, so a square clip never reaches past a round corner.
+const CARD_PAD: f32 = 6.;
+/// The preview's share of the room right of the rail, its bounds, and the least the files keep beside it.
+const PREVIEW_SHARE: f32 = 0.32;
+const PREVIEW_MIN: f32 = 240.;
+const PREVIEW_MAX: f32 = 460.;
+const FILES_MIN: f32 = 400.;
 
 impl Geometry {
     /// Moves every region by (dx, dy), for the window inset; sizes are unchanged.
     pub fn offset(&mut self, dx: f32, dy: f32) {
         for rect in [&mut self.chrome, &mut self.tabs, &mut self.rail, &mut self.status]
             .into_iter()
+            .chain([&mut self.preview])
             .chain(self.panes.iter_mut())
+            .chain(self.cards.iter_mut())
         {
             rect.x += dx;
             rect.y += dy;
@@ -53,6 +73,24 @@ impl Geometry {
     }
 
     pub fn cover_single(&mut self) {
+        if self.carded() {
+            // A cover takes the toolbar's room and the preview's; the rail stays beside it.
+            let bottom = self.panes[0].y + self.panes[0].height;
+            self.chrome.height = 0.;
+            self.tabs.height = 0.;
+            let right = self.status.x + self.status.width;
+            self.preview = Rect::default();
+            self.cards[3] = Rect::default();
+            let (rail, pane) = (self.rail, self.panes[0]);
+            let raise = |at: Rect, width: f32| Rect::at(at.x, CARD_PAD, width, bottom - CARD_PAD);
+            if !self.rail_overlay {
+                self.rail = raise(rail, rail.width);
+            }
+            self.panes[0] = raise(pane, right - pane.x);
+            self.cards[0] = Self::card(self.rail, !self.rail_overlay);
+            self.cards[1] = Self::card(self.panes[0], true);
+            return;
+        }
         self.chrome.height = 0.;
         self.tabs.height = 0.;
         self.rail.y = 0.;
@@ -144,21 +182,136 @@ impl Geometry {
                     bottom - top,
                 ),
             ],
+            preview: Rect::default(),
             status: Rect::at(0., (height - header).max(0.), width, header),
+            header,
+            cards: Default::default(),
+        }
+    }
+
+    fn card(content: Rect, shown: bool) -> Rect {
+        if !shown || content.width <= 0. || content.height <= 0. {
+            return Rect::default();
+        }
+        Rect::at(
+            content.x,
+            content.y - CARD_PAD,
+            content.width,
+            content.height + 2. * CARD_PAD,
+        )
+    }
+
+    pub fn carded(&self) -> bool {
+        self.cards[1].width > 0.
+    }
+
+    /// The live window's layout: the same regions as `with_header_min`, each on its own card with ground between them.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn soft(
+        width: f32,
+        height: f32,
+        settings: &Settings,
+        view: View,
+        tabs: bool,
+        header: f32,
+        min: f32,
+        preview: bool,
+    ) -> Self {
+        let flat = Self::with_header_min(width, height, settings, view, tabs, header, min);
+        let width = width.max(0.);
+        let height = height.max(0.);
+        let bar = BAR.max(header);
+        let strip = if tabs { header + GAP } else { 0. };
+        let top = bar + GAP + strip + CARD_PAD;
+        let status = Rect::at(0., height - header, width, header);
+        let bottom = (status.y - GAP / 2. - CARD_PAD).max(top);
+        let rail = if flat.rail_overlay {
+            Rect::at(0., bar, width, bottom + CARD_PAD - bar)
+        } else {
+            Rect::at(0., top, flat.rail.width, bottom - top)
+        };
+        let left = if flat.rail_overlay || rail.width <= 0. {
+            0.
+        } else {
+            rail.width + GAP
+        };
+        let room = (width - left).max(0.);
+        let files = if view == View::Dual {
+            FILES_MIN.max(2. * min + GAP)
+        } else {
+            FILES_MIN
+        };
+        let wide = (room * PREVIEW_SHARE).round().clamp(PREVIEW_MIN, PREVIEW_MAX);
+        // Columns previews in its own last column, so a second one beside it would say everything twice.
+        let wide = if preview && view != View::Columns && room - GAP - wide >= files {
+            wide
+        } else {
+            0.
+        };
+        let room = if wide > 0. { room - GAP - wide } else { room };
+        let first = if view == View::Dual {
+            let dual = (room - GAP).max(0.);
+            let share = if dual < 2. * min {
+                0.5
+            } else {
+                let low = min / dual;
+                settings.split.clamp(low, 1. - low)
+            };
+            (dual * share).round()
+        } else {
+            room
+        };
+        let second = left + first + GAP;
+        let panes = [
+            Rect::at(left, top, first, bottom - top),
+            Rect::at(second, top, left + room - second, bottom - top),
+        ];
+        let preview = if wide > 0. {
+            Rect::at(width - wide, top, wide, bottom - top)
+        } else {
+            Rect::default()
+        };
+        Self {
+            chrome: Rect::at(0., 0., width, bar),
+            tabs: Rect::at(0., bar + GAP, width, strip - GAP),
+            cards: [
+                Self::card(rail, !flat.rail_overlay),
+                Self::card(panes[0], true),
+                Self::card(panes[1], view == View::Dual),
+                Self::card(preview, true),
+            ],
+            rail,
+            panes,
+            preview,
+            status,
+            ..flat
+        }
+    }
+
+    /// Takes a taller footer's extra height out of every region above it.
+    pub(crate) fn raise_status(&mut self, by: f32) {
+        self.status.y = (self.status.y - by).max(0.);
+        self.status.height += by;
+        for rect in [&mut self.rail, &mut self.preview]
+            .into_iter()
+            .chain(self.panes.iter_mut())
+            .chain(self.cards.iter_mut())
+        {
+            rect.height = (rect.height - by).max(0.);
         }
     }
 
     /// Where a pane's rows draw: below its path row, header and this pane's mounted strip.
     pub fn rows(&self, side: usize, dual: bool, strip: f32) -> Rect {
         let pane = self.panes[side];
-        let top = self.chrome.height + if dual { self.chrome.height } else { 0. } + strip;
+        let top = self.header + if dual { self.header } else { 0. } + strip;
         Rect::at(pane.x, pane.y + top, pane.width, pane.height - top)
     }
 
     pub fn rows_height(&self, dual: bool, strip: f32) -> f32 {
         (self.panes[0].height
-            - self.chrome.height
-            - if dual { self.chrome.height } else { 0. }
+            - self.header
+            - if dual { self.header } else { 0. }
             - strip)
             .max(0.)
     }
@@ -216,6 +369,9 @@ pub(crate) struct Content<'a> {
     pub typeface: crate::list::Typeface,
     pub focus: &'a crate::dual::focus::Focus,
     pub pane_edge: Option<Div>,
+    pub preview: Option<AnyElement>,
+    /// The card fill, and the wash of the one that holds the keyboard.
+    pub card: gpui::Hsla,
 }
 
 /// ChromeBar.qml, the tab strip and the docked rail take the keyboard only from Tab, never from a press.
@@ -242,6 +398,8 @@ pub(crate) fn render(
         typeface,
         focus,
         pane_edge,
+        preview,
+        card,
     } = content;
     let metrics = crate::list::Metrics::for_typeface(&typeface);
     let text =
@@ -263,7 +421,12 @@ pub(crate) fn render(
         .track_focus(&focus.chrome)
         .on_any_mouse_down(keep_the_keys)
         .text_size(typeface.caption);
-    let mut root = div().size_full().child(match &slots.chrome {
+    let cards = geometry
+        .cards
+        .into_iter()
+        .filter(|rect| rect.width > 0. && rect.height > 0.)
+        .map(|rect| rect.element().rounded(px(CARD_RADIUS)).bg(card));
+    let mut root = div().size_full().children(cards).child(match &slots.chrome {
         Some(view) => chrome.child(view.clone()),
         None => text(
             chrome.px(px(metrics.pad)),
@@ -381,6 +544,9 @@ pub(crate) fn render(
         root = root.child(pane.child(div().flex_1().min_h_0().overflow_hidden().child(content)));
     }
     root = root.children(pane_edge);
+    if let Some(preview) = preview.filter(|_| geometry.preview.width > 0.) {
+        root = root.child(geometry.preview.element().child(preview));
+    }
     if let Some(view) = slots.rail.as_ref().filter(|_| geometry.rail_overlay) {
         // PaneRail.qml: the overlay owns only its edge and body (the host hears those presses), so its stop hangs on a zero-size node.
         root = root.child(

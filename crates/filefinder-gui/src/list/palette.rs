@@ -31,7 +31,12 @@ impl Palette {
         let roles = if background == theme.background && foreground == theme.foreground {
             theme.roles()
         } else {
-            crate::palette::Roles::for_inherited(background, foreground, theme.urgent)
+            let mut roles =
+                crate::palette::Roles::for_inherited(background, foreground, theme.urgent);
+            if theme.ground.is_some() {
+                roles.muted_frame = crate::palette::edge(background, foreground);
+            }
+            roles
         };
         Self {
             background,

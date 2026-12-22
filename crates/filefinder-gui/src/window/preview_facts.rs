@@ -178,6 +178,21 @@ impl SelectionPreview {
             .collect();
         }
         let row = &frame.subject.row;
+        if frame.kind == Kind::Folder {
+            let words = crate::row::format::Words::from_catalog(&self.catalog);
+            let fact = |key: &str, value: String| (self.catalog.tr(key), value);
+            let mut rows = vec![fact("preview.fact.kind", row.kind.clone())];
+            if let Some(total) = frame.inside.as_ref().and_then(|inside| inside.total()) {
+                let entries = self.catalog.locale().format_count(total as i64);
+                rows.push(fact("preview.fact.entries", entries));
+            }
+            rows.push(fact(
+                "preview.fact.modified",
+                crate::row::format::date_text(row.mtime, &words),
+            ));
+            rows.retain(|(_, value)| !value.is_empty());
+            return rows;
+        }
         if let Mounted::Model(model) = &frame.mounted {
             let words = crate::row::format::Words::from_catalog(&self.catalog);
             let size = words.locale.format_size(row.size);
@@ -242,6 +257,19 @@ impl SelectionPreview {
     pub(crate) fn compact(&self, frame: &Frame, cx: &gpui::App) -> (String, String) {
         let rtl = self.catalog.locale().right_to_left;
         let kind = frame.subject.row.kind.clone();
+        if frame.kind == Kind::Folder {
+            // A folder's own few kilobytes say nothing, so its line counts what is inside.
+            let total = frame.inside.as_ref().and_then(|inside| inside.total());
+            let tail = total.map_or(String::new(), |total| {
+                self.catalog.trn("items.count", total as i64)
+            });
+            let lead = if kind.is_empty() || tail.is_empty() {
+                ""
+            } else {
+                filefinder::ui_logic_pv1::FACT_SEP
+            };
+            return (kind, format!("{lead}{tail}"));
+        }
         let size = facts::size(&self.catalog, frame.subject.row.size);
         let mut parts = vec![if rtl {
             format!("\u{2066}{size}\u{2069}")

@@ -237,8 +237,12 @@ fn pairs_disarm_on_identity_context_preset_and_input_changes() {
         Dispatch::Action("cut")
     );
     assert_eq!(
-        resolve(&mut keyboard, "default", &event("d", Some("d"), 0), initial),
+        resolve(&mut keyboard, "windows", &event("d", Some("d"), 0), initial),
         Dispatch::Action("trashArm")
+    );
+    assert_eq!(
+        resolve(&mut keyboard, "default", &event("d", Some("d"), 0), initial),
+        Dispatch::Action("trash")
     );
     keyboard.disarm();
     assert_eq!(resolve(&mut keyboard, "vim", &y, initial), Dispatch::Armed);

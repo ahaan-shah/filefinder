@@ -1,14 +1,14 @@
 //! Draws the keyboard sheet to the keymap boards: two columns of groups, or the query field over ranked results.
 use super::geometry::{CLAMP, GAP};
 use super::input::{Editor, Field, Host};
-use super::marks::{self, spaced, washed};
+use super::marks::{self, washed};
 use super::probe::Probe;
 use super::seams::{Ink, Request};
 use super::sheet::Sheet;
 use super::view::SettingsView;
 use crate::g2::mn1::keycaps;
 use crate::list::Typeface;
-use filefinder::ui_logic_st1::{caps, sheet::match_of};
+use filefinder::ui_logic_st1::sheet::match_of;
 use gpui::{
     div, linear_color_stop, linear_gradient, prelude::*, px, AnyElement, Context, Div,
     EventEmitter, FocusHandle, FontWeight, Render, SharedString, Stateful, Window,
@@ -80,6 +80,7 @@ impl SheetView {
         if run.is_some() {
             return column.child(washed(keys, run, lifted, ink.wash14, 0.));
         }
+        let keys = keycaps::legend(keys);
         for (index, key) in keys.split(" / ").enumerate() {
             if index > 0 {
                 column = column.child(div().text_color(ink.muted).child(" / "));
@@ -97,7 +98,7 @@ impl SheetView {
         let mut columns: [Vec<AnyElement>; 2] = [Vec::new(), Vec::new()];
         for (index, (side, group, rows)) in groups.iter().enumerate() {
             let side = *side;
-            let label = caps::heading(&catalog.tr(group.label_key), catalog.language());
+            let label = catalog.tr(group.label_key);
             columns[side].push(
                 div()
                     .h(px(HEAD_SLOT))
@@ -107,7 +108,7 @@ impl SheetView {
                     .pb(px(2.))
                     .line_height(px(16.))
                     .text_color(ink.muted)
-                    .child(spaced(&label, 1.))
+                    .child(SharedString::from(label))
                     .into_any_element(),
             );
             for (at, row) in rows.iter().enumerate() {
@@ -323,7 +324,7 @@ impl Render for SheetView {
                             .font_weight(FontWeight::NORMAL)
                             .text_size(self.typeface.caption)
                             .text_color(ink.muted)
-                            .child("esc"),
+                            .child("Esc"),
                     ),
             )
             .child(div().h(px(1.)).flex_none().bg(ink.rule));

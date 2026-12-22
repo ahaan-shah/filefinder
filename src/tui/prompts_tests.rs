@@ -142,7 +142,7 @@ fn a_refused_rename_says_one_sentence_after_its_field() {
     assert_eq!(std::fs::read_to_string(path).unwrap(), "kept");
     finish(w, reader);
 }
-// tui-filter-nomatch: the search mark over NOTHING MATCHES, and no preview of a row the filter does not draw, before and after the answer.
+// tui-filter-nomatch: the search mark over Nothing matches, and no preview of a row the filter does not draw, before and after the answer.
 #[test]
 fn a_filter_that_matches_nothing_clears_the_preview() {
     let (mut w, reader) = echo_wire();
@@ -156,7 +156,7 @@ fn a_filter_that_matches_nothing_clears_the_preview() {
         if answered { event(&mut m, &mut w, r#"{"t":"filtered","id":1,"query":"zzz","n":9,"rows":[]}"#); }
         let rows = frame_tests::grid(&render::frame(&m, &theme, &Map::load(), 130, 31, Duration::ZERO), 130, 31);
         assert_eq!(rows[14].chars().nth(53), Some('\u{ea6d}'), "answered {answered}");
-        assert_eq!(rows[15].chars().skip(44).take(19).collect::<String>(), "NOTHING MATCHES zzz");
+        assert_eq!(rows[15].chars().skip(44).take(19).collect::<String>(), "Nothing matches zzz");
         for (y, row) in rows.iter().enumerate().take(29).skip(2) { assert_eq!(row.chars().skip(81).collect::<String>().trim(), "", "answered {answered}: preview row {y}"); }
         assert!(rows[30].starts_with(" Filter zzz  0 of 9 shown"));
     }

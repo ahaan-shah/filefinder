@@ -46,7 +46,7 @@ fn the_file_menu_and_copy_as_grow_to_their_widest_row_in_every_window(cx: &mut T
     let typeface = Typeface::omarchy_default();
     let env = Env {
         catalog: &catalog,
-        preset: "default",
+        preset: "windows",
         key_hints: true,
         typeface: &typeface,
         inset: 4.,

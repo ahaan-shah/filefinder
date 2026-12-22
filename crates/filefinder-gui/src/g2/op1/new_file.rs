@@ -42,7 +42,7 @@ pub(super) fn card(
     };
     // The field name keeps its source case in the catalog and draws in capitals, as the boards' CSS does.
     let tracked = Tracked {
-        text: catalog.tr("jobs.newfile.field").to_uppercase().into(),
+        text: catalog.tr("jobs.newfile.field").into(),
         size: m.caption,
         line: m.label_line,
         track: card::FIELD_LABEL_TRACK,

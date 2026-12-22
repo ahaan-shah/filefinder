@@ -1896,7 +1896,6 @@
   "send.providers.empty": "אין מה לשלוח.",
   "send.providers.finished": "⁨LocalSend⁩ סיים את ההעברה.",
   "send.providers.menu_stale": "התפריט אינו מעודכן. פתחו אותו שוב.",
-  "send.providers.no_cli": "⁨localsend-cli⁩ כבר אינו מותקן.",
   "send.providers.reason": "⁨LocalSend⁩ · ⁨%1⁩",
   "send.providers.sending": "שולח את ⁨%1⁩ אל ⁨%2⁩ עם ⁨LocalSend⁩",
   "send.providers.share_ask_failed": "לא ניתן היה לבקש מ-⁨Dropbox⁩ קישור שיתוף.",

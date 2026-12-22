@@ -221,7 +221,7 @@ fn tui_contents_zero_results_and_bad_pairs_never_show_old_snippets() {
         15,
         Duration::ZERO,
     ));
-    assert!(out.contains("NOTHING MATCHES needle"));
+    assert!(out.contains("Nothing matches needle"));
     assert!(!out.contains("first needle"));
     assert_eq!(m.total, 0);
     wire::finish(w, reader);

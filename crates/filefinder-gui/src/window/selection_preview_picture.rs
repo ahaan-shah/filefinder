@@ -83,6 +83,7 @@ fn fitted(
     frame: &Frame,
     (width, height): (f32, f32),
     device: f32,
+    corner: f32,
     selector: &'static str,
     painted: std::rc::Rc<std::cell::RefCell<super::frame_feedback::Frames>>,
 ) -> AnyElement {
@@ -132,7 +133,7 @@ fn fitted(
                             let result = window.paint_image(
                                 bounds,
                                 bounds,
-                                Corners::default(),
+                                Corners::all(px(corner)),
                                 image,
                                 at,
                                 false,
@@ -159,6 +160,7 @@ pub(crate) fn moving(
     width: f32,
     height: f32,
     device: f32,
+    corner: f32,
     painted: std::rc::Rc<std::cell::RefCell<super::frame_feedback::Frames>>,
 ) -> Option<AnyElement> {
     frame.animation.clone().and_then(|image| {
@@ -169,6 +171,7 @@ pub(crate) fn moving(
                 frame,
                 (width, height),
                 device,
+                corner,
                 "column-preview-animation",
                 painted,
             )

@@ -75,6 +75,7 @@ impl Shell {
                     let look = super::super::docs::Look {
                         theme: key.theme,
                         face: key.face.clone(),
+                        code: crate::presentation::Fonts::code(&key.face, cx),
                         muted: crate::list::Palette::inherited(&window.text_style(), key.theme)
                             .caption(false),
                         mark: super::super::mount::mark(&key.row),

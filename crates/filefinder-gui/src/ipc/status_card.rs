@@ -81,7 +81,7 @@ pub(super) fn read(shell: &Shell, cx: &App, line: &crate::g2::fb1::line::Message
         (
             "undo",
             control(
-                "z undoes",
+                "u undoes",
                 line.painted.get("undo"),
                 !line.drawn().undo.is_empty(),
             ),

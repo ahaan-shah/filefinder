@@ -44,7 +44,8 @@ impl Shell {
                         .left(px(muted))
                         .w(px(1.))
                         .h_full()
-                        .bg(palette.muted_frame),
+                        // Two cards part themselves; only the flat layout draws the line between them.
+                        .when(!geometry.carded(), |line| line.bg(palette.muted_frame)),
                 )
                 .children(accent.map(|offset| {
                     div()

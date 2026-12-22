@@ -74,6 +74,7 @@ pub fn run() -> i32 {
     let tb = Tables::load();
     let (tx, rx, inbox) = match super::inbox::open() { Ok(open) => open, Err(e) => { say(&mut out, &error_line(&e)); return 1 } };
     let mut st = State::new(super::dirsizeworker::Worker::new(tx.clone()));
+    st.size_cache = Some(super::dirsizecache::SizeCache::new());
     let (op_tx, op_rx) = channel::<OpMsg>();
     let mut ops = Ops::new_shared(op_tx.clone());
     let op_events = tx.clone();
@@ -131,6 +132,7 @@ pub fn run() -> i32 {
     st.nearby.close();
     st.contents.clear();
     st.dirsize_worker.cancel();
+    if let Some(cache) = &mut st.size_cache { cache.save(true); }
     drain(&mut out, &mut st, &mut ops, &mut flash, &rx, &pool, &cache);
     0
 }
@@ -418,11 +420,16 @@ fn handle_line(
             super::actions::request(line, Arc::clone(&tb.mime), ops.tx.clone())
         }
         Request::LocalSend {
+            via,
             op,
             peer,
+            name,
             paths,
             id,
         } => {
+            let Some(via) = super::share::Via::named(&via) else {
+                return Control::Continue;
+            };
             if op == "send" {
                 let job = ops.claim_id();
                 ops.jobs.submit(
@@ -430,6 +437,8 @@ fn handle_line(
                     job,
                     super::jobwork::Spec { kind: "send", label: "Sending", target: None },
                     super::jobwork::Work::Send {
+                        via,
+                        name: if name.is_empty() { peer.clone() } else { name },
                         peer,
                         paths,
                         request: id,
@@ -439,7 +448,7 @@ fn handle_line(
                     &ops.tx,
                 );
             } else {
-                super::localsend::request(op, peer, paths, id, ops.tx.clone());
+                super::share::look(via, id, ops.tx.clone());
             }
         }
         Request::TrashBrowse { line } => {

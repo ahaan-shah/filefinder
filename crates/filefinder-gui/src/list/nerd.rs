@@ -1,12 +1,18 @@
 //! yazi-style file icons: a Nerd Font glyph per folder or file type, tinted from the theme palette.
 use crate::palette::Theme;
 use crate::row::marks::Mark;
-use gpui::{font, point, App, Bounds, Hsla, Pixels, SharedString, TextAlign, TextRun, Window};
-use std::sync::OnceLock;
+use gpui::{
+    font, point, App, Bounds, FontId, Global, GlyphId, Hsla, Pixels, SharedString, Size, TextRun,
+    Window,
+};
+use std::{collections::HashMap, sync::OnceLock};
 
-/// The face the glyphs are drawn in; any Nerd Font patched family works.
-const FACES: [&str; 4] = [
+/// The face the glyphs are drawn in; any Nerd Font patched family works. The proportional faces come first, since
+/// their widths are the glyphs' own and centre true, where a terminal face spills past its one-cell width.
+const FACES: [&str; 6] = [
     "Symbols Nerd Font",
+    "JetBrainsMono Nerd Font Propo",
+    "Hack Nerd Font Propo",
     "JetBrainsMono Nerd Font",
     "JetBrainsMono NF",
     "Hack Nerd Font",
@@ -133,15 +139,28 @@ pub fn icon(name: &str, dir: bool, mark: Mark) -> (char, Tint) {
     if mark == Mark::Symlink {
         return ('\u{f481}', Tint::Cyan);
     }
-    let lower = name.to_ascii_lowercase();
-    match lower.as_str() {
-        "makefile" | "justfile" => return ('\u{e779}', Tint::Dim),
-        "dockerfile" => return ('\u{f308}', Tint::Blue),
-        "license" | "licence" | "copying" => return ('\u{f0219}', Tint::Yellow),
-        "readme" | "readme.md" => return ('\u{f00ba}', Tint::Yellow),
-        _ => {}
+    // Drawn for every row of every frame, so nothing here may allocate.
+    let named = |names: &[&str]| names.iter().any(|known| name.eq_ignore_ascii_case(known));
+    if named(&["makefile", "justfile"]) {
+        return ('\u{e779}', Tint::Dim);
     }
-    if let Some(found) = lower.rsplit_once('.').and_then(|(_, ext)| by_extension(ext)) {
+    if named(&["dockerfile"]) {
+        return ('\u{f308}', Tint::Blue);
+    }
+    if named(&["license", "licence", "copying"]) {
+        return ('\u{f0219}', Tint::Yellow);
+    }
+    if named(&["readme", "readme.md"]) {
+        return ('\u{f00ba}', Tint::Yellow);
+    }
+    let mut lower = [0; 12];
+    let found = name.rsplit_once('.').and_then(|(_, ext)| {
+        let held = lower.get_mut(..ext.len())?;
+        held.copy_from_slice(ext.as_bytes());
+        held.make_ascii_lowercase();
+        by_extension(std::str::from_utf8(held).ok()?)
+    });
+    if let Some(found) = found {
         return found;
     }
     match mark {
@@ -159,6 +178,57 @@ pub fn icon(name: &str, dir: bool, mark: Mark) -> (char, Tint) {
     }
 }
 
+/// One icon as the text system shaped it, at the size that fits its slot.
+#[derive(Clone, Copy)]
+struct Shaped {
+    font: FontId,
+    glyph: GlyphId,
+    size: Pixels,
+    width: Pixels,
+    ascent: Pixels,
+    descent: Pixels,
+}
+
+/// Every icon drawn so far, so a frame of rows shapes nothing. A zoom adds sizes; past the cap it starts again.
+#[derive(Default)]
+struct Icons(HashMap<(&'static str, char, u32, u32), Option<Shaped>>);
+
+impl Global for Icons {}
+
+const HELD_ICONS: usize = 1024;
+
+fn shape(face: &'static str, glyph: char, slot: Size<Pixels>, window: &Window) -> Option<Shaped> {
+    let text: SharedString = glyph.to_string().into();
+    let run = TextRun {
+        len: text.len(),
+        font: font(face),
+        color: Hsla::default(),
+        background_color: None,
+        underline: None,
+        strikethrough: None,
+    };
+    let at = |size: Pixels| {
+        let line = window
+            .text_system()
+            .shape_line(text.clone(), size, &[run.clone()], None);
+        let part = line.runs.first()?;
+        Some(Shaped {
+            font: part.font_id,
+            glyph: part.glyphs.first()?.id,
+            size,
+            width: line.width,
+            ascent: line.ascent,
+            descent: line.descent,
+        })
+    };
+    let shaped = at(slot.height)?;
+    // A wide glyph shrinks to the slot rather than spilling into the name.
+    if shaped.width > slot.width && shaped.width > gpui::px(0.) {
+        return at(shaped.size * (slot.width / shaped.width));
+    }
+    Some(shaped)
+}
+
 /// Draws one glyph centred in `slot`.
 pub fn paint(
     face: &'static str,
@@ -168,31 +238,49 @@ pub fn paint(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let size = slot.size.height;
-    let text: SharedString = glyph.to_string().into();
-    let run = TextRun {
-        len: text.len(),
-        font: font(face),
-        color,
-        background_color: None,
-        underline: None,
-        strikethrough: None,
-    };
-    let mut line = window.text_system().shape_line(text.clone(), size, &[run.clone()], None);
-    let mut size = size;
-    // A wide glyph shrinks to the slot rather than spilling into the name.
-    if line.width > slot.size.width && line.width > gpui::px(0.) {
-        size = size * (slot.size.width / line.width);
-        line = window.text_system().shape_line(text, size, &[run], None);
-    }
-    let x = slot.origin.x + (slot.size.width - line.width) / 2.;
-    let y = slot.origin.y + (slot.size.height - size) / 2.;
-    let _ = line.paint(
-        point(window.pixel_snap(x), window.pixel_snap(y)),
-        size,
-        TextAlign::Left,
-        None,
-        window,
-        cx,
+    let key = (
+        face,
+        glyph,
+        f32::from(slot.size.width).to_bits(),
+        f32::from(slot.size.height).to_bits(),
     );
+    let held = cx.default_global::<Icons>().0.get(&key).copied();
+    let shaped = held.unwrap_or_else(|| {
+        let shaped = shape(face, glyph, slot.size, window);
+        let icons = &mut cx.default_global::<Icons>().0;
+        if icons.len() >= HELD_ICONS {
+            icons.clear();
+        }
+        icons.insert(key, shaped);
+        shaped
+    });
+    let Some(icon) = shaped else {
+        return;
+    };
+    let x = slot.origin.x + (slot.size.width - icon.width) / 2.;
+    let y = slot.origin.y + (slot.size.height - icon.size) / 2.;
+    let baseline = window.pixel_snap(y) + (icon.size - icon.ascent - icon.descent) / 2. + icon.ascent;
+    let _ = window.paint_glyph(
+        point(window.pixel_snap(x), baseline),
+        icon.font,
+        icon.glyph,
+        icon.size,
+        color,
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_picks_its_icon_whatever_its_case() {
+        let file = |name| icon(name, false, Mark::File).0;
+        assert_eq!(file("README.md"), file("readme"));
+        assert_eq!(file("a.RS"), file("b.rs"));
+        assert_eq!(file("NOTES.Markdown"), '\u{e73e}');
+        assert_eq!(file("x.averylongextension"), '\u{f15b}');
+        assert_eq!(file("naïve.é"), '\u{f15b}');
+        assert_eq!(icon("Music", true, Mark::Folder).0, '\u{f1359}');
+    }
 }

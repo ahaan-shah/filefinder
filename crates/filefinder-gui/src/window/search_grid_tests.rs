@@ -77,10 +77,10 @@ fn ey20_names_search_keeps_grid_tiles_under_the_strip(cx: &mut TestAppContext) {
     });
     frame(cx, handle);
     let (rest_height, rest_top) = grid_box(cx, handle);
-    for (name, text) in [("f", "f"), ("a", "a")] {
+    for (name, text) in [("/", "/"), ("a", "a")] {
         key(cx, handle, name, Some(text));
     }
-    assert_eq!(view(cx, handle), (View::Grid, true), "f keeps Grid");
+    assert_eq!(view(cx, handle), (View::Grid, true), "/ keeps Grid");
     let generation = edit(cx, handle, |shell, _, _| {
         let session = &shell.panes[0].as_ref().unwrap().search.owner.session;
         assert_eq!(
@@ -124,7 +124,7 @@ fn ey20_contents_from_grid_draws_list_blocks_and_returns_to_grid(cx: &mut TestAp
         shell.set_view(View::Grid, window, cx)
     });
     frame(cx, handle);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     assert_eq!(view(cx, handle), (View::Grid, true));
     control_key(cx, handle, "g");
     assert_eq!(

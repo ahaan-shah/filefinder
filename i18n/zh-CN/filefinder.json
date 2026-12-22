@@ -1356,7 +1356,6 @@
   "send.providers.empty": "没有可发送的内容。",
   "send.providers.finished": "LocalSend 已完成传输。",
   "send.providers.menu_stale": "该菜单已过期。请重新打开。",
-  "send.providers.no_cli": "localsend-cli 已不再安装。",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "正在通过 LocalSend 将 %1 发送到 %2",
   "send.providers.share_ask_failed": "无法向 Dropbox 请求共享链接。",

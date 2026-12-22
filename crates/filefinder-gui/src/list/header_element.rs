@@ -128,16 +128,29 @@ impl Element for HeaderElement {
         };
         let left = bounds.origin.x;
         let top = bounds.origin.y;
-        window.paint_quad(fill(bounds, palette.foreground.opacity(NORMAL)));
-        let rule = Bounds::new(
-            point(left, top + bounds.size.height - px(metrics.hairline)),
-            size(bounds.size.width, px(metrics.hairline)),
-        );
-        window.paint_quad(fill(rule, palette.foreground.opacity(HAIRLINE)));
+        // On a card the titles are quiet text; only the flat layout needs a band and a rule to part them from the rows.
+        let carded = cx
+            .try_global::<Theme>()
+            .is_some_and(|theme| theme.ground.is_some());
+        if !carded {
+            window.paint_quad(fill(bounds, palette.foreground.opacity(NORMAL)));
+            let rule = Bounds::new(
+                point(left, top + bounds.size.height - px(metrics.hairline)),
+                size(bounds.size.width, px(metrics.hairline)),
+            );
+            window.paint_quad(fill(rule, palette.foreground.opacity(HAIRLINE)));
+        }
         // The board's padding sits above the titles, so their line box is the header less that padding.
         let text_top = top + px(metrics.header_top);
         let text_height = metrics.header - metrics.header_top;
         let dual = state.view.dual;
+        // Every title shares the shallowest line's extents, so the one carrying the sort arrow keeps their baseline.
+        let extents = std::iter::once(&titles.name)
+            .chain(&titles.columns)
+            .map(|title| title.run.line())
+            .map(|line| (line.ascent, line.descent))
+            .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1)))
+            .unwrap_or_default();
         window.paint_layer(bounds, |window| {
             for column in words::CELLS {
                 let Some(cell) = HeaderState::title_cell(&layout, &metrics, column, dual) else {
@@ -155,11 +168,12 @@ impl Element for HeaderElement {
                     size(px(cell.width), bounds.size.height),
                 );
                 window.with_content_mask(Some(ContentMask { bounds: mask }), |window| {
-                    paint_line(
+                    paint_line_on(
                         run,
                         x,
                         text_top,
                         text_height,
+                        extents,
                         crate::window::glass::producers::text_ink(palette.metadata, window, cx),
                         window,
                     );

@@ -1,4 +1,4 @@
-use super::tests::{amd_box, LAVAPIPE, NVIDIA};
+use super::tests::{absent_vendor_manifests, amd_box, NVIDIA};
 use super::*;
 use crate::backend::fifotest::{mkfifo, within};
 use crate::backend::testdir::TestDir;
@@ -11,10 +11,10 @@ fn a_name_shared_with_a_kept_driver_is_never_disabled() {
     let t = TestDir::new("icdexclude-shared");
     let (pci, drm, icd) = amd_box(&t);
     let user = t.dir("user");
-    std::fs::write(user.join("NVIDIA_ICD.json"), LAVAPIPE).unwrap();
+    std::fs::write(user.join("NVIDIA_ICD.json"), "{\"ICD\":{\"library_path\":\"libvulkan_virtio.so\"}}\n").unwrap();
     std::fs::create_dir(user.join("intel_icd.x86_64.json")).unwrap();
-    // Only the hasvk manifest has no kept namesake here, so only it is disabled.
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd, user]), vec!["intel_hasvk_icd.x86_64.json"]);
+    // The hasvk and CPU manifests have no kept namesake here, so only they are disabled.
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd, user]), vec!["intel_hasvk_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 // The loader reads ICD.library_path as C strings, so a library_path elsewhere names nothing and a NUL keeps the driver.
@@ -49,7 +49,7 @@ fn an_unfamiliar_library_is_kept_whatever_vendor_its_name_mentions() {
     let user = t.dir("user");
     std::fs::write(user.join("emu_icd.json"), "{\"ICD\":{\"library_path\":\"libvulkan_intel-emulation.so\"}}\n").unwrap();
     std::fs::write(user.join("nvidia_icd.json"), "{\"ICD\":{\"library_path\":\"/opt/wrap/libGLX_nvidia-wrapper.so.0\"}}\n").unwrap();
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd, user]), vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json"]);
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &[icd, user]), vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn a_fifo_named_like_a_manifest_neither_holds_the_launch_nor_loses_its_name() {
     let pipes = t.dir("pipes");
     mkfifo(&pipes.join("nvidia_icd.json"));
     let names = within("a fifo named like a manifest", move || absent_vendor_manifests(&pci, &drm, &[icd, pipes]));
-    assert_eq!(names, vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json"]);
+    assert_eq!(names, vec!["intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 // One packaged driver reached through a symlink in /etc and a case variant in the config home is still one absent driver.
@@ -82,7 +82,7 @@ fn one_absent_driver_seen_through_a_symlink_and_a_case_variant_is_disabled_once(
     let (etc, user) = (t.dir("etc"), t.dir("user"));
     std::os::unix::fs::symlink(icd.join("nvidia_icd.json"), etc.join("nvidia_icd.json")).unwrap();
     std::fs::write(user.join("NVIDIA_ICD.json"), NVIDIA).unwrap();
-    assert_eq!(absent_vendor_manifests(&pci, &drm, &[user, etc, icd]), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json"]);
+    assert_eq!(absent_vendor_manifests(&pci, &drm, &[user, etc, icd]), vec!["nvidia_icd.json", "intel_hasvk_icd.x86_64.json", "intel_icd.x86_64.json", "lvp_icd.x86_64.json"]);
 }
 
 #[test]

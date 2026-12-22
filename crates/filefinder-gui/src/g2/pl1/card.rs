@@ -45,7 +45,7 @@ impl CardText {
         Self {
             language: catalog.language().into(),
             title: say(catalog, &title(&card.label)),
-            esc: "esc".into(),
+            esc: "Esc".into(),
             subtitle: say(catalog, &subtitle(&card.label, &size, &card.crypto)),
             label: heading_for(&catalog.tr("device.unlock.passphrase"), catalog.language()),
             note: card

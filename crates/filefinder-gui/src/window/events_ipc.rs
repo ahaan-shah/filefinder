@@ -122,7 +122,9 @@ impl Shell {
                     visible: host.drawn_view == Some(crate::window::startup::View::Columns),
                     cx,
                 };
-                let preview_active = host.drawn_view == Some(crate::window::startup::View::Columns)
+                let carded = self.view != crate::window::startup::View::Columns
+                    && host.preview.as_ref().is_some_and(|view| view.read(cx).visible);
+                let preview_active = carded || host.drawn_view == Some(crate::window::startup::View::Columns)
                     && host.columns.as_ref().is_some_and(|columns| {
                         columns.preview_hosted
                             && columns

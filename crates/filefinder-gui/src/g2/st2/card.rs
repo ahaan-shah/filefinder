@@ -44,7 +44,7 @@ impl PluginsPane {
                     .rounded(px(self.radius))
                     .child(Field::mount(pane, &self.input_typeface, true));
                 let label = tracked(
-                    &i18n.tr("plugins.add.field").to_uppercase(),
+                    &i18n.tr("plugins.add.field"),
                     m::FIELD_TRACKING,
                 )
                 .text_size(px(m::CAPTION))

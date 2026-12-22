@@ -8,7 +8,13 @@ use gpui::{div, img, prelude::*, px, RenderImage};
 use std::sync::Arc;
 
 /// The poster or still fits inside the border; vectors fill the room and rasters keep their pixel limit.
-pub(super) fn fitted(frame: &Frame, width: f32, height: f32, device: f32) -> Option<gpui::Div> {
+pub(super) fn fitted(
+    frame: &Frame,
+    width: f32,
+    height: f32,
+    device: f32,
+    corner: f32,
+) -> Option<gpui::Div> {
     frame.image.clone().map(|image| {
         let size = image.size(0);
         let (logical_w, logical_h) = drawn(
@@ -29,6 +35,7 @@ pub(super) fn fitted(frame: &Frame, width: f32, height: f32, device: f32) -> Opt
                     .debug_selector(|| "column-preview-image".into())
                     .w(px(logical_w))
                     .h(px(logical_h))
+                    .rounded(px(corner))
                     .object_fit(gpui::ObjectFit::Fill),
             )
     })

@@ -83,20 +83,12 @@ pub fn tag_mark(theme: &TagTheme, name: &str, ground: Ground) -> TagMark {
     }
 }
 
-/// Section titles keep Omarchy's OEM capitals in the language's own rules, none in a caseless language, so a plugin title reads like a built-in one; an empty title draws no heading.
+/// Section titles read in the catalog's own sentence case, a plugin's as it wrote them; an empty title draws no heading.
 pub fn heading_text(catalog: &I18n, heading: &Heading) -> SharedString {
-    let language = catalog.language();
-    let upper = |text: &str| {
-        if crate::g2::fb1::caption::caseless(language) {
-            text.to_owned()
-        } else {
-            filefinder::ui_logic_st1::caps::heading(text, language)
-        }
-    };
     match heading {
         Heading::None => SharedString::default(),
-        Heading::Key(key) => upper(&catalog.tr(key)).into(),
-        Heading::Plugin(title) => upper(title).into(),
+        Heading::Key(key) => catalog.tr(key).into(),
+        Heading::Plugin(title) => title.clone().into(),
     }
 }
 

@@ -5,7 +5,7 @@ use crate::window::u07_tests::{press, read};
 #[gpui::test]
 fn pb_network_2_nfs_note_draws_the_board_sentences(cx: &mut TestAppContext) {
     let (shell, cx, _) = open(Rc::new(Recorder::default()), cx);
-    cx.simulate_keystrokes("a");
+    cx.simulate_keystrokes("shift-n");
     frame(cx);
     let chip = read(&shell, cx, "networkChipCentre", &["NFS"]);
     assert!(!chip.is_empty(), "the add key opens the network card");
@@ -20,7 +20,7 @@ fn pb_network_2_nfs_note_draws_the_board_sentences(cx: &mut TestAppContext) {
 #[gpui::test]
 fn pb_network_2_tls_label_keeps_the_shipped_sentence(cx: &mut TestAppContext) {
     let (shell, cx, _) = open(Rc::new(Recorder::default()), cx);
-    cx.simulate_keystrokes("a");
+    cx.simulate_keystrokes("shift-n");
     frame(cx);
     let chip = read(&shell, cx, "networkChipCentre", &["FTPS"]);
     press(cx, &chip, 1);

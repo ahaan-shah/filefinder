@@ -16,9 +16,57 @@ use crate::row::{
 };
 /// How far a row's highlight sits in from the pane's sides, and how round it is.
 pub(crate) const ROW_INSET: f32 = 6.;
-pub(crate) const ROW_RADIUS: f32 = 8.;
-/// Vertical breathing room inside each row, so a plate clears the column header and its neighbours.
-pub(crate) const ROW_INSET_Y: f32 = 3.;
+/// Vertical breathing room inside each row, so a pill clears the column header and its neighbours.
+pub(crate) const ROW_INSET_Y: f32 = 1.;
+/// A grown rename row keeps the pill's corner rather than turning into a lozenge.
+const ROW_RADIUS_MAX: f32 = 16.;
+
+/// The pill a row's highlight draws: inset from the row's box, its ends fully round.
+pub(crate) fn paint_pill(row: Bounds<Pixels>, wash: Hsla, window: &mut Window) {
+    let plate = Bounds::new(
+        point(row.origin.x + px(ROW_INSET), row.origin.y + px(ROW_INSET_Y)),
+        size(
+            (row.size.width - px(2. * ROW_INSET)).max(px(0.)),
+            (row.size.height - px(2. * ROW_INSET_Y)).max(px(0.)),
+        ),
+    );
+    let radius = (plate.size.height / 2.).min(px(ROW_RADIUS_MAX));
+    window.paint_quad(fill(plate, wash).corner_radii(radius));
+}
+
+/// The cursor's and the pointer's highlights, each one pill that glides from row to row.
+#[derive(Default)]
+pub(crate) struct Lights {
+    listing: usize,
+    cursor: crate::glide::Glide,
+    hover: crate::glide::Glide,
+}
+
+impl Lights {
+    /// The pill's top inside the listing this frame; a jump of more than a screen lands at once.
+    fn place(
+        glide: &mut crate::glide::Glide,
+        top: Option<f32>,
+        reach: f32,
+        still: bool,
+        window: &mut Window,
+        cx: &App,
+    ) -> Option<f32> {
+        let Some(top) = top else {
+            glide.clear();
+            return None;
+        };
+        let now = cx.background_executor().now();
+        let ms = crate::glide::HIGHLIGHT_MS;
+        let far = (glide.at(now, ms).0 - top).abs() > reach;
+        glide.aim(top, now, ms, still || far);
+        let (at, moving) = glide.at(now, ms);
+        if moving {
+            window.request_animation_frame();
+        }
+        Some(at)
+    }
+}
 
 use gpui::{
     fill, point, px, relative, size, App, Bounds, ContentMask, Element, ElementId, GlobalElementId,
@@ -116,7 +164,20 @@ pub(super) fn paint_line(
     window: &mut Window,
 ) {
     let line = run.line();
-    let baseline = top + (px(height) - line.ascent - line.descent) / 2. + line.ascent;
+    paint_line_on(run, x, top, height, (line.ascent, line.descent), color, window);
+}
+
+/// The same line on another's extents: a fallback glyph, such as the sort arrow, grows its own line and would lift its words.
+pub(super) fn paint_line_on(
+    run: &GlyphRun,
+    x: Pixels,
+    top: Pixels,
+    height: f32,
+    (ascent, descent): (Pixels, Pixels),
+    color: Hsla,
+    window: &mut Window,
+) {
+    let baseline = top + (px(height) - ascent - descent) / 2. + ascent;
     let scale = window.scale_factor();
     let baseline = px((f32::from(baseline) * scale).floor() / scale);
     #[cfg(test)]
@@ -406,6 +467,55 @@ impl Element for ListElement {
                 bounds: state.drawn.mask,
             }),
             |window| {
+                // The two moving pills sit under every other wash; a card layout alone animates them.
+                let still = theme.ground.is_none() || cx.reduce_motion();
+                let mut lights = state.lights.borrow_mut();
+                if lights.listing != state.drawn.listing {
+                    *lights = Lights {
+                        listing: state.drawn.listing,
+                        ..Lights::default()
+                    };
+                }
+                let lit = |wanted: &dyn Fn(super::RowState) -> bool| {
+                    state
+                        .visible
+                        .iter()
+                        .find(|shown| wanted(shown.state))
+                        .map(|shown| (grow.top(shown.view, row), grow.height(shown.view, row)))
+                };
+                let hovered = lit(&|s| s.hovered && !s.cursor && !s.selected && !s.drop_target);
+                let cursor = lit(&|s| s.cursor && !s.drop_target);
+                let reach = f32::from(bounds.size.height);
+                let hover_ink = palette.foreground.opacity(HOVER);
+                let cursor_ink = if focused {
+                    palette.accent.opacity(crate::list::SELECT_WASH)
+                } else {
+                    palette.foreground.opacity(GREY_CURSOR)
+                };
+                let Lights {
+                    cursor: cursor_glide,
+                    hover: hover_glide,
+                    ..
+                } = &mut *lights;
+                for (glide, target, ink) in [
+                    (hover_glide, hovered, hover_ink),
+                    (cursor_glide, cursor, cursor_ink),
+                ] {
+                    let top = target.map(|(top, _)| top);
+                    let Some(at) = Lights::place(glide, top, reach, still, window, cx) else {
+                        continue;
+                    };
+                    let height = target.map_or(row, |(_, height)| height);
+                    paint_pill(
+                        Bounds::new(
+                            point(left, bounds.origin.y + px(at - self.scroll_y)),
+                            size(bounds.size.width, px(height)),
+                        ),
+                        ink,
+                        window,
+                    );
+                }
+                drop(lights);
                 for shown in &state.visible {
                     let top = top_of(shown.view);
                     let height = px(grow.height(shown.view, row));
@@ -416,11 +526,7 @@ impl Element for ListElement {
                     let wash = if s.drop_target {
                         Some(palette.accent.opacity(CURSOR_WASH))
                     } else if s.cursor {
-                        Some(if focused {
-                            palette.accent.opacity(crate::list::SELECT_WASH)
-                        } else {
-                            palette.foreground.opacity(GREY_CURSOR)
-                        })
+                        None
                     } else if s.selected {
                         Some(if self.states.other_pane && !focused {
                             palette.foreground.opacity(GREY_CURSOR)
@@ -429,23 +535,12 @@ impl Element for ListElement {
                         } else {
                             palette.foreground.opacity(GREY_CURSOR)
                         })
-                    } else if s.hovered {
-                        Some(palette.foreground.opacity(HOVER))
                     } else {
                         None
                     };
-                    // A rounded plate inset from both sides, as Magpie and Spotsie draw a selected row.
                     if let Some(wash) = wash {
-                        let plate = Bounds::new(
-                            point(left + px(ROW_INSET), top + px(ROW_INSET_Y)),
-                            size(
-                                (bounds.size.width - px(2. * ROW_INSET)).max(px(0.)),
-                                (height - px(2. * ROW_INSET_Y)).max(px(0.)),
-                            ),
-                        );
-                        window.paint_quad(fill(plate, wash).corner_radii(px(ROW_RADIUS)));
+                        paint_pill(ground, wash, window);
                     }
-                    let _ = ground;
                     let Some(prepared) = &shown.prepared else {
                         window.paint_quad(fill(
                             loading_bar(left, top, &metrics, row_width, caption),

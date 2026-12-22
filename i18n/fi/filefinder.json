@@ -1815,7 +1815,6 @@
   "send.providers.empty": "Ei mitään lähetettävää.",
   "send.providers.finished": "LocalSend sai siirron valmiiksi.",
   "send.providers.menu_stale": "Valikko on vanhentunut. Avaa se uudelleen.",
-  "send.providers.no_cli": "localsend-cli ei ole enää asennettu.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Lähetetään %1 kohteeseen %2 LocalSendillä",
   "send.providers.share_ask_failed": "Dropboxilta ei voitu pyytää jakolinkkiä.",

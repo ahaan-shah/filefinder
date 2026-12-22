@@ -149,7 +149,7 @@ fn ey477_held_completion_keeps_cancel_and_undo_tracks_the_journal(cx: &mut TestA
         .unwrap()
         .as_str()
         .unwrap()
-        .contains("z undoes"));
+        .contains("u undoes"));
     cx.executor().advance_clock(Duration::from_millis(
         filefinder::ui_logic_fb1::messages::MESSAGE_MS + crate::pane::swap::HOLD_MS,
     ));
@@ -329,7 +329,7 @@ fn ey477_partial_failure_preserves_the_existing_undo_receipt(cx: &mut TestAppCon
             .unwrap()
             .as_str()
             .unwrap()
-            .ends_with("z undoes"),
+            .ends_with("u undoes"),
         "a partial transfer still journals its successful writes for generic Undo"
     );
 }

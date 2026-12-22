@@ -175,7 +175,7 @@ fn mounted_search_key_sends_to_existing_backend_and_exposes_actual_query(cx: &mu
         ],
         "the size planner and footer each ask once before search; actual startup lines: {startup:?}",
     );
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     let opened =
         read().expect("the search key must enqueue searchopen after the checked startup prefix");
     assert_eq!(
@@ -206,7 +206,7 @@ fn mounted_ctrl_g_turns_the_strip_to_contents_and_sends_only_contents_requests(
     let (handle, mut read) = open(cx);
     frame(cx, handle);
     let _startup = [read(), read(), read()];
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     let opened = read().expect("the search key must enqueue searchopen");
     assert_eq!(
         filefinder::json::field_str(&opened, "c").as_deref(),
@@ -249,7 +249,7 @@ fn mounted_ctrl_g_turns_the_strip_to_contents_and_sends_only_contents_requests(
 #[gpui::test]
 fn mounted_transport_accepts_only_current_search_generation(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     key(cx, handle, "a", Some("a"));
     key(cx, handle, "b", Some("b"));
     answer(cx, handle, 0, 2, Some("Docs/ab.txt"));
@@ -303,7 +303,7 @@ fn mounted_search_replies_do_not_cross_panes(cx: &mut TestAppContext) {
 #[gpui::test]
 fn mounted_escape_publishes_leaving_and_failure_closes_the_same_owner(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     key(cx, handle, "x", Some("x"));
     answer(cx, handle, 0, 1, Some("x.txt"));
     key(cx, handle, "escape", None);
@@ -334,7 +334,7 @@ fn mounted_escape_publishes_leaving_and_failure_closes_the_same_owner(cx: &mut T
 #[gpui::test]
 fn mounted_back_while_walking_arms_one_held_relist(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     key(cx, handle, "x", Some("x"));
     edit(cx, handle, |shell, window, cx| {
         assert!(
@@ -360,7 +360,7 @@ fn mounted_back_while_walking_arms_one_held_relist(cx: &mut TestAppContext) {
 #[gpui::test]
 fn mounted_old_held_rows_never_stamp_the_new_query(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     key(cx, handle, "a", Some("a"));
     answer(cx, handle, 0, 1, Some("a.txt"));
     frame(cx, handle);
@@ -411,7 +411,7 @@ fn mounted_search_uses_header_slot_and_keeps_columns(cx: &mut TestAppContext) {
 #[gpui::test]
 fn mounted_empty_answer_keeps_query_case_and_does_not_stamp_a_result(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     for character in ["M", "i", "X", "e", "D"] {
         key(cx, handle, character, Some(character));
     }
@@ -440,7 +440,7 @@ fn mounted_empty_answer_keeps_query_case_and_does_not_stamp_a_result(cx: &mut Te
 #[gpui::test]
 fn mounted_search_does_not_take_another_editors_keyboard(cx: &mut TestAppContext) {
     let (handle, _read) = open(cx);
-    key(cx, handle, "f", Some("f"));
+    key(cx, handle, "/", Some("/"));
     edit(cx, handle, |shell, window, cx| {
         let editor = cx.focus_handle();
         window.focus(&editor, cx);

@@ -63,6 +63,7 @@ pub fn walk_until(path: &Path, deadline: Instant) -> DirSize {
     walk_display(path, &|| Instant::now() >= deadline, &super::iomount::mount_body())
 }
 
+#[cfg(test)]
 pub fn walk_cancellable(path: &Path, deadline: Instant, cancelled: &impl Fn() -> bool) -> DirSize {
     if cancelled() { return DirSize { bytes: 0, partial: true }; }
     walk_display(path, &|| cancelled() || Instant::now() >= deadline, &super::iomount::mount_body())
@@ -70,21 +71,19 @@ pub fn walk_cancellable(path: &Path, deadline: Instant, cancelled: &impl Fn() ->
 
 // A row can itself be a remote mount under a local pane; the walk's device boundary cannot protect its starting folder.
 fn walk_display(path: &Path, stop: &dyn Fn() -> bool, mounts: &str) -> DirSize {
+    remote_size(path, mounts).unwrap_or_else(|| walk_while(path, stop))
+}
+
+// A folder on a network or device filesystem is never walked: it answers its own entry's size as a floor.
+pub(super) fn remote_size(path: &Path, mounts: &str) -> Option<DirSize> {
     let network = |kind: String| super::netfs::is_network_fstype(&kind);
     let entry = path.symlink_metadata().ok();
     let remote = super::extclass::gvfs_class(path).is_some_and(refuses_folder_sizes)
         || super::mountinfo::mount_type_in(path, mounts).is_some_and(network)
-        // A pane reached through a symlink never spells the mount point, so the row's own device names its mount too.
         || entry.as_ref().and_then(|meta| super::mountinfo::fstype_for_dev(meta.dev(), mounts)).is_some_and(network);
-    if remote {
-        return DirSize { bytes: entry.map(|meta| meta.size()).unwrap_or(0), partial: true };
-    }
-    walk_while(path, stop)
+    remote.then(|| DirSize { bytes: entry.map(|meta| meta.size()).unwrap_or(0), partial: true })
 }
 
-// Issue F1e: a copy's walk answers to the copy and not to a clock. The listing needs a floor inside
-// two seconds; the transfer needs the whole total, however long the tree takes, or it draws no
-// estimate at all, so the stop it is given is its own cancel rather than a deadline.
 pub fn walk_while(path: &Path, stop: &dyn Fn() -> bool) -> DirSize {
     walk_while_with(path, stop, None)
 }

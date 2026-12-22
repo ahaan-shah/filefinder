@@ -185,9 +185,9 @@ fn u04_folder_size_requests_settle_on_visible_directories_and_cancel_stale_answe
         .unwrap();
     frame(&mut cx, handle);
     assert_eq!(ask(&mut cx, handle, "rowSizeText", &["0"]), "\u{b7}");
-    advance(&mut cx, 70);
+    advance(&mut cx, 40);
     quiet(&mut cx, handle);
-    advance(&mut cx, 49);
+    advance(&mut cx, 19);
     quiet(&mut cx, handle);
     advance(&mut cx, 1);
     assert_eq!(

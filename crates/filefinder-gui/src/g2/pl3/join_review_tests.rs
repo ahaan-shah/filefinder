@@ -8,6 +8,7 @@ fn u32_an_unbound_modified_key_ends_the_delete_arm() {
     let mut cx = real_cx();
     let window = root(&mut cx);
     opened(&mut cx, window);
+    super::join_tests::two_press_preset(&mut cx, window);
     cx.simulate_keystrokes(window.into(), "d");
     assert!(!call(&mut cx, window, "lastMessage", &[]).is_empty());
     cx.simulate_keystrokes(window.into(), "ctrl-alt-9");
@@ -227,6 +228,7 @@ fn u32_external_confirmation_takeover_ends_the_previous_cards_session() {
 fn u32_closing_trash_reveals_the_listings_message_without_leaking_its_arm_prompt() {
     let mut cx = real_cx();
     let window = root(&mut cx);
+    super::join_tests::two_press_preset(&mut cx, window);
     shell(&mut cx, window, |shell, _, _| {
         shell.panes[0].as_mut().unwrap().status = "listing status".into();
     });
@@ -278,6 +280,7 @@ fn u32_the_confirmation_state_carries_what_the_card_draws() {
     let mut cx = real_cx();
     let window = root(&mut cx);
     opened(&mut cx, window);
+    super::join_tests::two_press_preset(&mut cx, window);
     cx.simulate_keystrokes(window.into(), "d d");
     answer(
         &mut cx,

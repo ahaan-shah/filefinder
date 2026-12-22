@@ -118,29 +118,29 @@ fn assert_tracked(
 }
 
 #[gpui::test]
-fn permissions_octal_label_uses_tracked_caption_at_board_spacing(cx: &mut TestAppContext) {
+fn permissions_octal_label_is_a_plain_sentence_case_caption(cx: &mut TestAppContext) {
     for body in [14., 16.] {
-        assert_tracked(cx, Site::Field.card(), body, &["OCTAL"], 1.2);
+        assert_tracked(cx, Site::Field.card(), body, &["Octal"], 0.);
     }
 }
 
 #[gpui::test]
-fn permissions_grid_heads_use_tracked_caption_at_board_spacing(cx: &mut TestAppContext) {
+fn permissions_grid_heads_are_plain_sentence_case_captions(cx: &mut TestAppContext) {
     for body in [14., 16.] {
         assert_tracked(
             cx,
             Site::Grid.card(),
             body,
-            &["READ", "WRITE", "EXECUTE"],
-            1.2,
+            &["Read", "Write", "Execute"],
+            0.,
         );
     }
 }
 
 #[gpui::test]
-fn permissions_section_head_uses_tracked_caption_at_board_spacing(cx: &mut TestAppContext) {
+fn permissions_section_head_is_a_plain_sentence_case_caption(cx: &mut TestAppContext) {
     for body in [14., 16.] {
-        assert_tracked(cx, Site::Section.card(), body, &["WILL CHANGE"], 1.2);
+        assert_tracked(cx, Site::Section.card(), body, &["Will change"], 0.);
     }
 }
 
@@ -150,7 +150,7 @@ fn permissions_captions_follow_the_catalog_language(cx: &mut TestAppContext) {
         for (language, text, expected, tracking) in [
             ("ja-JP", "読み取り", "読み取り", 0.),
             ("ar", "قراءة", "قراءة", 0.),
-            ("tr", "izin", "İZİN", 1.2),
+            ("tr", "izin", "izin", 0.),
         ] {
             let mut card = site.card();
             card.language = language.into();
@@ -195,7 +195,7 @@ fn turkish_captions_take_the_dotted_capital() {
 }
 
 #[gpui::test]
-fn bulk_rename_field_and_name_labels_share_the_board_caption_tracking(cx: &mut TestAppContext) {
+fn bulk_rename_field_and_name_labels_are_plain_sentence_case_captions(cx: &mut TestAppContext) {
     let bulk = crate::g2::op3::bulkrename::BulkRename::open(vec![
         "/fx/b/alpha.txt".into(),
         "/fx/b/beta.md".into(),
@@ -204,8 +204,8 @@ fn bulk_rename_field_and_name_labels_share_the_board_caption_tracking(cx: &mut T
         cx,
         bulk.card(&english()),
         14.,
-        &["FIND", "REPLACE", "OLD NAMES", "NEW NAMES"],
-        1.2,
+        &["Find", "Replace", "Old names", "New names"],
+        0.,
     );
 }
 

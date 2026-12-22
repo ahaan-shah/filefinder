@@ -1704,7 +1704,6 @@
   "send.providers.empty": "送信する項目がありません。",
   "send.providers.finished": "LocalSend が転送を完了しました。",
   "send.providers.menu_stale": "そのメニューは古くなっています。開き直してください。",
-  "send.providers.no_cli": "localsend-cli はインストールされていません。",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend で %1 を %2 に送信中",
   "send.providers.share_ask_failed": "Dropbox に共有リンクを要求できませんでした。",

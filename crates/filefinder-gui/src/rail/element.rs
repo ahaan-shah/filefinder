@@ -223,7 +223,8 @@ impl Element for RailElement {
                             size(px(metrics.dot), px(metrics.dot)),
                         ),
                         colour,
-                    ));
+                    )
+                    .corner_radii(px(metrics.dot / 2.)));
                 }
             }
             // Sidebar.qml's reorder bar: Theme.accentEdge hairlines over the boundary, one in the row above.
@@ -250,7 +251,10 @@ impl Element for RailElement {
         let hairline = crate::list::Metrics::for_typeface(&self.typeface)
             .hairline
             .min(f32::from(bounds.size.width));
-        if hairline > 0. {
+        let carded = cx
+            .try_global::<crate::palette::Theme>()
+            .is_some_and(|theme| theme.ground.is_some());
+        if hairline > 0. && !carded {
             // The hair's left edge snaps to a device pixel so a fractional scale never smears it over two.
             let scale = window.scale_factor();
             let right = f32::from(bounds.right());

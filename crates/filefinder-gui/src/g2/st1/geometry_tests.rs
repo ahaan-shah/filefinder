@@ -50,8 +50,7 @@ fn a_hint_band_is_4_over_18_a_line_and_2_under_and_the_footer_is_49_at_one_line(
 // Where the row's first ink starts under its top, as the reveal rule reads it.
 fn ink(row: &Row, first: bool) -> f32 {
     match row.kind {
-        Kind::Group if first => 16.,
-        Kind::Group => 27.,
+        Kind::Group => Scale::default().card_head(first),
         _ => 8.,
     }
 }

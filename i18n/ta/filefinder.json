@@ -1854,7 +1854,6 @@
   "send.providers.empty": "அனுப்ப எதுவுமில்லை.",
   "send.providers.finished": "LocalSend பரிமாற்றத்தை முடித்தது.",
   "send.providers.menu_stale": "அந்த மெனு பழையது. மீண்டும் திறக்கவும்.",
-  "send.providers.no_cli": "localsend-cli இப்போது நிறுவப்படவில்லை.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend மூலம் %1 ஐ %2 க்கு அனுப்புகிறது",
   "send.providers.share_ask_failed": "Dropbox இடம் பகிர்வு இணைப்பைக் கேட்க முடியவில்லை.",

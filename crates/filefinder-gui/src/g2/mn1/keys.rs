@@ -109,7 +109,8 @@ impl Shell {
                 self.menu.pending = Some((action, leaf));
                 self.activate_menu(window, cx);
             }
-            Outcome::Nothing | Outcome::Redraw => {}
+            Outcome::Redraw => self.provider_flyout_opened(window, cx),
+            Outcome::Nothing => {}
         }
         cx.notify();
     }

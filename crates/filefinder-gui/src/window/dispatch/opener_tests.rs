@@ -278,7 +278,7 @@ fn a_second_open_while_one_is_out_is_refused_out_loud(cx: &mut TestAppContext) {
 #[gpui::test]
 fn explicit_open_on_a_search_result_file_opens_that_result(cx: &mut TestAppContext) {
     let (shell, cx, _, _keep) = shell(cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(
         &shell,
         cx,

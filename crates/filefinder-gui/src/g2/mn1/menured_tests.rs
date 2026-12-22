@@ -1,4 +1,4 @@
-//! GM 2026-10-29: an app row that cannot answer (LocalSend with no devices, Dropbox signed out, Taildrop) draws its label red and no state word, so the menu keeps its size.
+//! A send row (Taildrop, LocalSend) always opens and never grows a state word: how the look for devices is going is said inside its flyout, so the menu keeps its size.
 use super::{
     lines::{Env, Ink},
     menu::{Card, Face, Menu},
@@ -7,7 +7,8 @@ use crate::list::Typeface;
 use filefinder::{
     i18n::{I18n, Paths},
     ui_logic_mn1::{
-        build::{listing_entries, Context, Peer},
+        build::{listing_entries, Context, Peer, SendTo, NOTE},
+        entry::Text,
         fit::Rect,
         Brand,
     },
@@ -23,17 +24,27 @@ impl Render for Host {
 }
 
 fn context(answering: bool) -> Context {
-    let peer = || {
-        vec![Peer {
-            id: "box".into(),
-            label: "Box".into(),
-        }]
+    let to = || {
+        Some(if answering {
+            SendTo {
+                peers: vec![Peer {
+                    id: "box".into(),
+                    label: "Box".into(),
+                }],
+                note: None,
+            }
+        } else {
+            SendTo {
+                peers: Vec::new(),
+                note: Some(Text::Key("send.providers.none_near")),
+            }
+        })
     };
     Context {
         row_mode: 0o100644,
         row_is_file: true,
-        localsend_installed: true,
-        localsend_peers: if answering { peer() } else { Vec::new() },
+        taildrop: to(),
+        localsend: to(),
         ..Context::default()
     }
 }
@@ -55,7 +66,7 @@ fn app_rows(card: &Card) -> Vec<(Option<Brand>, bool, bool, f32)> {
 }
 
 #[gpui::test]
-fn an_unavailable_app_row_reads_red_with_no_state_word_and_the_menu_keeps_its_size(
+fn a_send_row_with_nobody_near_still_opens_and_the_menu_keeps_its_size(
     cx: &mut TestAppContext,
 ) {
     let catalog = I18n::load(Paths {
@@ -89,14 +100,10 @@ fn an_unavailable_app_row_reads_red_with_no_state_word_and_the_menu_keeps_its_si
             let (down, up) = (open(false), open(true));
             let (down, up) = (down.card.as_ref().unwrap(), up.card.as_ref().unwrap());
             let (gone, live) = (app_rows(down), app_rows(up));
-            assert_eq!(
-                gone.len(),
-                3,
-                "Taildrop, LocalSend and Dropbox are drawn: {gone:?}"
-            );
+            assert_eq!(gone.len(), 2, "Taildrop and LocalSend are drawn: {gone:?}");
             for row in &gone {
                 assert!(!row.1, "{:?} draws no state word", row.0);
-                assert!(row.2, "{:?} draws its label in the theme's red", row.0);
+                assert!(!row.2, "{:?} is not an error", row.0);
             }
             assert_eq!(
                 live.len(),
@@ -110,13 +117,13 @@ fn an_unavailable_app_row_reads_red_with_no_state_word_and_the_menu_keeps_its_si
                     row.0
                 );
             }
-            assert!(
-                down.entries
-                    .iter()
-                    .filter(|e| e.brand.is_some())
-                    .all(|e| e.disabled),
-                "the rows stay unavailable"
-            );
+            for entry in down.entries.iter().filter(|e| e.brand.is_some()) {
+                assert!(!entry.disabled, "the row opens");
+                let inside = entry.submenu.as_ref().unwrap();
+                assert_eq!(inside.len(), 1, "its flyout says nobody is near");
+                assert!(inside[0].action == NOTE || inside[0].id == NOTE);
+                assert!(inside[0].disabled);
+            }
             assert_eq!(down.frame.w, up.frame.w, "the menu keeps its original size");
         })
         .unwrap();

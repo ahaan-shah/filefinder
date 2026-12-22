@@ -66,7 +66,8 @@ fn m9_g1rows_09_columns_mark_slot_ignores_chevron_and_name_length() {
             for shows_size in [false, true] {
                 let plain = cells(width, shows_size, false);
                 assert_eq!(plain.clip_x(), cells(width, shows_size, true).clip_x());
-                assert_eq!(plain.clip_x() + CLIP, plain.name_right - CHEVRON);
+                let kept = if shows_size { 0. } else { CHEVRON };
+                assert_eq!(plain.clip_x() + CLIP, plain.name_right - kept);
             }
             for locating in [false, true] {
                 for chevron in [false, true] {

@@ -171,16 +171,9 @@ impl Panel {
     }
 
     /// The title names the pane; while a query stands no section is current, so it reads Settings.
+    /// The box's title; the section names itself on its first card.
     pub fn title(&self) -> String {
-        if self.query.as_deref().is_some_and(|query| !query.is_empty()) {
-            return self.catalog.tr("settings.title");
-        }
-        let id = match self.section {
-            "columns" => "view",
-            "fonts" => "display",
-            other => other,
-        };
-        self.catalog.tr(SECTIONS[pages::section_index(id)].label)
+        self.catalog.tr("settings.title")
     }
 
     pub fn show_section(&mut self, id: &'static str) {

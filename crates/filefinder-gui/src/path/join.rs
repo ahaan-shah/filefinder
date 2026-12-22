@@ -105,6 +105,7 @@ impl Shell {
             aliases: self.chrome.aliases.clone(),
             side,
             dual: self.view == View::Dual,
+            follow: self.soft,
             failed: host.nav.path_failed(&host.pane),
             show_hidden: host.nav.folders.borrow().hidden,
             blocked: !inputs.live,

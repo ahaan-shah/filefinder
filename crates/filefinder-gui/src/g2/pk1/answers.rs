@@ -156,7 +156,7 @@ impl Picker {
             shaped_width(window, &font, text, size.body) + 2. * (size.len(BUTTON_SIDE) + FRAME)
         };
         let catalog = &self.locale.catalog;
-        let label: SharedString = catalog.tr("picker.browser.save_as").to_uppercase().into();
+        let label: SharedString = catalog.tr("picker.browser.save_as").into();
         let tracking = crate::g2::fb1::caption::tracking_for(catalog.language());
         let label = crate::g2::fb1::caption::measure(
             label,

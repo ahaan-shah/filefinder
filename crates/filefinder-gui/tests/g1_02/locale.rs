@@ -19,7 +19,7 @@ fn pane_catalog_keys_arguments_plurals_and_language_refresh_keep_english_fallbac
         catalogs: vec![root.join("catalog")],
     });
     let mut state = State::default();
-    assert_eq!(state.text(&catalog, 0).message, "reading");
+    assert_eq!(state.text(&catalog, 0).message, "Loading");
     std::fs::write(root.join("language.next"), "de\n").unwrap();
     std::fs::rename(root.join("language.next"), root.join("language")).unwrap();
     assert!(catalog.poll_changed());

@@ -1896,7 +1896,6 @@
   "send.providers.empty": "No hi ha res per enviar.",
   "send.providers.finished": "LocalSend ha acabat la transferència.",
   "send.providers.menu_stale": "Aquest menú està desactualitzat. Torna'l a obrir.",
-  "send.providers.no_cli": "localsend-cli ja no està instal·lat.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "S'està enviant %1 a %2 amb LocalSend",
   "send.providers.share_ask_failed": "No s'ha pogut demanar un enllaç compartit a Dropbox.",

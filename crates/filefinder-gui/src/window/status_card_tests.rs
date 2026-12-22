@@ -82,7 +82,7 @@ fn u05_transfer_observer_reads_the_painted_job_block_and_its_fold(cx: &mut TestA
     );
     assert!(!card.get("rect").unwrap().as_str().unwrap().is_empty());
     // EY-190: the controls carry Ipc.qml controlState's names.
-    for (control, name) in [("cancel", "Cancel"), ("undo", "z undoes")] {
+    for (control, name) in [("cancel", "Cancel"), ("undo", "u undoes")] {
         assert_eq!(
             card.get(control)
                 .and_then(|c| c.get("name"))

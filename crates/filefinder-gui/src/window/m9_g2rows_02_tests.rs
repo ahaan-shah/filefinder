@@ -349,7 +349,7 @@ fn m9_g2rows_02_clear_and_rail_restore_the_section(cx: &mut TestAppContext) {
         let panel = &shell.settings.panel.as_ref().unwrap().read(cx).panel;
         assert_eq!(panel.query.as_deref(), Some(""));
         assert!(panel.results.is_empty());
-        assert_eq!(panel.title(), "View");
+        assert_eq!(panel.title(), "Settings");
     });
     cx.simulate_keystrokes("t h u m b");
     cx.update(|window, cx| window.draw(cx).clear(cx));
@@ -370,6 +370,6 @@ fn m9_g2rows_02_clear_and_rail_restore_the_section(cx: &mut TestAppContext) {
         let panel = &shell.settings.panel.as_ref().unwrap().read(cx).panel;
         assert_eq!(panel.query, None);
         assert_eq!(panel.section, "preview");
-        assert_eq!(panel.title(), "Preview");
+        assert_eq!(panel.title(), "Settings");
     });
 }

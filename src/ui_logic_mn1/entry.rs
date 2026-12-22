@@ -37,6 +37,7 @@ impl Text {
 /// A brand's own reproduced mark, never a cut glyph; its drawing belongs to the provider that owns the row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Brand {
+    Tailscale,
     LocalSend,
 }
 

@@ -119,7 +119,7 @@ fn pb_tag_refusal_retires_only_its_own_pending_change(cx: &mut TestAppContext) {
     complete(&shell, cx, r#"{"t":"settagged","ok":1,"op":"remove"}"#);
     assert_eq!(
         status(&shell, cx),
-        "Removed Blue from 1 item \u{b7} z undoes"
+        "Removed Blue from 1 item \u{b7} u undoes"
     );
     shell.update(cx, |shell, _| shell.stop_for_app_quit());
 }
@@ -241,7 +241,7 @@ fn pb_tag_repeated_digits_keep_one_flyout_and_validate_in_order(cx: &mut TestApp
         complete(&shell, cx, r#"{"t":"settagged","ok":1,"op":"add"}"#);
         assert_eq!(
             status(&shell, cx),
-            format!("Tagged 1 item {name} \u{b7} z undoes")
+            format!("Tagged 1 item {name} \u{b7} u undoes")
         );
     }
     assert_eq!(

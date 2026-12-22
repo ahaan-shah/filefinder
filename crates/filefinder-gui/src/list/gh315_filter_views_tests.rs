@@ -185,7 +185,7 @@ fn regression(cx: &mut TestAppContext, view: View) {
             });
         }
         while read().is_some() {}
-        press(cx, handle, "/", Some("/"));
+        press(cx, handle, "f", Some("f"));
         for character in query.chars() {
             let key = character.to_string();
             press(cx, handle, &key, Some(&key));

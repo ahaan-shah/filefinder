@@ -301,6 +301,8 @@ pub struct ListState {
     drop_line: Option<element::DropLine>,
     /// Marks and cell lines the last paint drew, so a test can see what paint skipped.
     pub painted_marks: Cell<usize>,
+    /// The gliding cursor and hover pills, kept between frames.
+    pub(crate) lights: std::cell::RefCell<element::Lights>,
     pub painted_cells: Cell<usize>,
     /// Thumbnails the last paint drew in mark slots.
     pub painted_pictures: Cell<usize>,
@@ -319,6 +321,7 @@ impl ListState {
             advance: None,
             visible: Vec::new(),
             probe: None,
+            lights: Default::default(),
             drawn_cursor: None,
             drawn_focused: false,
             view: ListView::default(),

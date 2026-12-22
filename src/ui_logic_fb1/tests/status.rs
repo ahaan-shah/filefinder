@@ -201,22 +201,22 @@ fn a_placed_refusal_replaces_its_own_copy_and_leaves_with_its_place() {
 #[test]
 fn hints_are_typed_and_read_the_running_preset() {
     let catalog = english();
-    assert_eq!(Hint::Undo.text(&catalog, "default").undo, "z undoes");
+    assert_eq!(Hint::Undo.text(&catalog, "default").undo, "u undoes");
     assert_eq!(Hint::Paste.text(&catalog, "default").rest, "p pastes");
     assert_eq!(
         Hint::Deletes.text(&catalog, "default").rest,
-        "shift-delete deletes"
+        "D deletes"
     );
     assert!(Hint::None.text(&catalog, "default").is_empty());
     let background = Hint::Note(Note::Background, true).text(&catalog, "default");
     assert_eq!(
         background.joined(),
-        "rclone uploads them in the background · z undoes"
+        "rclone uploads them in the background · u undoes"
     );
     let unconfirmed = Hint::Note(Note::Unconfirmed, true).text(&catalog, "default");
     assert_eq!(
         unconfirmed.joined(),
-        "copied, but the drive did not confirm the folder · z undoes"
+        "copied, but the drive did not confirm the folder · u undoes"
     );
     assert_eq!(
         Hint::Note(Note::Background, false)

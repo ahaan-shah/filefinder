@@ -17,14 +17,14 @@ fn sol_menu_order_inventory_order_and_default_menus() {
     let file = listing_entries(&state());
     // 0.4.0 adds Print, Combine Images and Send with rclone to the 57 rows v0.3.12 shipped.
     check(
-        "Menus and Places inventory has 56 actions",
+        "Menus and Places inventory has 57 actions",
         INVENTORY.len(),
-        56,
+        57,
     );
     check(
         "inventory storage ids are unique",
         INVENTORY.iter().map(|s| s.id).collect::<HashSet<_>>().len(),
-        56,
+        57,
     );
     check("default image menu matches Menus specimen", actions(&file),
         "open,openWith,run,openAsText,cut,copy,paste,duplicate,rename,compress,convert,flashDrive,tags,toggleHidden,toggleLangMarks,trash".into());

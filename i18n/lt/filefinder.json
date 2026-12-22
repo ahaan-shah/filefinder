@@ -1896,7 +1896,6 @@
   "send.providers.empty": "Nėra ko siųsti.",
   "send.providers.finished": "LocalSend baigė perdavimą.",
   "send.providers.menu_stale": "Šis meniu pasenęs. Atidarykite jį iš naujo.",
-  "send.providers.no_cli": "localsend-cli nebeįdiegta.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "%1 siunčiamas į %2 per LocalSend",
   "send.providers.share_ask_failed": "Nepavyko paprašyti Dropbox bendrinimo nuorodos.",

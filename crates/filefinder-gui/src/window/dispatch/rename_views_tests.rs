@@ -80,7 +80,7 @@ fn f2_in_columns_draws_the_field_over_the_active_tracks_name(cx: &mut TestAppCon
         frame.top() >= top && frame.bottom() <= top + px(row),
         "the frame sits inside the cursor row: {frame:?} against {top:?}"
     );
-    let size_right = f32::from(track.size.width) - LANE - PAD_X - GAP;
+    let size_right = f32::from(track.size.width) - LANE - PAD_X - CHEVRON - GAP;
     assert_eq!(
         frame.right(),
         track.origin.x + px(size_right - SIZE_W - GAP),

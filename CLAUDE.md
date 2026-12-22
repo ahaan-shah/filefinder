@@ -2,7 +2,7 @@
 
 A keyboard-first GUI file manager for Linux (Rust + GPUI), Ahaan's own app. It started from the
 MIT-licensed Flea by GM as a scaffold; it is now standalone and owes nothing to Omarchy or Flea at
-runtime. Only the LocalSend plugin ships built in.
+runtime. LocalSend and Taildrop ship built in as plugins.
 
 ## Layout
 

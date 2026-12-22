@@ -88,7 +88,7 @@ fn u32_a_changed_review_keeps_its_disabled_card_until_replaced_and_still_cancels
     let mut cx = real_cx();
     let window = root(&mut cx);
     super::join_tests::opened(&mut cx, window);
-    cx.simulate_keystrokes(window.into(), "d d");
+    cx.simulate_keystrokes(window.into(), "d");
     answer(
         &mut cx,
         window,
@@ -217,7 +217,7 @@ fn u32_failed_reprepare_closes_the_held_review_and_reports_the_actual_failure() 
     let mut cx = real_cx();
     let window = root(&mut cx);
     super::join_tests::opened(&mut cx, window);
-    cx.simulate_keystrokes(window.into(), "d d");
+    cx.simulate_keystrokes(window.into(), "d");
     answer(
         &mut cx,
         window,

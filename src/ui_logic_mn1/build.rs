@@ -77,6 +77,13 @@ impl Default for ThumbPrefs {
     }
 }
 
+/// The devices one way of sending offers, and the line under them: still looking, or why there are none.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SendTo {
+    pub peers: Vec<Peer>,
+    pub note: Option<Text>,
+}
+
 /// Everything a menu open reads; the owner fills it once at open and again only to validate a choice.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Context {
@@ -113,9 +120,9 @@ pub struct Context {
     pub tag_submenu: Option<Vec<Entry>>,
     pub open_with_apps: Vec<App>,
     pub open_with_loaded: bool,
-    pub localsend_installed: bool,
-    pub localsend_peers: Vec<Peer>,
-    pub localsend_checking: bool,
+    // None while that way of sending is absent or switched off, which draws no row.
+    pub taildrop: Option<SendTo>,
+    pub localsend: Option<SendTo>,
     pub rclone_remotes: Vec<String>,
     pub scripts: Vec<Peer>,
     pub hidden: Vec<String>,
@@ -209,18 +216,30 @@ fn count_label(e: &mut Entry, count: usize, many: &'static str) {
     }
 }
 
-fn provider(e: &mut Entry, brand: Brand, peers: &[Peer], reading: bool) {
+/// The id of the line under a flyout's devices, which nothing can choose.
+pub const NOTE: &str = "note";
+
+// The row always opens: its devices are looked for only once it does, and the note there says how that is going.
+fn provider(e: &mut Entry, brand: Brand, to: &SendTo) {
     e.brand = Some(brand);
     e.glyph = None;
-    e.submenu = Some(
-        peers
-            .iter()
-            .map(|peer| Entry::leaf(peer.id.clone(), Text::Data(peer.label.clone())))
-            .collect(),
-    );
-    e.disabled = reading || peers.is_empty();
-    // A provider that cannot answer reads red with no state word, so the menu keeps its size (GM 2026-10-29).
-    e.errored = e.disabled && !reading;
+    let peers = to.peers.iter().map(|peer| Entry::leaf(peer.id.clone(), Text::Data(peer.label.clone())));
+    let note = to.note.iter().map(|note| {
+        let mut row = Entry::leaf(NOTE, note.clone());
+        row.disabled = true;
+        row
+    });
+    e.submenu = Some(peers.chain(note).collect());
+}
+
+// Tailscale's command takes files alone.
+fn holds_folder(p: &Context) -> bool {
+    let folder = |mode: u32| mode & S_IFMT == S_IFDIR;
+    if p.selection_count > 1 {
+        p.selection_modes.iter().any(|mode| folder(*mode))
+    } else {
+        folder(p.row_mode)
+    }
 }
 
 fn available(e: &mut Entry, spec: &Spec, p: &Context, kind: Kind) -> bool {
@@ -373,16 +392,18 @@ fn available(e: &mut Entry, spec: &Spec, p: &Context, kind: Kind) -> bool {
         }
         e.submenu = Some(flyouts::rclone_entries(&p.rclone_remotes));
     }
-    if action == "localsend" {
-        if !p.localsend_installed {
-            return false;
+    if action == "taildrop" {
+        let Some(to) = &p.taildrop else { return false };
+        if holds_folder(p) {
+            let note = Some(Text::Key("send.providers.taildrop_folders"));
+            provider(e, Brand::Tailscale, &SendTo { peers: Vec::new(), note });
+        } else {
+            provider(e, Brand::Tailscale, to);
         }
-        provider(
-            e,
-            Brand::LocalSend,
-            &p.localsend_peers,
-            p.localsend_checking,
-        );
+    }
+    if action == "localsend" {
+        let Some(to) = &p.localsend else { return false };
+        provider(e, Brand::LocalSend, to);
     }
     if action == "sort" {
         e.submenu = Some(rows::sort_entries(p.has_folder_sort, &p.sort_by));

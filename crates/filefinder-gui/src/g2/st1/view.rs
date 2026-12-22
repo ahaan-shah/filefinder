@@ -85,9 +85,7 @@ impl SettingsView {
             .w(px(s.of(RAIL_W)))
             .h_full()
             .flex_none()
-            .pt(px(s.of(g::RAIL_PAD_TOP)))
-            .border_r_1()
-            .border_color(ink.rule)
+            .pl(px(s.of(g::RAIL_INSET)))
             .flex()
             .flex_col();
         // Spotsie's "Search settings" field heads the rail at all times; a press starts the search typing would.
@@ -102,16 +100,18 @@ impl SettingsView {
                 .h(px(s.of(g::FIELD_H)))
                 .flex()
                 .items_center()
-                .gap(px(s.of(8.)))
-                .px(px(s.of(g::GAP)))
+                .gap(px(s.of(g::GAP)))
+                .px(px(s.of(PAD_X)))
                 .rounded(px(s.of(g::FIELD_H) / 2.))
                 .bg(ink.hover)
                 .cursor_text()
                 .text_color(ink.muted)
-                .child(mark("search", s.of(14.), ink.muted))
+                .child(mark("search", s.of(g::RAIL_MARK), ink.muted))
                 .child(
                     div()
                         .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
                         .whitespace_nowrap()
                         .text_ellipsis()
                         .child(SharedString::from(self.panel.catalog.tr("settings.search_placeholder"))),
@@ -122,13 +122,7 @@ impl SettingsView {
                 }))
                 .into_any_element()
         };
-        rail = rail.child(
-            div()
-                .px(px(s.of(6.) + s.of(4.)))
-                .pt(px(s.of(4.)))
-                .pb(px(s.of(g::GAP)))
-                .child(field),
-        );
+        rail = rail.child(div().pb(px(s.of(g::RAIL_GAP))).child(field));
         rail.children(SECTIONS.iter().map(|section| {
             // While a query stands no section is current; Columns is View's own page.
             let current = !searching
@@ -148,9 +142,8 @@ impl SettingsView {
                 .px(px(s.of(PAD_X)))
                 .cursor_pointer()
                 // Magpie's sidebar: an inset, rounded plate, accent-tinted on the current section.
-                .mx(px(s.of(6.)))
-                .my(px(1.))
-                .rounded(px(s.of(9.)))
+                .my(px(g::RAIL_ROW_GAP))
+                .rounded_full()
                 .when(!current, |row| row.hover(|row| row.bg(ink.hover)))
                 .when(current, |row| row.bg(ink.wash18).font_weight(gpui::FontWeight::MEDIUM))
                 .when(keys, |row| row.bg(ink.wash18).border_1().border_color(ink.accent_frame))
@@ -312,7 +305,6 @@ impl SettingsView {
                     .flex_1()
                     .h_full()
                     .px(px(self.panel.scale.of(g::CARD_INSET)))
-                    .pt(px(self.panel.scale.of(4.)))
                     .pb(px(self.panel.scale.of(g::CARD_INSET)))
                     .child(
                         // The plugins page sits in one Spotsie card like every other section.
@@ -486,7 +478,7 @@ impl Render for SettingsView {
                 .bg(ink.surface)
                 .border_1()
                 .border_color(ink.card_frame)
-                .rounded(px(corner.max(g::CARD_RADIUS)))
+                .rounded(px(corner.max(g::BOX_RADIUS)))
                 .shadow(vec![gpui::BoxShadow {
                     color: gpui::black().opacity(0.35),
                     offset: gpui::point(px(0.), px(8.)),

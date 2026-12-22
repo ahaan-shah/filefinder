@@ -29,7 +29,6 @@ mod selection;
 mod send;
 #[path = "menu_verdict.rs"]
 mod verdict;
-pub(crate) use send::send_role;
 #[cfg(test)]
 #[path = "menu_tests.rs"]
 mod tests;
@@ -304,9 +303,6 @@ impl Shell {
     pub(super) fn pause_plugin_menu(&mut self) {
         self.menu.plugin_runtime.refresh = None;
         self.menu.plugin_runtime.target_due.clear();
-        for sender in &mut self.menu.providers.sides {
-            sender.menu_closed();
-        }
     }
 
     pub(crate) fn retire_plugin_menu(&mut self) {

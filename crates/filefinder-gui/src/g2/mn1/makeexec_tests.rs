@@ -166,7 +166,7 @@ fn makeexec_action_uses_the_permissions_batch_sets_only_owner_x_and_refreshes_mo
         fixture.receive(cx, &reply);
         assert_eq!(
             read(cx, fixture.handle, "lastMessage").stdout.trim(),
-            "Made it executable. · z undoes"
+            "Made it executable. · u undoes"
         );
         assert!(
             fixture

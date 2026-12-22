@@ -78,7 +78,7 @@ fn done_receipts_split_the_undo_advice_from_the_line() {
         assert_eq!(
             whole,
             if undo {
-                format!("{body} · z undoes")
+                format!("{body} · u undoes")
             } else {
                 body.to_owned()
             }
@@ -100,7 +100,7 @@ fn done_lines_follow_the_drive_verdict_and_the_merge() {
     };
     assert_eq!(
         lines::done_line(i18n, "default", &copy, &one),
-        "Merged 212 items into trip · z undoes"
+        "Merged 212 items into trip · u undoes"
     );
     // oracle tests/js/collidemerge.js:55
     let several = TransferDone {
@@ -112,7 +112,7 @@ fn done_lines_follow_the_drive_verdict_and_the_merge() {
     };
     assert_eq!(
         lines::done_line(i18n, "default", &copy, &several),
-        "Merged 40 items into Pictures · 3 kept both · z undoes"
+        "Merged 40 items into Pictures · 3 kept both · u undoes"
     );
     // oracle tests/js/collidemerge.js:58
     let ordinary = TransferDone {
@@ -121,7 +121,7 @@ fn done_lines_follow_the_drive_verdict_and_the_merge() {
     };
     assert_eq!(
         lines::done_line(i18n, "default", &copy, &ordinary),
-        "Copied 2 items · z undoes"
+        "Copied 2 items · u undoes"
     );
     // oracle tests/js/collidemerge.js:61
     let verdict = TransferDone {
@@ -132,7 +132,7 @@ fn done_lines_follow_the_drive_verdict_and_the_merge() {
     };
     assert_eq!(
         lines::done_line(i18n, "default", &copy, &verdict),
-        "Copied 2 items · rclone uploads them in the background · z undoes"
+        "Copied 2 items · rclone uploads them in the background · u undoes"
     );
     // oracle tests/js/collidemerge.js:67
     let rclone = TransferDone {
@@ -145,7 +145,7 @@ fn done_lines_follow_the_drive_verdict_and_the_merge() {
     };
     assert_eq!(
         lines::done_line(i18n, "default", &copy, &rclone),
-        "Merged 212 items into trip · rclone uploads them in the background · z undoes"
+        "Merged 212 items into trip · rclone uploads them in the background · u undoes"
     );
 }
 
@@ -158,17 +158,17 @@ fn undo_and_redo_words_are_whole_sentences() {
     // oracle tests/js/collidemerge.js:86
     assert_eq!(
         lines::with_undo(i18n, "default", lines::redone(i18n, "copy")),
-        "Redid the copy · z undoes"
+        "Redid the copy · u undoes"
     );
     // oracle tests/js/collidemerge.js:87
     assert_eq!(
         lines::with_undo(i18n, "default", lines::redone(i18n, "move")),
-        "Redid the move · z undoes"
+        "Redid the move · u undoes"
     );
     // oracle tests/js/collidemerge.js:88
     assert_eq!(
         lines::with_undo(i18n, "default", lines::redone(i18n, "merge")),
-        "Redid the merge · z undoes"
+        "Redid the merge · u undoes"
     );
 }
 

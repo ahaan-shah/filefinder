@@ -9,6 +9,7 @@ fn pb_tabs_glass_strip_ground_is_split_around_the_current_plate(cx: &mut TestApp
         &[(2, "[filefinder]\nbackground-alpha=0.34")],
     );
     let handle = launch(cx);
+    flat(cx);
     handle
         .update(cx, |root, window, cx| {
             root.shell.update(cx, |shell, cx| {
@@ -70,6 +71,7 @@ fn ey430_opaque_strip_paints_surface_under_a_background_plate(cx: &mut TestAppCo
         )],
     );
     let handle = launch(cx);
+    flat(cx);
     handle
         .update(cx, |root, window, cx| {
             root.shell.update(cx, |shell, cx| {

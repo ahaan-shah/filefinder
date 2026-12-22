@@ -14,7 +14,7 @@ import tomllib
 
 TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu")
 OUTPUT = "THIRD-PARTY-LICENSES.txt"
-PACKAGES = ("PKGBUILD", "packaging/filefinder-bin/PKGBUILD")
+PACKAGES = ("packaging/local/PKGBUILD",)
 LEGAL = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "UNLICENSE")
 
 
@@ -249,10 +249,10 @@ def render(root, metadata_by_target):
                 record["texts"].add(add_text(path, owner, label))
     add_text(root / "LICENSE", "Filefinder", "LICENSE")
     licenses.update(chosen_license(tomllib.loads((root / "Cargo.toml").read_text())["package"], policy))
-    for path in sorted((root / "ui/vendor/LICENSES").iterdir()):
+    for path in sorted((root / "figures/vendor/LICENSES").iterdir()):
         if not path.is_file():
             continue
-        add_text(path, "ui/vendor", path.name)
+        add_text(path, "figures/vendor", path.name)
         if path.name.upper().startswith("NOTICE"):
             continue
         matches = [name for name in policy["allow"] if path.name.startswith(name + "-") or path.name == name]

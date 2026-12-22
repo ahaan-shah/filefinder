@@ -46,6 +46,7 @@ fn frame(step: usize, image: Arc<RenderImage>) -> Frame {
         mounted: Mounted::Media(None),
         meta: None,
         facts: None,
+        inside: None,
         thumb_answered: true,
         thumb_observation: None,
         source: None,

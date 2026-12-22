@@ -1854,7 +1854,6 @@
   "send.providers.empty": "পাঠানোর কিছু নেই।",
   "send.providers.finished": "LocalSend স্থানান্তর শেষ করেছে।",
   "send.providers.menu_stale": "ওই মেনু পুরোনো হয়ে গেছে। আবার খুলুন।",
-  "send.providers.no_cli": "localsend-cli আর ইনস্টল করা নেই।",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "LocalSend দিয়ে %1 %2-এ পাঠানো হচ্ছে",
   "send.providers.share_ask_failed": "Dropbox-এ শেয়ার লিংকের অনুরোধ পাঠানো যায়নি।",

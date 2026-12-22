@@ -19,7 +19,7 @@ fn tree_outline_keys_open_once_and_enter_keeps_navigating(cx: &mut TestAppContex
         1,
     );
     sent();
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     let commands = sent();
     assert_eq!(
         commands
@@ -58,7 +58,7 @@ fn tree_outline_keys_open_once_and_enter_keeps_navigating(cx: &mut TestAppContex
         "a nested file outside the chooser paints no check slot"
     );
     sent();
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     assert!(
         !sent().iter().any(|line| line.contains("\"c\":\"outline\"")),
         "an open folder is a no-op"
@@ -77,7 +77,7 @@ fn tree_outline_5000_row_count_shapes_only_the_viewport(cx: &mut TestAppContext)
     let before = shell.read_with(cx, |shell, _| {
         shell.panes[0].as_ref().unwrap().pane.list_requests
     });
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     let commands = sent();
     assert_eq!(
         commands
@@ -122,7 +122,7 @@ fn tree_outline_close_reuses_the_same_listing_anchor(cx: &mut TestAppContext) {
         1,
     );
     sent();
-    key(cx, "ctrl-left");
+    key(cx, "ctrl-shift-left");
     let commands = sent();
     assert!(commands
         .iter()
@@ -151,7 +151,7 @@ fn tree_outline_marks_follow_file_identity_when_rows_are_inserted(cx: &mut TestA
     shell.update(cx, |shell, _| {
         shell.panes[0].as_mut().unwrap().selected = vec![1]
     });
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     let mut folder = row("A", true);
     folder.open = true;
     let mut child = row("A/child.txt", false);
@@ -368,7 +368,7 @@ fn tree_outline_lone_selection_keeps_following_the_cursor_after_open(cx: &mut Te
         host.pane.cursor = 0;
         host.input.selection.only(&mut host.selected, 0);
     });
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     let mut folder = row("A", true);
     folder.open = true;
     let mut child = row("A/child.txt", false);

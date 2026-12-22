@@ -76,12 +76,12 @@ fn rail_devices_real_constructor_draws_completed_devices_before_native_capture(
         assert!(producer.shown_entries().iter().any(|label| label == "Docs"));
         assert_eq!(
             producer.provider.drawn.last().unwrap().heading.as_ref(),
-            "DEVICES",
+            "Devices",
             "completed devices must not wait for an absent network source"
         );
         let laid = producer.laid.borrow();
         assert!(laid.painted);
-        assert!(laid.headers.iter().any(|header| header.text == "DEVICES"));
+        assert!(laid.headers.iter().any(|header| header.text == "Devices"));
         let rows = laid
             .rows
             .iter()
@@ -160,7 +160,7 @@ fn rail_devices_survive_the_network_listing_through_the_real_constructor(cx: &mu
     let (headers, rows) = painted(&shell, cx);
     assert_eq!(
         headers.last().map(String::as_str),
-        Some("DEVICES"),
+        Some("Devices"),
         "{headers:?}"
     );
     // The network listing answers after the devices, empty, as on a box with no share mounted.
@@ -168,7 +168,7 @@ fn rail_devices_survive_the_network_listing_through_the_real_constructor(cx: &mu
     let (headers, rows_after) = painted(&shell, cx);
     assert_eq!(
         headers.last().map(String::as_str),
-        Some("DEVICES"),
+        Some("Devices"),
         "an empty network listing must not drop the DEVICES section: {headers:?}"
     );
     assert_eq!(
@@ -195,8 +195,8 @@ fn rail_devices_survive_the_network_listing_through_the_real_constructor(cx: &mu
     );
     assert_eq!(
         headers.last().map(String::as_str),
-        Some("DEVICES"),
-        "NETWORK draws ahead of DEVICES: {headers:?}"
+        Some("Devices"),
+        "Network draws ahead of DEVICES: {headers:?}"
     );
     let at = |label: &str| rows.iter().position(|row| row == label);
     assert!(

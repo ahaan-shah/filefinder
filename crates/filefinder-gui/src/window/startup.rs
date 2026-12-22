@@ -257,6 +257,30 @@ impl Launch {
             unlock: None,
         }
     }
+
+    /// Dual's saved folders can be gone by the next launch; such a pane opens on Home, not on an error.
+    pub fn forget_missing(&mut self, home: &str, named: Option<&str>) {
+        // A single view's first folder says for itself that it is gone.
+        let first = usize::from(self.settings.view != View::Dual);
+        for path in &mut self.paths[first..] {
+            if named != Some(path.as_str()) && path.starts_with('/') && missing(path) {
+                *path = home.into();
+            }
+        }
+    }
+}
+
+// A dead network mount can hold a stat for minutes, so an answer that does not come counts as there.
+fn missing(path: &str) -> bool {
+    let (tell, told) = std::sync::mpsc::channel();
+    let path = path.to_owned();
+    std::thread::spawn(move || {
+        let gone = std::fs::metadata(path)
+            .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound);
+        let _ = tell.send(gone);
+    });
+    told.recv_timeout(std::time::Duration::from_millis(150))
+        .unwrap_or(false)
 }
 
 pub fn new_window_command(path: &str) -> Command {

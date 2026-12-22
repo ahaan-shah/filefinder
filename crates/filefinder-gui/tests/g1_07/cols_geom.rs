@@ -39,7 +39,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         LONG,
         false,
         true,
-        [24, 25],
+        [22, 24],
     ),
     (
         "an active column at 853",
@@ -50,7 +50,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         LONG,
         false,
         true,
-        [82, 86],
+        [80, 84],
     ),
     (
         "a clipped row at 366",
@@ -61,7 +61,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         LONG,
         true,
         false,
-        [24, 25],
+        [22, 24],
     ),
     (
         "a peek column at 366",
@@ -94,7 +94,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         SHORT,
         false,
         false,
-        [24, 25],
+        [22, 24],
     ),
     (
         "a short peek name at 366",
@@ -160,7 +160,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         LONG,
         false,
         true,
-        [24, 25],
+        [22, 24],
     ),
     (
         "a directory off the cursor at 366",
@@ -171,7 +171,7 @@ const PANE_ROWS: [PaneRow; 14] = [
         LONG,
         false,
         true,
-        [24, 25],
+        [22, 24],
     ),
     (
         "a lifted directory at 366",
@@ -192,7 +192,7 @@ fn a_row_holds_its_name_between_the_mark_and_the_size() {
     // A standalone row 280 wide is a track 280 wide plus its scroll lane, with its size shown.
     let track = 280. + LANE;
     let rows = [
-        ("a file row", false, 132., 187., 266.),
+        ("a file row", false, 120., 175., 266.),
         ("a directory row", true, 120., 175., 254.),
     ];
     for (label, chevron, want_name, want_size, want_chevron) in rows {

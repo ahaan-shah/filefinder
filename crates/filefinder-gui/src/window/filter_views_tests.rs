@@ -175,7 +175,7 @@ fn ey11_a_filter_that_matches_nothing_draws_the_headline_in_list_and_grid(cx: &m
         frame(cx, handle);
         assert_eq!(
             edit(cx, handle, |shell, _, _| shell.no_match_headline(0)).as_deref(),
-            Some("NOTHING MATCHES zzz")
+            Some("Nothing matches zzz")
         );
         let mut visual = VisualTestContext::from_window(handle.into(), cx);
         assert!(
@@ -279,6 +279,6 @@ fn ey470_state_layers_reads_the_drawn_filter_no_match_headline(cx: &mut TestAppC
     assert_eq!(layers.get("message").and_then(|v| v.as_bool()), Some(true));
     assert_eq!(
         layers.get("headline").and_then(|v| v.as_str()),
-        Some("NOTHING MATCHES zzz")
+        Some("Nothing matches zzz")
     );
 }

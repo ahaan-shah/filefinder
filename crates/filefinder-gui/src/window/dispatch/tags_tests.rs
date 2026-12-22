@@ -44,7 +44,7 @@ fn toggle_digit(cx: &mut TestAppContext, digit: usize) {
     complete(&shell, cx, r#"{"t":"settagged","ok":1,"op":"add"}"#);
     assert_eq!(
         status(&shell, cx),
-        format!("Tagged 1 item {name} \u{b7} z undoes")
+        format!("Tagged 1 item {name} \u{b7} u undoes")
     );
     cx.simulate_keystrokes("z");
     settle(cx);
@@ -209,7 +209,7 @@ fn pb_tag_selection_reads_offscreen_rows_and_clear_all(cx: &mut TestAppContext) 
     complete(&shell, cx, r#"{"t":"settagged","ok":2,"op":"clear"}"#);
     assert_eq!(
         status(&shell, cx),
-        "Removed all tags from 2 items \u{b7} z undoes"
+        "Removed all tags from 2 items \u{b7} u undoes"
     );
     shell.update(cx, |shell, _| shell.stop_for_app_quit());
 }

@@ -48,7 +48,7 @@ fn drawn_rows(panel: &Panel) -> Vec<(Row, Option<&'static str>)> {
 // Every string the card sets: head, rail, the field's query and each drawn row's wording.
 fn drawn(panel: &Panel) -> Vec<String> {
     let catalog = &panel.catalog;
-    let mut out = vec![panel.title(), "esc".to_owned()];
+    let mut out = vec![panel.title(), "Esc".to_owned()];
     out.extend(SECTIONS.iter().map(|section| catalog.tr(section.label)));
     out.extend(panel.query.clone());
     for (row, section) in drawn_rows(panel) {

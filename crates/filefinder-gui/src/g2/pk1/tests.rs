@@ -186,7 +186,7 @@ fn a_lost_backend_refuses_answers_and_says_so_once(cx: &mut TestAppContext) {
         "Filefinder stopped responding. Cancel and reopen this request."
     );
     assert!(message.error && !accept);
-    assert_eq!(hints.as_ref(), "esc cancel");
+    assert_eq!(hints.as_ref(), "Esc cancel");
     f.update(|picker, cx| picker.accept(cx));
     assert!(
         f.checks.sent().is_empty(),

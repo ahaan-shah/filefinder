@@ -187,10 +187,10 @@ fn fixchrome_ey249_the_beats_are_the_catalog_keys_and_loop_while_shown() {
     assert_eq!(
         words,
         [
-            "NOTHING HERE YET",
-            "A VERY TIDY FOLDER",
-            "NOT A FILE IN SIGHT",
-            "QUIET IN HERE",
+            "Nothing here yet",
+            "A very tidy folder",
+            "Not a file in sight",
+            "Quiet in here",
         ]
     );
     let mut hero = Rotation::default();

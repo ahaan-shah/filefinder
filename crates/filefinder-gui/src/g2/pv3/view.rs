@@ -88,6 +88,8 @@ pub struct MediaElement {
     pub picture: Picture,
     /// The strip height a Quick Look card keeps under its video area; 0 inside the column's frame.
     pub reserve: f32,
+    /// The rounding of the frame the picture fills, 0 where the frame is square.
+    pub corner: f32,
     pub ink: MediaInk,
     pub typeface: Typeface,
     pub cache: Rc<RefCell<ViewCache>>,
@@ -228,7 +230,7 @@ impl Element for MediaElement {
                 );
                 let centre = bounds.center();
                 // The letterbox is the canvas's own darker ground, not the surface the overlay sits on.
-                window.paint_quad(fill(bounds, ink.background));
+                window.paint_quad(fill(bounds, ink.background).corner_radii(px(self.corner)));
                 if let Some(frame) = frame {
                     let picture = frame.size(0);
                     let [x, y, w, h] = fit(
@@ -244,7 +246,7 @@ impl Element for MediaElement {
                     let _ = window.paint_image(
                         placed,
                         placed,
-                        Corners::default(),
+                        Corners::all(px(self.corner)),
                         frame.clone(),
                         0,
                         false,

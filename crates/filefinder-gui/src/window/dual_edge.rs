@@ -8,7 +8,9 @@ use gpui::{div, px, Div, Styled};
 
 impl Shell {
     pub(super) fn dual_edge(&self, geometry: &Geometry, palette: Palette) -> Option<Div> {
-        if self.view != View::Dual
+        // The card layout marks the focused pane with its cursor's accent; a line down a round card would cut its corner.
+        if geometry.carded()
+            || self.view != View::Dual
             || self.panes.get(self.focus_side)?.is_none()
             || self.slots.covers.get(self.focus_side)?.is_some()
         {

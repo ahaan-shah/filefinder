@@ -100,7 +100,7 @@ impl Messages {
         transient_of(&self.errors, &self.notice, &self.prompt, self.arm_live())
     }
 
-    /// The notice with its own advice, as v0.3.12's statusActivityState notice reads it ("Copied 1 item · z undoes").
+    /// The notice with its own advice, as v0.3.12's statusActivityState notice reads it ("Copied 1 item · u undoes").
     pub fn notice_text(&self, catalog: &crate::i18n::I18n) -> String {
         let hint = match self.notice_hint {
             Hint::Dismiss | Hint::Carry => String::new(),

@@ -75,6 +75,9 @@ pub(crate) struct Host {
     pub(super) subscriptions: Vec<Subscription>,
 }
 
+/// The least a popover, a dialog or a preview frame rounds by in the card layout.
+pub(crate) const SOFT_CORNER: f32 = 14.;
+
 impl Shell {
     pub(super) fn settings_base(&self, cx: &gpui::App) -> u32 {
         cx.try_global::<crate::presentation::Fonts>()
@@ -166,7 +169,9 @@ impl Shell {
         cx: &mut Context<Self>,
     ) {
         let live = crate::compositor::valid_corner(f64::from(corner));
-        // The app global carries only the compositor value; a scene corner stays in this window.
+        // The cards set this window's roundness, so its popovers and frames take it too, whatever the compositor's own is.
+        // The app global never carries a scene corner, which stays in this window.
+        let live = if self.soft { live.max(SOFT_CORNER) } else { live };
         cx.set_global(crate::compositor::Corner(live));
         let corner = self.visual.scene_corner.unwrap_or(live);
         self.corner = corner;

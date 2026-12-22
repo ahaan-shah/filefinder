@@ -35,12 +35,12 @@ fn feedback_follows_a_live_language_change_with_per_string_fallback() {
         "Neu geladen · 3 Elemente geändert"
     );
     assert_eq!(catalog.tr(PHRASES[0]), "NOCH NICHTS HIER");
-    assert_eq!(catalog.tr(PHRASES[1]), "A VERY TIDY FOLDER");
+    assert_eq!(catalog.tr(PHRASES[1]), "A very tidy folder");
     let backend = sentence("transfer", "the destination is not a folder", "");
     assert_eq!(backend.render(&catalog), "The destination is not a folder.");
     let mut bar = Messages::new("default");
     bar.say("Kopiert", false, "", Hint::Undo, 0);
-    assert_eq!(bar.line(&catalog, "").undo, "z macht rückgängig");
+    assert_eq!(bar.line(&catalog, "").undo, "u macht rückgängig");
     for key in [
         PHRASES[1],
         "feedback.error.generic",
@@ -52,5 +52,5 @@ fn feedback_follows_a_live_language_change_with_per_string_fallback() {
     std::fs::rename(root.join("language.next"), root.join("language")).unwrap();
     assert!(catalog.poll_changed());
     assert_eq!(named.render(&catalog), "Fotos could not be read.");
-    assert_eq!(bar.line(&catalog, "").undo, "z undoes");
+    assert_eq!(bar.line(&catalog, "").undo, "u undoes");
 }

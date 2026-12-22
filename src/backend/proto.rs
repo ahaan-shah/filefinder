@@ -4,7 +4,7 @@ pub use parse::parse_request;
 #[path = "protoreply.rs"]
 mod reply;
 pub use reply::{
-    dirsized_line, error_line, error_line_with_code, error_line_with_mode, linked_line,
+    dirsized_line, dirsized_stale_line, error_line, error_line_with_code, error_line_with_mode, linked_line,
     linktarget_line, listed_gen_line, listed_line, located_line, located_many_line, paths_line,
     permissions_batch_line, searched_line, searching_line, slow_line, thumbed_line,
 };
@@ -131,7 +131,7 @@ pub enum Request {
     Picker { line: String },
     MenuAction { line: String, rows: Vec<usize> },
     // Directive 71: op is "peers" for the flyout's own list and "send" for the transfer it chooses.
-    LocalSend { op: String, peer: String, paths: Vec<String>, id: usize },
+    LocalSend { via: String, op: String, peer: String, name: String, paths: Vec<String>, id: usize },
     Nearby { op: String, id: usize },
     Plugins { line: String },
     NetworkAddress { address: String, id: usize },

@@ -1426,7 +1426,6 @@
   "send.providers.empty": "Es gibt nichts zu senden.",
   "send.providers.finished": "LocalSend hat die Übertragung abgeschlossen.",
   "send.providers.menu_stale": "Dieses Menü ist veraltet. Öffne es erneut.",
-  "send.providers.no_cli": "localsend-cli ist nicht mehr installiert.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Senden mit LocalSend: %1 an %2",
   "send.providers.share_ask_failed": "Der Freigabelink konnte nicht bei Dropbox angefordert werden.",

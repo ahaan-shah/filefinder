@@ -48,11 +48,11 @@ fn pb_tag_order_menu_and_validated_leaf_share_completion_order(cx: &mut TestAppC
         Some("Red")
     );
     complete(&shell, cx, r#"{"t":"settagged","ok":1,"op":"add"}"#);
-    assert_eq!(status(&shell, cx), "Tagged 1 item Orange \u{b7} z undoes");
+    assert_eq!(status(&shell, cx), "Tagged 1 item Orange \u{b7} u undoes");
     complete(&shell, cx, r#"{"t":"settagged","ok":1,"op":"remove"}"#);
     assert_eq!(
         status(&shell, cx),
-        "Removed Red from 1 item \u{b7} z undoes"
+        "Removed Red from 1 item \u{b7} u undoes"
     );
     assert_eq!(read(&shell, cx, "contextMenuVisible", &[]), "true");
     shell.update(cx, |shell, _| shell.stop_for_app_quit());

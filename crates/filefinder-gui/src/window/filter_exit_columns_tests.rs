@@ -76,7 +76,7 @@ fn gh315_columns_one_escape_replaces_the_filtered_scroll_extent() {
     edit(&mut cx, handle, |shell, window, cx| {
         assert!(shell.panes[0].as_ref().unwrap().pane.scroll_y > 0.);
         assert!(!shell.panes[0].as_ref().unwrap().pane.busy());
-        key(shell, "/", Some("/"), window, cx);
+        key(shell, "f", Some("f"), window, cx);
         for digit in ["0", "3", "0", "0"] {
             key(shell, digit, Some(digit), window, cx);
         }

@@ -314,7 +314,7 @@ fn held_column(cx: &mut TestAppContext, held: &str) {
             assert_eq!(f32::from(mark.size.height), crate::feedback::spinner::HERO);
             assert!(mark_shown(&shell, cx), "{name}: the Omi plays in its slot");
             let facts = read(&shell, cx, "previewFacts", &[]);
-            assert_eq!(facts, format!("Kind={kind}|Size=4.8 kB|State=loading"));
+            assert_eq!(facts, format!("Kind={kind}|Size=4.8 kB|State=Loading"));
             if hold == "html" {
                 answer(
                     &shell,
@@ -336,7 +336,7 @@ fn held_column(cx: &mut TestAppContext, held: &str) {
                 "{name}: the landed frame stops the Omi"
             );
             assert_ne!(read(&shell, cx, "previewColumnState", &[]), "loading");
-            assert!(!read(&shell, cx, "previewFacts", &[]).contains("State=loading"));
+            assert!(!read(&shell, cx, "previewFacts", &[]).contains("State=Loading"));
         }
     }
 }

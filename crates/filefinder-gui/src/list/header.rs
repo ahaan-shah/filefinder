@@ -1,7 +1,7 @@
 //! The column header: one custom Element paints the ground, the hairline, the titles and the resize zones' accent line, after ui/Header.qml.
 use super::{
     columns::{self, Cell, Column, Layout},
-    element::paint_line,
+    element::paint_line_on,
     pane::Held,
     ListState, ListView, Metrics, Palette, HAIRLINE, NORMAL,
 };

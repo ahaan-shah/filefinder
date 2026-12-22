@@ -3,7 +3,6 @@ use filefinder::i18n::I18n;
 use filefinder::ui_logic_pl2::form::PROTOCOLS;
 
 pub struct Words {
-    pub tracking: f32,
     pub title: String,
     pub retry_title: String,
     pub failed_title: String,
@@ -28,18 +27,7 @@ pub struct Words {
 impl Words {
     pub fn new(catalog: &I18n) -> Self {
         let tr = |key| catalog.tr(key);
-        let heading = |key| filefinder::ui_logic_pl2::heading::heading(&tr(key), catalog.language()).0;
         Self {
-            tracking: if filefinder::ui_logic_pl2::heading::heading(
-                &tr("network.host"),
-                catalog.language(),
-            )
-            .1
-            {
-                1.2
-            } else {
-                0.
-            },
             title: tr("network.title"),
             retry_title: tr("network.retry_title"),
             failed_title: tr("network.failed_title"),
@@ -54,9 +42,9 @@ impl Words {
                 "network.username",
                 "network.password",
             ]
-            .map(heading),
-            path: heading("network.path"),
-            export: heading("network.export"),
+            .map(tr),
+            path: tr("network.path"),
+            export: tr("network.export"),
             host_hint: tr("network.host_hint"),
             password_hint: tr("network.password_hint"),
             nfs_hint: tr("network.nfs_hint"),

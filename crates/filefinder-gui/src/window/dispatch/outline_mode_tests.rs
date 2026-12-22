@@ -18,7 +18,7 @@ fn tree_outline_leaving_list_sends_the_mode_in_place_of_the_list(cx: &mut TestAp
         1,
     );
     sent();
-    key(cx, "ctrl-right");
+    key(cx, "ctrl-shift-right");
     sent();
     let mut folder = row("A", true);
     folder.open = true;

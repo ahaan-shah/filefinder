@@ -1815,7 +1815,6 @@
   "send.providers.empty": "Δεν υπάρχει τίποτα για αποστολή.",
   "send.providers.finished": "Το LocalSend ολοκλήρωσε τη μεταφορά.",
   "send.providers.menu_stale": "Αυτό το μενού δεν είναι ενημερωμένο. Άνοιξέ το ξανά.",
-  "send.providers.no_cli": "Το localsend-cli δεν είναι πλέον εγκατεστημένο.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Αποστολή με LocalSend: %1 στο %2",
   "send.providers.share_ask_failed": "Δεν ήταν δυνατό να ζητηθεί σύνδεσμος κοινοποίησης από το Dropbox.",

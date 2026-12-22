@@ -69,8 +69,11 @@ fn matrix(label: &str, gpus: &[(u32, u32, u32)], display: Option<usize>) {
         crate::icdexclude::decide_exclusion(|_| None, &pci, &drm, &[root.path().join("data")]);
     if gpus.iter().any(|gpu| gpu.0 == NVIDIA.0) {
         let filter = filter.as_deref().unwrap_or_default();
-        assert!(
-            !filter.contains("nvidia") && !filter.contains("nvk"),
+        // Left out only where another vendor's card, with a driver of its own, drives the screen.
+        let idle = display.is_some_and(|index| gpus[index].0 != NVIDIA.0);
+        assert_eq!(
+            (filter.contains("nvidia"), filter.contains("nvk")),
+            (idle, idle),
             "{label}: {filter}"
         );
     }
@@ -95,7 +98,7 @@ fn l_nvidia_both_nvidia_drivers_installed_does_not_pin_an_icd() {
 }
 
 #[test]
-fn l_nvidia_intel_compositor_keeps_nvidia_driver() {
+fn l_nvidia_intel_compositor_leaves_the_idle_nvidia_driver_out() {
     matrix("intel-display", &[INTEL, NVIDIA], Some(0));
 }
 
@@ -121,16 +124,24 @@ fn l_nvidia_gpu_less_box_does_not_pin_an_icd() {
 }
 
 #[test]
-fn l_nvidia_render_node_only_nvidia_is_not_excluded() {
+fn l_nvidia_render_node_only_nvidia_is_left_out_unless_the_screen_s_card_has_no_driver() {
     let root = TestDir::new("nvidia-render-only");
     let pci = root.dir("pci");
     let drm = root.dir("drm");
-    manifests(&root);
+    let icd = manifests(&root);
     card(&drm, "card0", INTEL, true);
     card(&drm, "renderD129", NVIDIA, false);
-    let filter =
-        crate::icdexclude::decide_exclusion(|_| None, &pci, &drm, &[root.path().join("data")]);
-    assert_eq!(filter.as_deref(), Some("radeon.json"));
+    let decide = || {
+        crate::icdexclude::decide_exclusion(|_| None, &pci, &drm, &[root.path().join("data")])
+    };
+    assert_eq!(
+        decide().as_deref(),
+        Some("nvidia_icd.json,nvk.json,lvp.json,radeon.json")
+    );
+    let intel = icd.join("intel.json");
+    root.assert_contains(&intel);
+    std::fs::remove_file(intel).unwrap();
+    assert_eq!(decide().as_deref(), Some("lvp.json,radeon.json"));
 }
 
 #[test]

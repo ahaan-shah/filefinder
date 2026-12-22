@@ -13,7 +13,7 @@ fn pb_columns2_ey173_search_rows_report_the_drawn_basename_and_location(cx: &mut
         vec![host::file("notes.txt", "text-plain", "Text", 0)],
         1,
     );
-    cx.simulate_keystrokes("f n");
+    cx.simulate_keystrokes("/ n");
     search_open_tests::answer(
         &shell,
         cx,
@@ -84,7 +84,7 @@ fn search_rows_wash_the_typed_run_inside_the_drawn_basename(cx: &mut TestAppCont
         vec![host::file("notes.txt", "text-plain", "Text", 0)],
         1,
     );
-    cx.simulate_keystrokes("f n");
+    cx.simulate_keystrokes("/ n");
     search_open_tests::answer(
         &shell,
         cx,

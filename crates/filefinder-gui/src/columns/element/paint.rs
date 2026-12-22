@@ -48,14 +48,7 @@ impl TrackElement {
                 let lifted = (!cursor && lifted_row(view, held, *index))
                     || focus.dropping(view.slot, *index);
                 if let Some(plate) = focus.plate(&palette, view.slot, *index, lifted) {
-                    // A rounded plate inset from the column's sides, as the list draws it.
-                    let row = row_box(top, width, at);
-                    let inset = px(crate::list::element::ROW_INSET);
-                    let row = Bounds::new(
-                        point(row.origin.x + inset, row.origin.y + px(1.)),
-                        size((row.size.width - inset * 2.).max(px(0.)), (row.size.height - px(2.)).max(px(0.))),
-                    );
-                    window.paint_quad(fill(row, plate).corner_radii(px(crate::list::element::ROW_RADIUS)));
+                    crate::list::element::paint_pill(row_box(top, width, at), plate, window);
                 }
                 let _ = EDGE;
                 if focus.menu_target == Some((view.slot, *index)) {
@@ -199,11 +192,21 @@ impl TrackElement {
                             if let (Some(size_run), Some(right)) =
                                 (&prepared.size, geometry.size_right)
                             {
+                                // Sizes rest muted, as in the list, so the names lead.
+                                let ink = if cursor || lifted {
+                                    inks.name
+                                } else {
+                                    crate::window::glass::producers::text_ink(
+                                        palette.metadata,
+                                        window,
+                                        cx,
+                                    )
+                                };
                                 paint_line(
                                     size_run,
                                     left + px(right) - size_run.line().width,
                                     top,
-                                    inks.name,
+                                    ink,
                                     window,
                                 );
                             }
@@ -250,7 +253,11 @@ impl TrackElement {
                 let at = point(bounds.origin.x + px(x - view.x), bounds.origin.y);
                 window.paint_quad(fill(
                     Bounds::new(at, size(px(DIVIDER), bounds.size.height)),
-                    palette.hairline(),
+                    if crate::state::layout::soft(cx) {
+                        palette.hairline().opacity(0.5)
+                    } else {
+                        palette.hairline()
+                    },
                 ));
             }
         });

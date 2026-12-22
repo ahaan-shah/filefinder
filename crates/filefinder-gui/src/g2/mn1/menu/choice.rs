@@ -72,6 +72,9 @@ impl Menu {
         let Some(flyout) = &self.flyout else {
             return Outcome::Nothing;
         };
+        if leaf == filefinder::ui_logic_mn1::build::NOTE {
+            return Outcome::Nothing;
+        }
         let action = flyout.action.clone();
         if flyout.parent.is_some() {
             return self.fire(live, action, leaf.to_owned(), identity_now);

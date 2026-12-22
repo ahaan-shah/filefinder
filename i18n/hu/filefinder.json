@@ -1426,7 +1426,6 @@
   "send.providers.empty": "Nincs mit küldeni.",
   "send.providers.finished": "A LocalSend befejezte az átvitelt.",
   "send.providers.menu_stale": "A menü elavult. Nyisd meg újra.",
-  "send.providers.no_cli": "A localsend-cli már nincs telepítve.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "%1 küldése ide: %2, LocalSenddel",
   "send.providers.share_ask_failed": "Nem sikerült megosztási hivatkozást kérni a Dropboxtól.",

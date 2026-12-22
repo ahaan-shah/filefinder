@@ -59,6 +59,23 @@ fn named(key: &str) -> &str {
     }
 }
 
+/// The sheet draws "Ctrl+Shift+→" and the key table writes "ctrl-shift-right", so a chord typed as drawn finds its row.
+fn as_bound(query: &str) -> String {
+    let mut bound = query.to_lowercase();
+    for held in ["ctrl", "shift", "alt", "super"] {
+        bound = bound.replace(&format!("{held}+"), &format!("{held}-"));
+    }
+    for (drawn, key) in [("→", "right"), ("←", "left"), ("↑", "up"), ("↓", "down"), ("pgup", "pageup"), ("pgdn", "pagedown")] {
+        bound = bound.replace(drawn, key);
+    }
+    for (drawn, key) in [("-+", "-plus"), ("--", "-minus")] {
+        if let Some(held) = bound.strip_suffix(drawn) {
+            bound = format!("{held}{key}");
+        }
+    }
+    bound
+}
+
 impl Sheet {
     pub fn new(preset: &str, catalog: Arc<I18n>, sources: Sources) -> Self {
         let rows = presentation::sheet(preset, Frontend::Gui, &catalog);
@@ -102,16 +119,15 @@ impl Sheet {
 
     fn relabel(&mut self) {
         let rtl = self.catalog.locale().right_to_left;
-        let chord = |keys: &str, keycaps| keycaps::chord(keys, keycaps, rtl);
         let rows = self
             .rows
             .iter()
-            .map(|row| (row.keys.clone(), chord(&row.keys, self.keycaps.as_ref())));
+            .map(|row| (row.keys.clone(), keycaps::drawn(&row.keys, self.keycaps.as_ref(), rtl)));
         self.caps = rows.collect();
         self.drawn = self
             .ranked
             .iter()
-            .map(|row| chord(&row.keys, None))
+            .map(|row| keycaps::drawn(&row.keys, None, rtl))
             .collect();
     }
 
@@ -205,7 +221,7 @@ impl Sheet {
         self.ranked = if self.query.is_empty() {
             Vec::new()
         } else {
-            sheet::rank(&self.candidates(), &self.query, &self.catalog)
+            sheet::rank(&self.candidates(), &as_bound(&self.query), &self.catalog)
         };
         self.relabel();
         self.cursor = 0;

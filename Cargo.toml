@@ -1,6 +1,6 @@
 [package]
 name = "filefinder"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
 # src/vulkan.rs uses c"..." literals, stabilised in 1.77; without this the error names rustc, not filefinder.
@@ -26,6 +26,9 @@ regex = "1.13.1"
 regex-syntax = "0.8.11"
 unicode-normalization = "0.1.25"
 unicode-bidi = "=0.3.18"
+# LocalSend is spoken over TLS pinned to the device's own certificate (src/backend/localsend/link.rs).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ring = "0.17"
 icu_properties = { version = "=2.3.0", default-features = false, features = ["compiled_data"] }
 
 [dev-dependencies]

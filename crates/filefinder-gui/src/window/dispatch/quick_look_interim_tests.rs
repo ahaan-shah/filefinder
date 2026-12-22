@@ -233,6 +233,7 @@ fn reject_interim(cx: &mut TestAppContext, pending: bool) {
                         image: None,
                         animation: None,
                         animation_source: None,
+                        inside: None,
                         quality: Default::default(),
                         trace: None,
                         failed: false,

@@ -300,6 +300,7 @@ fn sol_live_md_chrome_shown_and_pending_columns_refresh_cached_words(cx: &mut Te
             image: None,
             animation: None,
             animation_source: None,
+            inside: None,
             quality: Default::default(),
             trace: None,
             failed: false,

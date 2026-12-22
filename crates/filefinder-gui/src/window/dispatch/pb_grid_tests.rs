@@ -58,7 +58,7 @@ pub(super) fn tap(
 fn pb_grid_filter_marks_painted_caption_runs_and_clearing_removes_them(cx: &mut TestAppContext) {
     let (shell, cx, _lines) = ready(cx, "default");
     switch(&shell, cx, View::Grid);
-    cx.simulate_keystrokes("/");
+    cx.simulate_keystrokes("f");
     cx.simulate_input("a");
     shell.update(cx, |shell, cx| {
         let host = shell.panes[0].as_ref().unwrap();

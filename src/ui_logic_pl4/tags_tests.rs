@@ -59,42 +59,42 @@ fn status_lines_count_and_hint_undo() {
     let p = "default";
     assert_eq!(
         done_line(&c, p, Op::Add, 1, "Red", 0),
-        "Tagged 1 item Red \u{b7} z undoes",
+        "Tagged 1 item Red \u{b7} u undoes",
         "one item is singular"
     );
     assert_eq!(
         done_line(&c, p, Op::Add, 3, "Red", 0),
-        "Tagged 3 items Red \u{b7} z undoes",
+        "Tagged 3 items Red \u{b7} u undoes",
         "three items are plural"
     );
     assert_eq!(
         done_line(&c, p, Op::Clear, 1, "", 0),
-        "Removed all tags from 1 item \u{b7} z undoes",
+        "Removed all tags from 1 item \u{b7} u undoes",
         "clearing one item"
     );
     assert_eq!(
         done_line(&c, p, Op::Clear, 3, "", 0),
-        "Removed all tags from 3 items \u{b7} z undoes",
+        "Removed all tags from 3 items \u{b7} u undoes",
         "clearing three items"
     );
     assert_eq!(
         done_line(&c, p, Op::Remove, 1, "Red", 0),
-        "Removed Red from 1 item \u{b7} z undoes",
+        "Removed Red from 1 item \u{b7} u undoes",
         "removing from one item"
     );
     assert_eq!(
         done_line(&c, p, Op::Remove, 3, "Red", 0),
-        "Removed Red from 3 items \u{b7} z undoes",
+        "Removed Red from 3 items \u{b7} u undoes",
         "removing from three items"
     );
     assert_eq!(
         done_line(&c, p, Op::from_wire("add"), 2, "Blue", 0),
-        "Tagged 2 items Blue \u{b7} z undoes",
+        "Tagged 2 items Blue \u{b7} u undoes",
         "an add answer says Tagged"
     );
     assert_eq!(
         done_line(&c, p, Op::from_wire("remove"), 2, "Blue", 0),
-        "Removed Blue from 2 items \u{b7} z undoes",
+        "Removed Blue from 2 items \u{b7} u undoes",
         "a remove answer says Removed"
     );
     assert_eq!(
@@ -109,12 +109,12 @@ fn status_lines_count_and_hint_undo() {
     );
     assert_eq!(
         done_line(&c, p, Op::Add, 2, "Blue", 1),
-        "Tagged 2 items Blue \u{b7} 1 item skipped \u{b7} z undoes",
+        "Tagged 2 items Blue \u{b7} 1 item skipped \u{b7} u undoes",
         "the skip sits ahead of the undo hint"
     );
     assert_eq!(
         done_line(&c, p, Op::Add, 3, "Red", 2),
-        "Tagged 3 items Red \u{b7} 2 items skipped \u{b7} z undoes",
+        "Tagged 3 items Red \u{b7} 2 items skipped \u{b7} u undoes",
         "two skips count items"
     );
     assert_eq!(
@@ -124,7 +124,7 @@ fn status_lines_count_and_hint_undo() {
     );
     assert_eq!(
         done_line(&c, p, Op::Remove, 2, "Blue", 0),
-        "Removed Blue from 2 items \u{b7} z undoes",
+        "Removed Blue from 2 items \u{b7} u undoes",
         "a change with no skip says only the change"
     );
     assert_eq!(
@@ -139,7 +139,7 @@ fn status_lines_count_and_hint_undo() {
     );
     assert_eq!(
         done_line(&c, p, Op::Clear, 2, "", 0),
-        "Removed all tags from 2 items \u{b7} z undoes",
+        "Removed all tags from 2 items \u{b7} u undoes",
         "a clear that changed rows prints the z line"
     );
 }
@@ -305,23 +305,22 @@ fn keys_open_the_flyout_and_toggle_tags() {
 }
 
 #[test]
-fn the_skip_fragment_rides_only_on_a_z_undo_hint_as_v0312_done_line() {
-    // v0.3.12 Tags.js doneLine inserts the skip only by rewriting a trailing " · z undoes".
+fn a_skipped_item_is_named_whatever_the_undo_key() {
     let c = english();
     assert_eq!(
         done_line(&c, "default", Op::Add, 2, "Blue", 1),
-        "Tagged 2 items Blue \u{b7} 1 item skipped \u{b7} z undoes",
-        "a z undo key carries the skip ahead of it"
+        "Tagged 2 items Blue \u{b7} 1 item skipped \u{b7} u undoes",
+        "the skip goes ahead of the undo hint"
     );
     assert_eq!(
         done_line(&c, "vim", Op::Add, 2, "Blue", 1),
-        "Tagged 2 items Blue \u{b7} u undoes",
-        "another undo key shows no skip"
+        "Tagged 2 items Blue \u{b7} 1 item skipped \u{b7} u undoes",
+        "in another preset too"
     );
     assert_eq!(
         done_line_hinted(&c, "", Op::Add, 2, "Blue", 1),
-        "Tagged 2 items Blue",
-        "no undo key shows no skip"
+        "Tagged 2 items Blue \u{b7} 1 item skipped",
+        "and with no undo key bound"
     );
     assert_eq!(
         done_line_hinted(&c, "", Op::Add, 0, "Blue", 1),
@@ -330,12 +329,12 @@ fn the_skip_fragment_rides_only_on_a_z_undo_hint_as_v0312_done_line() {
     );
 }
 
-// In right-to-left text the undo hint carries an isolated z, and the skip still rides on it.
+// In right-to-left text the undo hint carries an isolated key, and the skip still goes ahead of it.
 #[test]
-fn i50_keycap_rtl_skip_still_rides_on_the_isolated_z_undo_hint() {
+fn i50_keycap_rtl_skip_still_goes_ahead_of_the_isolated_undo_hint() {
     let fa = crate::keys::presentation::keycap_tests::language("fa");
     let hint = undo_hint(&fa, "default");
-    assert_eq!(hint, " · \u{2066}z\u{2069} واگرد می‌کند");
+    assert_eq!(hint, " · \u{2066}u\u{2069} واگرد می‌کند");
     let line = done_line(&fa, "default", Op::Add, 2, "Blue", 1);
     assert!(line.contains(&skipped_line(&fa, 1)), "{line:?}");
     assert!(line.ends_with(&hint), "{line:?}");

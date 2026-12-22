@@ -1,7 +1,10 @@
 //! The provider join through the live window: two pane backends with overlapping request ids.
 use crate::{
     backend::{Backend, Event as BackendEvent},
-    g2::mn1::join::{Captured, Chosen},
+    g2::{
+        mn1::join::{Captured, Chosen},
+        sd1::seams::Wire,
+    },
     state::{tests::shell_with, Shell},
     window::pane::PaneHost,
 };
@@ -46,13 +49,13 @@ fn with(lines: &[String], needle: &str) -> Vec<String> {
 
 fn facts(id: u64) -> String {
     format!(
-        r#"{{"t":"formats","id":{id},"archive":[],"providers":{{"localsend":{{"installed":true,"command":"/usr/bin/localsend-cli","reason":""}}}}}}"#
+        r#"{{"t":"formats","id":{id},"archive":[],"providers":{{"localsend":{{"installed":true,"command":"","reason":""}},"taildrop":{{"installed":false,"command":"","reason":"Tailscale is not installed."}}}}}}"#
     )
 }
 
 fn peers(id: u64, name: &str) -> String {
     format!(
-        r#"{{"t":"localsendpeers","id":{id},"peers":[{{"name":"{name}","address":"10.0.0.2"}}],"reason":""}}"#
+        r#"{{"t":"localsendpeers","via":"localsend","id":{id},"looking":false,"peers":[{{"id":"id of {name}","name":"{name}","address":"10.0.0.2"}}],"reason":""}}"#
     )
 }
 
@@ -107,15 +110,36 @@ fn open(
         "a stale facts reply started discovery"
     );
     feed(shell, cx, side, &facts(id));
+    assert!(
+        with(&drain(receive), "\"op\":\"peers\"").is_empty(),
+        "an open menu alone looks for no device"
+    );
     captured
 }
+
+struct Pane<'a>(Option<&'a Backend>);
+impl Wire for Pane<'_> {
+    fn send(&self, line: String) -> bool {
+        self.0.is_some_and(|backend| backend.line(line).is_ok())
+    }
+}
+
+// The pause over the row has passed: that side's backend is asked for its LocalSend devices.
+fn look(shell: &Entity<Shell>, cx: &mut VisualTestContext, side: usize) -> bool {
+    shell.update_in(cx, |shell, _, _| {
+        let pane = Pane(shell.panes[side].as_ref().and_then(|host| host.backend.as_ref()));
+        shell.menu.providers.sides[side].row_opened(&pane, Role::LocalSend, 0)
+    })
+}
+
+const LOOK: &str = r#"{"c":"localsend","op":"peers","via":"localsend","id":1}"#;
 
 fn peer_names(shell: &Entity<Shell>, cx: &mut VisualTestContext, side: usize) -> Vec<String> {
     shell.read_with(cx, |shell, _| {
         shell.menu.providers.sides[side]
             .peers_for(Role::LocalSend)
-            .into_iter()
-            .map(|peer| peer.label)
+            .iter()
+            .map(|peer| peer.label.clone())
             .collect()
     })
 }
@@ -130,18 +154,12 @@ fn m9_integ_two_provider_backends_cannot_consume_each_others_reply(cx: &mut Test
         shell
     });
     let first = open(&shell, cx, 0, &mut left_lines);
-    let asked = with(&drain(&mut left_lines), "\"op\":\"peers\"");
-    assert_eq!(
-        asked,
-        vec![r#"{"c":"localsend","op":"peers","peer":"","paths":[],"id":1}"#.to_string()]
-    );
+    assert!(look(&shell, cx, 0));
+    assert_eq!(with(&drain(&mut left_lines), "\"op\":\"peers\""), [LOOK]);
     open(&shell, cx, 1, &mut right_lines);
-    let asked = with(&drain(&mut right_lines), "\"op\":\"peers\"");
-    // Each backend numbers its own requests, so both discovery asks carry id 1.
-    assert_eq!(
-        asked,
-        vec![r#"{"c":"localsend","op":"peers","peer":"","paths":[],"id":1}"#.to_string()]
-    );
+    assert!(look(&shell, cx, 1));
+    // Each backend numbers its own requests, so both looks carry id 1.
+    assert_eq!(with(&drain(&mut right_lines), "\"op\":\"peers\""), [LOOK]);
     assert!(
         drain(&mut left_lines)
             .iter()
@@ -156,7 +174,7 @@ fn m9_integ_two_provider_backends_cannot_consume_each_others_reply(cx: &mut Test
         "side 1's reply landed in side 0's sender"
     );
     assert!(shell.read_with(cx, |shell, _| shell.menu.providers.sides[0]
-        .localsend_checking()));
+        .looking(Role::LocalSend)));
     feed(&shell, cx, 0, &peers(1, "Phone A"));
     assert_eq!(peer_names(&shell, cx, 0), vec!["Phone A".to_string()]);
     assert_eq!(peer_names(&shell, cx, 1), vec!["Phone B".to_string()]);
@@ -172,7 +190,7 @@ fn m9_integ_two_provider_backends_cannot_consume_each_others_reply(cx: &mut Test
             ..first
         },
         action: "localsend".into(),
-        leaf: "Phone A".into(),
+        leaf: "id of Phone A".into(),
         paths: vec!["/files/a.txt".into()],
         claimed: Rc::clone(&claimed),
     };
@@ -182,10 +200,7 @@ fn m9_integ_two_provider_backends_cannot_consume_each_others_reply(cx: &mut Test
     let sent = with(&drain(&mut left_lines), "\"op\":\"send\"");
     assert_eq!(
         sent,
-        vec![
-            r#"{"c":"localsend","op":"send","peer":"Phone A","paths":["/files/a.txt"],"id":2}"#
-                .to_string()
-        ]
+        [r#"{"c":"localsend","op":"send","via":"localsend","peer":"id of Phone A","name":"Phone A","paths":["/files/a.txt"],"id":2}"#]
     );
     assert!(with(&drain(&mut right_lines), "\"op\":\"send\"").is_empty());
     let live = |shell: &Entity<Shell>, cx: &mut VisualTestContext, side: usize| {
@@ -232,6 +247,7 @@ fn provider_rows_reach_the_menu_only_while_installed_and_their_plugin_is_on(
     let (left, mut lines) = Backend::test_lines();
     let (shell, cx) = cx.add_window_view(|_, cx| shell_with(left, cx));
     open(&shell, cx, 0, &mut lines);
+    look(&shell, cx, 0);
     feed(&shell, cx, 0, &peers(1, "Phone A"));
     let context = |shell: &Entity<Shell>, cx: &mut VisualTestContext| {
         shell.read_with(cx, |shell, _| {
@@ -241,15 +257,15 @@ fn provider_rows_reach_the_menu_only_while_installed_and_their_plugin_is_on(
         })
     };
     let shown = context(&shell, cx);
-    assert!(shown.localsend_installed);
-    assert_eq!(shown.localsend_peers.len(), 1);
-    // The st2 switch off in ui.json hides the row at the next open, with no discovery ask.
+    let localsend = shown.localsend.expect("LocalSend is on");
+    assert_eq!((localsend.peers.len(), localsend.note), (1, None));
+    assert!(shown.taildrop.is_none(), "Tailscale is not on this machine");
+    // The st2 switch off in ui.json hides the row at the next open.
     shell.update_in(cx, |shell, _, _| {
         shell.launch.settings.data =
             filefinder::jsondoc::parse(r#"{"plugins":{"filefinder.localsend":{"enabled":false}}}"#).unwrap();
     });
     open(&shell, cx, 0, &mut lines);
-    assert!(with(&drain(&mut lines), "\"op\":\"peers\"").is_empty());
-    let hidden = context(&shell, cx);
-    assert!(!hidden.localsend_installed && hidden.localsend_peers.is_empty());
+    assert!(context(&shell, cx).localsend.is_none());
+    assert!(!look(&shell, cx, 0), "a hidden row looks for nothing");
 }

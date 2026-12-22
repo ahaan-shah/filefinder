@@ -326,6 +326,6 @@ fn pb_clipboard_ey360_transfer_receipt_keeps_its_undo_target(cx: &mut TestAppCon
     });
     assert_eq!(
         (primary.as_str(), undo.as_str()),
-        ("Copied 1 item", "z undoes")
+        ("Copied 1 item", "u undoes")
     );
 }

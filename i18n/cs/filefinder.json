@@ -1896,7 +1896,6 @@
   "send.providers.empty": "Není co odeslat.",
   "send.providers.finished": "LocalSend dokončil přenos.",
   "send.providers.menu_stale": "Tato nabídka je zastaralá. Otevřete ji znovu.",
-  "send.providers.no_cli": "localsend-cli již není nainstalován.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Odesílání %1 na %2 přes LocalSend",
   "send.providers.share_ask_failed": "Dropbox nelze požádat o odkaz ke sdílení.",

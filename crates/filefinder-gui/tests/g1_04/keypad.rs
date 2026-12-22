@@ -19,13 +19,15 @@ const VIEWS: &[Context] = &[Listing, Rail, Preview, Pdf];
 const PANES: &[Context] = &[Listing, Rail];
 
 // Every non-empty action v0.3.12's Keymap.js gives a keypad operator with KeypadModifier set, plus PR #302's Control-only text size chords; any other answer is none.
-const ANSWERS: [(&str, &str, u8, &str, &[Context]); 19] = [
+const ANSWERS: [(&str, &str, u8, &str, &[Context]); 21] = [
     ("all", "add", 0, "zoomIn", VIEWS),
     ("all", "add", SHIFT, "zoomIn", VIEWS),
     ("all", "add", CONTROL | SHIFT, "textSizeUp", PANES),
     ("all", "subtract", 0, "zoomOut", VIEWS),
     ("all", "subtract", SHIFT, "zoomOut", VIEWS),
     ("all", "subtract", CONTROL | SHIFT, "textSizeDown", PANES),
+    ("default", "divide", 0, "search", &[Listing]),
+    ("default", "divide", SHIFT, "search", &[Listing]),
     ("all", "divide", 0, "filter", PANES),
     ("all", "divide", SHIFT, "filter", PANES),
     ("all", "separator", 0, "settings", PANES),

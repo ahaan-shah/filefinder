@@ -113,6 +113,11 @@ impl PluginsPage {
         }
     }
 
+    /// The open plugin's name, None on the list.
+    pub fn open_title(&self) -> Option<String> {
+        self.open_plugin().map(|plugin| pages::name(plugin, &self.i18n))
+    }
+
     pub fn catalog(&self) -> &I18n {
         &self.i18n
     }

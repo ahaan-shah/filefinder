@@ -1,5 +1,5 @@
 //! The empty folder's hero view: captions loop while shown; a fade repaints only the caption, and a timer waits between beats.
-use super::caption::{caseless, tracking_for, Place, Slot, TRACKING};
+use super::caption::{tracking_for, Place, Slot, TRACKING};
 use super::{bump, empty_omi, now_ms, Counters, Ink};
 use crate::feedback::spinner::Crawl;
 use crate::list::{Palette, Typeface};
@@ -95,21 +95,13 @@ impl EmptyHero {
         hero
     }
 
-    /// Phrases are translated, raised and tracked once per language (caseless scripts neither), never in render or paint.
+    /// Phrases are translated once per language, never in render or paint.
     pub fn translated(&mut self, catalog: &I18n) {
         self.shaped = None;
-        let raised = !caseless(catalog.language());
         self.tracking = tracking_for(catalog.language());
         self.phrases = PHRASES
             .iter()
-            .map(|key| {
-                let phrase = catalog.tr(key);
-                if raised {
-                    phrase.to_uppercase().into()
-                } else {
-                    phrase.into()
-                }
-            })
+            .map(|key| catalog.tr(key).into())
             .collect();
     }
 

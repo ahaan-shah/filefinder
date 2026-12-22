@@ -97,7 +97,8 @@ fn bfx325_no_trash_keys_review_before_permanent_delete(cx: &mut TestAppContext) 
         ("mac", "ctrl-delete"),
         ("vim", "shift-d"),
         ("windows", "ctrl-d"),
-        ("default", "d d"),
+        ("default", "d"),
+        ("windows", "d d"),
     ] {
         for confirm in [false, true] {
             let (shell, cx) =
@@ -166,7 +167,12 @@ fn bfx325_no_trash_keys_review_before_permanent_delete(cx: &mut TestAppContext) 
 
 #[gpui::test]
 fn bfx325_no_trash_pair_names_review_and_a_denied_review_never_deletes(cx: &mut TestAppContext) {
-    let (shell, cx) = super::test_shell::open_root_at(cx, SMB);
+    let (shell, cx) = open_root_with(cx, r#""keys":"windows","view":"list""#, None);
+    cx.update(|window, cx| {
+        shell.update(cx, |shell, cx| {
+            let _ = shell.step(0, Step::OpenPlace(SMB.into()), window, cx);
+        })
+    });
     land(&shell, cx, SMB, vec![row("notes.txt", false)], 1);
     let mut sent = wire(&shell, cx);
     cx.simulate_keystrokes("d");
@@ -223,7 +229,7 @@ fn line_text(
 fn ey144_escape_after_d_on_a_landed_row_only_disarms(cx: &mut TestAppContext) {
     let (shell, cx) = open_root_with(
         cx,
-        r#""keys":"default","view":"list","escapeUp":true"#,
+        r#""keys":"windows","view":"list","escapeUp":true"#,
         Some("/files/alpha.txt"),
     );
     land(
@@ -249,7 +255,7 @@ fn ey144_escape_after_d_on_a_landed_row_only_disarms(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn ey179_first_d_on_a_marked_block_says_the_pair(cx: &mut TestAppContext) {
-    let (shell, cx) = open_root_with(cx, r#""keys":"default","view":"list""#, None);
+    let (shell, cx) = open_root_with(cx, r#""keys":"windows","view":"list""#, None);
     land(&shell, cx, "/files", ten(), 1);
     set_cursor(&shell, cx, 1);
     cx.simulate_keystrokes("v shift-j");
@@ -271,8 +277,8 @@ fn ey115_backspace_in_an_empty_filter_after_ctrl_a_stays_in_the_folder(cx: &mut 
     land(&shell, cx, "/files", ten(), 1);
     let before = lists(&shell, cx);
     for keys in [
-        "/ ctrl-a backspace",
-        "escape / n t ctrl-a escape / ctrl-a backspace",
+        "f ctrl-a backspace",
+        "escape f n t ctrl-a escape f ctrl-a backspace",
     ] {
         cx.simulate_keystrokes(keys);
         let (place, up, typing, query) = shell.read_with(cx, |shell, _| {
@@ -299,13 +305,13 @@ fn ey115_backspace_in_an_empty_filter_after_ctrl_a_stays_in_the_folder(cx: &mut 
 }
 
 #[gpui::test]
-fn ey194_dd_selects_the_row_that_takes_the_trashed_ones_place(cx: &mut TestAppContext) {
+fn ey194_d_selects_the_row_that_takes_the_trashed_ones_place(cx: &mut TestAppContext) {
     let (shell, cx) = open_root_with(cx, r#""keys":"default","view":"list""#, None);
     let mut rows = ten();
     land(&shell, cx, "/files", rows.clone(), 1);
     set_cursor(&shell, cx, 2);
     let mut sent = wire(&shell, cx);
-    cx.simulate_keystrokes("d d");
+    cx.simulate_keystrokes("d");
     assert_eq!(
         sent(),
         [r#"{"c":"trash","rows":[2],"menuId":0,"listing":1}"#]
@@ -339,7 +345,7 @@ fn ey194_a_trash_answered_during_a_watch_reread_still_selects_the_replacement(
     land(&shell, cx, "/files", rows.clone(), 1);
     set_cursor(&shell, cx, 2);
     let mut sent = wire(&shell, cx);
-    cx.simulate_keystrokes("d d");
+    cx.simulate_keystrokes("d");
     assert_eq!(sent().len(), 1);
     cx.update(|window, cx| {
         shell.update(cx, |shell, cx| {
@@ -359,5 +365,44 @@ fn ey194_a_trash_answered_during_a_watch_reread_still_selects_the_replacement(
         (2, vec![2]),
         "the replacement row stays selected"
     );
+    shell.update(cx, |shell, _| shell.stop_for_app_quit());
+}
+
+// One press is one trash: holding d down must not walk through the folder.
+#[gpui::test]
+fn a_held_d_trashes_once_and_a_held_move_still_repeats(cx: &mut TestAppContext) {
+    let (shell, cx) = open_root_with(cx, r#""keys":"default","view":"list""#, None);
+    land(&shell, cx, "/files", ten(), 1);
+    set_cursor(&shell, cx, 2);
+    let mut sent = wire(&shell, cx);
+    let press = |cx: &mut gpui::VisualTestContext, key: &str, is_held: bool| {
+        let mut keystroke = gpui::Keystroke::parse(key).unwrap();
+        keystroke.key_char = Some(key.into());
+        cx.simulate_event(gpui::KeyDownEvent {
+            keystroke,
+            is_held,
+            prefer_character_input: false,
+        });
+    };
+    press(cx, "d", false);
+    for _ in 0..5 {
+        press(cx, "d", true);
+    }
+    let trashed = sent();
+    assert_eq!(
+        trashed
+            .iter()
+            .filter(|line| line.contains(r#""c":"trash""#))
+            .count(),
+        1,
+        "{trashed:?}"
+    );
+    let cursor = |cx: &mut gpui::VisualTestContext| {
+        shell.read_with(cx, |shell, _| shell.panes[0].as_ref().unwrap().pane.cursor)
+    };
+    let before = cursor(cx);
+    press(cx, "j", false);
+    press(cx, "j", true);
+    assert_eq!(cursor(cx), before + 2);
     shell.update(cx, |shell, _| shell.stop_for_app_quit());
 }

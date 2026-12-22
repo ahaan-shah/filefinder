@@ -191,7 +191,7 @@ fn the_line_splits_the_undo_target_and_keeps_esc_ahead_of_it() {
             line.secondary.as_str(),
             line.undo.as_str()
         ),
-        ("Copied 1 item", "", "z undoes")
+        ("Copied 1 item", "", "u undoes")
     );
     bar.say("Renamed to notes.txt", false, "", Hint::None, 0);
     let line = bar.line(&catalog, "");
@@ -205,7 +205,7 @@ fn the_line_splits_the_undo_target_and_keeps_esc_ahead_of_it() {
             line.undo.as_str(),
             line.detail.as_str()
         ),
-        (" · esc dismisses", "z undoes", "disk full")
+        (" · esc dismisses", "u undoes", "disk full")
     );
     let same = bar.line(&catalog, "Copy failed.");
     assert_eq!(same.secondary, "");
@@ -220,7 +220,7 @@ fn the_line_splits_the_undo_target_and_keeps_esc_ahead_of_it() {
     let line = bar.line(&catalog, "");
     assert_eq!(
         (line.secondary.as_str(), line.undo.as_str()),
-        (" · rclone uploads them in the background", "z undoes")
+        (" · rclone uploads them in the background", "u undoes")
     );
     bar.say("Copied 1 item", false, "", Hint::Paste, 0);
     assert_eq!(bar.line(&catalog, "").secondary, " · p pastes");
@@ -240,12 +240,12 @@ fn a_no_trash_refusal_carries_its_key_and_belongs_to_its_place() {
         (line.primary.as_str(), line.secondary.as_str()),
         (
             "This location has no Trash",
-            " · esc dismisses · shift-delete deletes"
+            " · esc dismisses · D deletes"
         )
     );
     assert_eq!(
         (line.hint.as_str(), line.extra.as_str()),
-        (" · esc dismisses · shift-delete deletes", "")
+        (" · esc dismisses · D deletes", "")
     );
     bar.set_activity(1, "Converting 1 of 3", 0, false, false, 0);
     let line = bar.line(&catalog, "");
@@ -293,13 +293,13 @@ fn every_notice_end_takes_its_hint_with_it() {
     assert_eq!(bar.line(&catalog, "").hint, "");
 }
 
-/// EY-421: the trash receipt's "· z undoes" leaves the sentence for the muted undo target, as Status.js hintOf splits it.
+/// EY-421: the trash receipt's "· u undoes" leaves the sentence for the muted undo target, as Status.js hintOf splits it.
 #[test]
 fn ey421_a_receipts_undo_tail_draws_as_the_undo_target() {
     let catalog = english();
     let said = crate::ui_logic_op1::lines::trashed(&catalog, "default", 1, 0, "");
     assert_eq!(
-        said, "Moved 1 item to Trash · z undoes",
+        said, "Moved 1 item to Trash · u undoes",
         "the receipt as op1 says it"
     );
     let (text, hint) = crate::ui_logic_fb1::status::split_undo(&said, &catalog, "default");
@@ -314,7 +314,7 @@ fn ey421_a_receipts_undo_tail_draws_as_the_undo_target() {
         line.primary, "Moved 1 item to Trash",
         "the foreground sentence"
     );
-    assert_eq!(line.undo, "z undoes", "the muted undo target");
+    assert_eq!(line.undo, "u undoes", "the muted undo target");
     assert_eq!(
         bar.transient_text(&catalog),
         said,
@@ -340,7 +340,7 @@ fn ey421_a_receipts_undo_tail_draws_as_the_undo_target() {
             "{receipt}"
         );
     }
-    let embedded = "Created notes · z undoes.txt";
+    let embedded = "Created notes · u undoes.txt";
     assert_eq!(
         crate::ui_logic_fb1::status::split_undo(embedded, &catalog, "default"),
         (embedded.to_owned(), Hint::None),
@@ -363,7 +363,7 @@ fn an_error_receipt_offers_no_undo_target() {
     done.say_receipt(&catalog, &said, false, "", 0);
     assert_eq!(
         done.line(&catalog, "").undo,
-        "z undoes",
+        "u undoes",
         "a receipt offers undo"
     );
     let mut failed = Messages::new("default");

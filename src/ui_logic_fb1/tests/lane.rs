@@ -7,13 +7,13 @@ use crate::ui_logic_fb1::status::{
 #[test]
 fn the_secondary_lane_joins_its_parts_in_the_shipped_order() {
     assert_eq!(
-        secondary_text("z undoes", false, false, "", &[], false, "", ""),
-        " · z undoes"
+        secondary_text("u undoes", false, false, "", &[], false, "", ""),
+        " · u undoes"
     );
     assert_eq!(secondary_text("", false, false, "", &[], false, "", ""), "");
     assert_eq!(
         secondary_text(
-            "esc dismisses · z undoes",
+            "esc dismisses · u undoes",
             true,
             false,
             "",
@@ -22,7 +22,7 @@ fn the_secondary_lane_joins_its_parts_in_the_shipped_order() {
             "",
             ""
         ),
-        " · esc dismisses · z undoes"
+        " · esc dismisses · u undoes"
     );
     assert_eq!(
         secondary_text(

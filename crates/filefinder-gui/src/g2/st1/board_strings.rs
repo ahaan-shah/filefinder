@@ -2,7 +2,7 @@
 
 pub(super) const VIEW: &[&str] = &[
     "View",
-    "esc",
+    "Esc",
     "Places",
     "Plugins",
     "Preview",
@@ -67,7 +67,7 @@ pub(super) const VIEW: &[&str] = &[
 
 pub(super) const GIT: &[&str] = &[
     "View",
-    "esc",
+    "Esc",
     "Places",
     "Plugins",
     "Preview",
@@ -132,7 +132,7 @@ pub(super) const GIT: &[&str] = &[
 
 pub(super) const OPENING: &[&str] = &[
     "View",
-    "esc",
+    "Esc",
     "Places",
     "Plugins",
     "Preview",
@@ -197,7 +197,7 @@ pub(super) const OPENING: &[&str] = &[
 
 pub(super) const PLACES: &[&str] = &[
     "Places",
-    "esc",
+    "Esc",
     "View",
     "Plugins",
     "Preview",
@@ -231,7 +231,7 @@ pub(super) const PLACES: &[&str] = &[
 
 pub(super) const FAVORITES: &[&str] = &[
     "Places",
-    "esc",
+    "Esc",
     "View",
     "Plugins",
     "Preview",
@@ -267,7 +267,7 @@ pub(super) const FAVORITES: &[&str] = &[
 
 pub(super) const PREVIEW: &[&str] = &[
     "Preview",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -296,7 +296,7 @@ pub(super) const PREVIEW: &[&str] = &[
 
 pub(super) const KEYS: &[&str] = &[
     "Keys",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -329,7 +329,7 @@ pub(super) const KEYS: &[&str] = &[
 
 pub(super) const DISPLAY: &[&str] = &[
     "Display",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -361,7 +361,7 @@ pub(super) const DISPLAY: &[&str] = &[
 
 pub(super) const MENUS: &[&str] = &[
     "Menus",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -395,7 +395,7 @@ pub(super) const MENUS: &[&str] = &[
 
 pub(super) const MENUS_EXTRAS: &[&str] = &[
     "Menus",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -425,7 +425,7 @@ pub(super) const MENUS_EXTRAS: &[&str] = &[
 
 pub(super) const ABOUT: &[&str] = &[
     "About",
-    "esc",
+    "Esc",
     "View",
     "Places",
     "Plugins",
@@ -461,7 +461,7 @@ pub(super) const ABOUT: &[&str] = &[
 
 pub(super) const SEARCH: &[&str] = &[
     "Settings",
-    "esc",
+    "Esc",
     "thumb",
     "View",
     "Places",
@@ -490,7 +490,7 @@ pub(super) const SEARCH: &[&str] = &[
 
 pub(super) const KEYMAP: &[&str] = &[
     "Keyboard Shortcuts",
-    "esc",
+    "Esc",
     "Move",
     "j",
     "/",

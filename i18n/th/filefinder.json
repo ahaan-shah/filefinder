@@ -1772,7 +1772,6 @@
   "send.providers.empty": "ไม่มีอะไรให้ส่ง",
   "send.providers.finished": "LocalSend ถ่ายโอนเสร็จแล้ว",
   "send.providers.menu_stale": "เมนูนั้นล้าสมัยแล้ว เปิดอีกครั้ง",
-  "send.providers.no_cli": "localsend-cli ไม่ได้ติดตั้งอยู่แล้ว",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "กำลังส่ง %1 ไปยัง %2 ด้วย LocalSend",
   "send.providers.share_ask_failed": "ขอลิงก์แชร์จาก Dropbox ไม่ได้",

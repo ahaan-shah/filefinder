@@ -208,6 +208,9 @@ fn key_delivery_state_reads_the_vim_pair_arm(cx: &mut TestAppContext) {
 #[gpui::test]
 fn key_delivery_state_reads_the_dd_arm_and_escape_ends_it(cx: &mut TestAppContext) {
     let (handle, _lines) = open(cx);
+    edit(cx, handle, |shell, _, _| {
+        shell.launch.settings.data = parse(r#"{"keys":"windows"}"#);
+    });
     key(cx, handle, "d");
     let armed = state(cx, handle);
     assert!(
@@ -303,7 +306,7 @@ fn key_delivery_state_reads_search_and_its_focus(cx: &mut TestAppContext) {
 #[gpui::test]
 fn key_delivery_state_reads_the_filter_line(cx: &mut TestAppContext) {
     let (handle, _lines) = open(cx);
-    key(cx, handle, "/");
+    key(cx, handle, "f");
     let open_line = state(cx, handle);
     assert_eq!(field(&open_line, "filterTyping"), &Json::Bool(true));
     assert_eq!(field(&open_line, "filterQuery"), &Json::Str(String::new()));

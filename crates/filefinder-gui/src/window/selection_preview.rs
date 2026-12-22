@@ -25,6 +25,8 @@ mod doc_readers;
 pub(crate) mod docs;
 #[path = "selection_preview_fitted.rs"]
 mod fitted;
+#[path = "selection_preview_folder.rs"]
+pub(crate) mod folder;
 #[path = "selection_preview_frames.rs"]
 mod frame_feedback;
 #[path = "selection_preview_host.rs"]
@@ -86,6 +88,7 @@ pub enum Kind {
     Symlink,
     Facts,
     Multi,
+    Folder,
 }
 impl Kind {
     /// The state ui/Ipc.qml previewColumnState reads: a document row keeps its row state's word.
@@ -103,6 +106,7 @@ impl Kind {
             Self::Symlink => "symlink",
             Self::Facts => "unsupported",
             Self::Multi => "multi",
+            Self::Folder => "folder",
         }
     }
     /// Facts.js tall(): text, code, an archive list and a PDF fill the column down to the name.
@@ -116,6 +120,7 @@ impl Kind {
                 | Self::Html
                 | Self::Archive
                 | Self::Pdf
+                | Self::Folder
         )
     }
     /// PreviewColumn.qml wantsThumb: the states whose frame draws a thumbnail when one exists.
@@ -137,7 +142,7 @@ impl Kind {
             Self::Archive => State::Archive,
             Self::Symlink => State::Symlink,
             Self::Multi => State::Multi,
-            Self::Model | Self::Office | Self::Facts => State::Unsupported,
+            Self::Model | Self::Office | Self::Facts | Self::Folder => State::Unsupported,
         }
     }
     fn of(row: &RowFacts) -> Self {
@@ -194,9 +199,10 @@ pub(crate) struct Subject {
     pub selected_count: usize,
 }
 impl Subject {
-    pub(crate) fn for_pane(host: &super::pane::PaneHost) -> Option<Self> {
+    /// Columns draws a folder as its next column, so only the other views (`folders`) preview one here.
+    pub(crate) fn for_pane(host: &super::pane::PaneHost, folders: bool) -> Option<Self> {
         let row = host.pane.held.row(host.pane.cursor)?;
-        if row.name.is_empty() || (row.dir && host.selected.len() <= 1) {
+        if row.name.is_empty() || (row.dir && !folders && host.selected.len() <= 1) {
             return None;
         }
         Some(Self {
@@ -226,6 +232,8 @@ impl Subject {
     fn kind(&self) -> Kind {
         if self.selected_count > 1 {
             Kind::Multi
+        } else if self.row.dir {
+            Kind::Folder
         } else {
             Kind::of(&self.row)
         }
@@ -249,6 +257,8 @@ pub(crate) struct Frame {
     pub meta: Option<Json>,
     /// The meta reply as Facts.js reads it.
     pub facts: Option<Meta>,
+    /// A folder's own first names, once the backend has answered.
+    pub inside: Option<folder::Inside>,
     pub thumb_answered: bool,
     pub thumb_observation: Option<thumbnail_observer::Observation>,
     pub source: Option<gpui::Resource>,
@@ -377,6 +387,8 @@ pub struct SelectionPreview {
     pub(crate) catalog: Arc<filefinder::i18n::I18n>,
     pub(crate) face: crate::list::Typeface,
     pub(crate) corner: f32,
+    /// Whether the pane shows hidden names, which a folder's preview follows.
+    pub(crate) hidden: bool,
     pub(crate) full_facts: bool,
     pub(crate) automatic: bool,
     pub(crate) media_backend: Option<Rc<dyn crate::g2::pv3::engine::Backend>>,

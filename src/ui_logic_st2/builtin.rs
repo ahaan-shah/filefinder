@@ -1,11 +1,14 @@
 //! The features that ship as plugins inside Filefinder's package.
 use super::manifest::{self, Manifest};
 
-// Each ships on and still shows its rows only where its app is.
-pub const BUILTINS: [(&str, bool); 1] = [
+// Each ships on; Taildrop still shows its row only where Tailscale is installed.
+pub const BUILTINS: [(&str, bool); 2] = [
     (r#"{"schemaVersion":1,"id":"filefinder.localsend","name":"LocalSend","version":"0.4.0","author":"Filefinder","license":"MIT",
 "description":"Send files to nearby devices with LocalSend.","kinds":["send-target"],
-"sendTargets":{"label":"LocalSend","glyph":"localsend"},"access":["selection","network","exec:localsend"]}"#, true),
+"sendTargets":{"label":"LocalSend","glyph":"localsend"},"access":["selection","network"]}"#, true),
+    (r#"{"schemaVersion":1,"id":"filefinder.tailscale","name":"Taildrop","version":"0.4.0","author":"Filefinder","license":"MIT",
+"description":"Send files to your devices with Taildrop.","kinds":["send-target"],
+"sendTargets":{"label":"Taildrop","glyph":"tailscale"},"access":["selection","network","exec:tailscale"]}"#, true),
 ];
 
 pub fn manifests() -> Vec<(Manifest, bool)> {

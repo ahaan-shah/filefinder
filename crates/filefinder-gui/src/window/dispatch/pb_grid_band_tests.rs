@@ -122,7 +122,7 @@ fn band_swallows_keys(cx: &mut TestAppContext, view: View) {
             "the release over the rows keeps the rollback"
         );
     });
-    cx.simulate_keystrokes("/");
+    cx.simulate_keystrokes("f");
     shell.read_with(cx, |shell, _| {
         assert!(
             shell.panes[0].as_ref().unwrap().filter.owner.typing(),

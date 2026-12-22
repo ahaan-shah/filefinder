@@ -49,6 +49,12 @@ impl Fonts {
         }
     }
 
+    /// The fixed-width face code and plain text draw in, whatever the interface font is; `face` before fonts are known.
+    pub fn code(face: &Typeface, cx: &gpui::App) -> gpui::Font {
+        cx.try_global::<Self>()
+            .map_or_else(|| face.font.clone(), |fonts| font(fonts.family.clone()))
+    }
+
     pub fn stored(settings: &Json) -> textsize::Stored {
         textsize::parse(
             settings

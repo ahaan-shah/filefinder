@@ -25,6 +25,7 @@ impl SelectionPreview {
             catalog,
             face,
             corner: 0.,
+            hidden: false,
             full_facts: false,
             automatic: true,
             media_backend: None,

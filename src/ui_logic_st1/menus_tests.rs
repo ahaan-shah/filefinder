@@ -69,7 +69,7 @@ fn every_heading_reports_its_own_group() {
         })
         .collect();
     assert_eq!(drawn.join(", "), "Basic File Actions|6 of 6|all, Destructive|no master, Open and Inspect|10 of 14|some, \
-        Extras|13 of 13|all, Shortcuts|no master, Always Shown|no master");
+        Extras|14 of 14|all, Shortcuts|no master, Always Shown|no master");
     let inspect = groups[2];
     assert_eq!((focusable(inspect), focusable(groups[1])), (true, false));
     let mut kept = toggle_master(&ids(&["moveto", "copyto", "properties", "permissions", "paste"]), &inspect.ids);
@@ -90,7 +90,7 @@ fn menus_rows_lead_with_the_master_and_draw_counts() {
     let checks: Vec<&str> = menus.iter().filter(|r| r.kind == Kind::Check).map(|r| r.id.as_str()).collect();
     assert_eq!(checks.join(","), "cut,copy,paste,duplicate,rename,trash,delete,openwith,print,run,openAsText,openTerminal,openAgent,\
 moveto,copyto,properties,permissions,makeExecutable,copyAs,showOriginal,tags,compress,extract,convert,flashDrive,\
-localsend,rclone,actions,placeMenu,updateFilefinder,toggleLangMarks,extThumbs,pasteAs,invertSelection,keyHints");
+taildrop,localsend,rclone,actions,placeMenu,updateFilefinder,toggleLangMarks,extThumbs,pasteAs,invertSelection,keyHints");
 }
 
 #[test]
@@ -123,7 +123,7 @@ fn menus_cursor_steps_over_read_only_rows() {
 #[test]
 fn switch_inventory_counts_and_destructive_row() {
     let menus = rows(&[], true);
-    assert_eq!(menus.iter().filter(|r| r.kind == Kind::Check && r.id != "keyHints").count(), 34);
+    assert_eq!(menus.iter().filter(|r| r.kind == Kind::Check && r.id != "keyHints").count(), 35);
     assert_eq!(say(&find(&menus, "tags").label), "Tags");
     assert_eq!(find(&menus, "delete").role, Role::Error);
     assert_eq!(say(&find(&menus, "delete").value), "off by default");

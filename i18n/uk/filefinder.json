@@ -2018,7 +2018,6 @@
   "send.providers.empty": "Нічого надсилати.",
   "send.providers.finished": "LocalSend завершив передавання.",
   "send.providers.menu_stale": "Це меню застаріло. Відкрийте його знову.",
-  "send.providers.no_cli": "localsend-cli більше не встановлено.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Надсилання на %2 через LocalSend: %1",
   "send.providers.share_ask_failed": "Не вдалося запитати в Dropbox посилання для спільного доступу.",

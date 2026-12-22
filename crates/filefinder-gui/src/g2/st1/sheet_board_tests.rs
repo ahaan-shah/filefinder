@@ -93,7 +93,7 @@ fn the_resting_sheet_draws_every_keymap_board_string() {
     let sheet = Sheet::new("default", english(), Sources::default());
     let mut drawn = vec![
         sheet.catalog.tr("keys.action.keymapSheet"),
-        "esc".into(),
+        "Esc".into(),
         "/".into(),
     ];
     let headings: Vec<String> = SHEET_GROUPS
@@ -118,7 +118,7 @@ fn the_resting_sheet_draws_every_keymap_board_string() {
 fn the_perm_query_lists_the_two_board_rows() {
     assert_eq!(
         queried("perm"),
-        ["shift-delete|Delete permanently", "|Permissions…"]
+        ["D / shift-delete|Delete permanently", "|Permissions…"]
     );
 }
 

@@ -52,9 +52,11 @@ impl Shell {
             let Some(host) = self.panes[side].as_mut() else {
                 continue;
             };
+            // Columns previews in its last column; the other views give the focused pane's file a card of its own.
+            let columns = self.view == View::Columns;
+            let carded = geometry.preview.width > 0. && !columns;
             let visible = setting.column
-                && side == 0
-                && self.view == View::Columns
+                && if columns { side == 0 } else { carded && side == self.focus_side }
                 && self.slots.covers[side].is_none()
                 && !host.stopped
                 && host.backend.is_some();
@@ -74,7 +76,7 @@ impl Shell {
             let Some(entity) = host.preview.clone() else {
                 continue;
             };
-            let subject = Subject::for_pane(host);
+            let subject = Subject::for_pane(host, !columns);
             let share = share(&self.launch.settings.data);
             let width = crate::columns::geometry::Layout::weighted(
                 geometry.panes[side].width,
@@ -91,7 +93,12 @@ impl Shell {
                 0.
             };
             let strip = self.slots.strip_height_for(side) + search;
-            let height = geometry.content_height_for(side, self.view, strip);
+            let (width, height) = if columns {
+                (width, geometry.content_height_for(side, self.view, strip))
+            } else {
+                (geometry.preview.width, geometry.preview.height)
+            };
+            let hidden = host.nav.folders.borrow().hidden;
             let folder_wait = self.view == View::Columns
                 && entity.read(cx).drawn.is_some()
                 && host.columns.as_ref().is_some_and(|columns| {
@@ -117,6 +124,7 @@ impl Shell {
                 view.face = host.list.borrow().typeface.clone();
                 view.catalog = self.locale.catalog.clone();
                 view.corner = self.corner;
+                view.hidden = hidden;
                 view.automatic = setting.automatic;
                 view.full_facts = self
                     .launch
@@ -228,9 +236,19 @@ impl Shell {
                 };
                 return entity.update(cx, |view, cx| view.on_line(&document, line, window, cx));
             }
+            // Every peek is offered here first; the views that ask for their own still see it.
+            Event::Peeked(document) => entity.update(cx, |view, cx| view.peeked(document, cx)),
             _ => {}
         }
         false
+    }
+
+    /// The focused pane's preview for the card right of the panes, while its view has one.
+    pub(crate) fn preview_card(&self, cx: &gpui::App) -> Option<gpui::AnyElement> {
+        use gpui::IntoElement;
+        let preview = self.panes[self.focus_side].as_ref()?.preview.clone()?;
+        (self.view != View::Columns && preview.read(cx).visible)
+            .then(|| preview.into_any_element())
     }
 
     pub(crate) fn stop_selection_previews(&mut self, window: &mut Window, cx: &mut Context<Self>) {

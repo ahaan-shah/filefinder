@@ -16,6 +16,8 @@ use gpui::{div, prelude::*, px, IntoElement, Render, Window};
 pub(super) const FRAME_BORDER: f32 = 1.;
 /// The opacity of a symlink's or an undrawn kind's state mark.
 const STATE_MARK_OPACITY: f32 = 0.7;
+/// How far the preview's well stands off its card.
+const WELL: f32 = 0.05;
 
 impl SelectionPreview {
     /// An empty text or code file settled with nothing to draw: its frame stands the document glyph in.
@@ -143,9 +145,15 @@ impl Render for SelectionPreview {
             .relative()
             .w_full()
             .border_1()
-            .border_color(
-                crate::presentation::frames::Frames::from_palette(&roles, self.corner).ink,
-            )
+            .map(|media| match theme.ground {
+                // A shallow well on the preview's card, no outline.
+                Some(_) => media
+                    .bg(theme.step(WELL))
+                    .border_color(theme.step(WELL)),
+                None => media.border_color(
+                    crate::presentation::frames::Frames::from_palette(&roles, self.corner).ink,
+                ),
+            })
             .rounded(px(self.corner))
             .overflow_hidden()
             .child(frame_probe)
@@ -157,6 +165,12 @@ impl Render for SelectionPreview {
             media.h(px(height)).flex_none()
         };
         let mark_size = crate::window::preview_facts::state_mark_size(&self.face);
+        // A mask clips to a rectangle alone, so a picture rounds itself to the well it fills.
+        let picture_corner = if theme.ground.is_some() {
+            (self.corner - FRAME_BORDER).max(0.)
+        } else {
+            0.
+        };
         let state_mark = |glyph: Glyph, ink: gpui::Hsla, note: Option<String>| {
             div()
                 .size_full()
@@ -193,6 +207,7 @@ impl Render for SelectionPreview {
             media = media.child(MediaElement {
                 picture: Picture::Failed { sentence },
                 reserve: 0.,
+                corner: 0.,
                 ink,
                 typeface: self.face.clone(),
                 cache: self.caches.view.clone(),
@@ -208,13 +223,20 @@ impl Render for SelectionPreview {
                 .debug_selector(|| "column-preview-empty-glyph".into()),
             );
         } else {
-            let fitted = super::fitted::fitted(frame, width, height, window.scale_factor());
+            let fitted = super::fitted::fitted(
+                frame,
+                width,
+                height,
+                window.scale_factor(),
+                picture_corner,
+            );
             let moving = super::picture::moving(
                 frame,
                 gif_at,
                 width,
                 height,
                 window.scale_factor(),
+                picture_corner,
                 self.frames.clone(),
             );
             let player_failed = matches!(&frame.mounted, Mounted::Media(Some(player))
@@ -247,6 +269,7 @@ impl Render for SelectionPreview {
                     let element = MediaElement {
                         picture,
                         reserve: 0.,
+                        corner: picture_corner,
                         ink,
                         typeface: self.face.clone(),
                         cache: self.caches.view.clone(),
@@ -266,6 +289,12 @@ impl Render for SelectionPreview {
                 _ if frame.kind == Kind::Multi => {
                     media.child(multi::stack(&frame.subject, mark_size, roles.muted_frame))
                 }
+                _ if frame.inside.is_some() => media.children(
+                    frame
+                        .inside
+                        .as_ref()
+                        .map(|inside| self.folder_view(inside, height, &roles)),
+                ),
                 _ if moving.is_some() => media.children(moving),
                 _ if fitted.is_some() => media.children(fitted),
                 _ if frame.kind == Kind::Symlink => media.child(state_mark(

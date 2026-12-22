@@ -101,10 +101,10 @@ fn footer_feedback_link_receipt_replaces_copy_and_expires_with_undo(cx: &mut Tes
     );
     assert_eq!(
         call(cx, handle, "lastMessage"),
-        Reply::value("Linked 1 item · z undoes")
+        Reply::value("Linked 1 item · u undoes")
     );
     assert_eq!(secondary(cx, handle), "");
-    assert_eq!(undo(cx, handle), "z undoes");
+    assert_eq!(undo(cx, handle), "u undoes");
     advance(cx, handle, filefinder::ui_logic_fb1::messages::MESSAGE_MS);
     assert_eq!(call(cx, handle, "lastMessage"), Reply::value(""));
     assert_eq!(call(cx, handle, "statusPrimary"), Reply::value(""));
@@ -119,7 +119,7 @@ fn footer_feedback_link_counts_and_errors_survive_the_notice_timer(cx: &mut Test
             r#"{"t":"linked","ok":2,"failed":1,"skipped":3}"#,
             "Linked 2 items · 1 failed · 3 skipped",
             false,
-            "z undoes",
+            "u undoes",
         ),
         (
             r#"{"t":"linked","ok":0,"failed":1,"skipped":0}"#,
@@ -131,7 +131,7 @@ fn footer_feedback_link_counts_and_errors_survive_the_notice_timer(cx: &mut Test
             r#"{"t":"linked","ok":1,"failed":0,"skipped":0,"note":"Could not remove the replaced link"}"#,
             "Linked 1 item · Could not remove the replaced link",
             true,
-            "z undoes",
+            "u undoes",
         ),
     ] {
         let handle = open(cx);

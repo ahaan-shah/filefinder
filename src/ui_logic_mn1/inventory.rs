@@ -150,6 +150,7 @@ pub const INVENTORY: &[Spec] = &[
         "F",
         "archive",
     ),
+    spec("taildrop", "menu.row.taildrop", "taildrop", "F", "share"),
     spec("localsend", "menu.row.localsend", "localsend", "F", "share"),
     spec(
         "sendRclone",

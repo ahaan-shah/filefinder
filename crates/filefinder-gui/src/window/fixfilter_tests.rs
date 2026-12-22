@@ -72,7 +72,7 @@ fn committed_and_marked(cx: &mut TestAppContext) -> Handle {
     let (handle, mut read) = open(cx);
     frame(cx, handle);
     while read().is_some() {}
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     press(cx, handle, "n", Some("n"), false);
     assert_eq!(
         read().as_deref(),

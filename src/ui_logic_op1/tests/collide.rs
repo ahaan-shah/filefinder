@@ -236,7 +236,7 @@ fn counts_group_in_thousands_on_the_operations_lines() {
                 ..Default::default()
             }
         ),
-        "Copied 1,204 items · z undoes"
+        "Copied 1,204 items · u undoes"
     );
     // oracle tests/js/collide.js:39
     assert_eq!(
@@ -250,7 +250,7 @@ fn counts_group_in_thousands_on_the_operations_lines() {
                 ..Default::default()
             }
         ),
-        "Copied 1,000 of 1,204 · 204 failed · z undoes"
+        "Copied 1,000 of 1,204 · 204 failed · u undoes"
     );
     // oracle tests/js/collide.js:42
     assert_eq!(
@@ -260,7 +260,7 @@ fn counts_group_in_thousands_on_the_operations_lines() {
     // oracle tests/js/collide.js:44
     assert_eq!(
         lines::trashed(i18n, "default", 1000, 204, ""),
-        "Moved 1,000 items to Trash, 204 failed · z undoes"
+        "Moved 1,000 items to Trash, 204 failed · u undoes"
     );
     // oracle tests/js/collide.js:46
     assert_eq!(

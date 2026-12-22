@@ -42,7 +42,7 @@ fn pl2_live_language_fallback_arguments_and_locale_headings() {
     });
     let words = Words::new(&catalog);
     assert_eq!(words.title, "Netzwerkfreigabe hinzufügen");
-    assert_eq!(words.fields[2], "PORT");
+    assert_eq!(words.fields[2], "Port");
     assert_eq!(
         catalog.tr_args("network.host_caption", &["SMB", "nas.local"]),
         "SMB bei nas.local"
@@ -53,7 +53,7 @@ fn pl2_live_language_fallback_arguments_and_locale_headings() {
     );
     fs::write(&language, "tr\n").unwrap();
     assert!(catalog.poll_changed());
-    assert_eq!(Words::new(&catalog).fields[5], "İSİM");
+    assert_eq!(Words::new(&catalog).fields[5], "isim");
     fs::write(&language, "en\n").unwrap();
     assert!(catalog.poll_changed());
     assert_eq!(Words::new(&catalog).title, "Add a Network Share");

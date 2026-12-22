@@ -166,6 +166,7 @@ fn glyph(e: &Entry) -> String {
     }
     match (e.brand, &e.icon) {
         (Some(Brand::LocalSend), _) => "brand:localsend".into(),
+        (Some(Brand::Tailscale), _) => "brand:tailscale".into(),
         (None, Some(_)) => "icon".into(),
         (None, None) => e.glyph.unwrap_or("").into(),
     }

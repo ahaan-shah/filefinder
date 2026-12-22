@@ -13,10 +13,10 @@ use gpui::{KeyDownEvent, Keystroke, TestAppContext};
 fn unbound_printable_letters_show_the_filter_hint(cx: &mut TestAppContext) {
     let (shell, cx) = open(cx, "default");
     land(&shell, cx, "/files", vec![row("notes.txt", false)], 1);
-    cx.simulate_keystrokes("n");
+    cx.simulate_keystrokes("b");
     assert_eq!(
         read(&shell, cx, "lastMessage", &[]),
-        "Press / to filter this folder by name"
+        "Press f to filter this folder by name"
     );
     assert_eq!(
         shell.read_with(cx, |shell, _| shell.panes[0]
@@ -37,7 +37,7 @@ fn action_keys_and_open_query_lines_keep_their_own_text(cx: &mut TestAppContext)
     land(&shell, cx, "/files", vec![row("notes.txt", false)], 1);
     cx.simulate_keystrokes("j");
     assert_eq!(read(&shell, cx, "lastMessage", &[]), "");
-    cx.simulate_keystrokes("/ n");
+    cx.simulate_keystrokes("f n");
     assert_eq!(
         shell.read_with(cx, |shell, _| shell.panes[0]
             .as_ref()
@@ -78,7 +78,7 @@ fn columns_search_washes_only_the_non_cursor_typed_runs() {
     land(&shell, cx, "/files", vec![row("Kinds", true)], 1);
     cx.update(|window, cx| shell.update(cx, |shell, cx| host::settle(shell, window, cx)));
     cx.run_until_parked();
-    cx.simulate_keystrokes("f c o d e");
+    cx.simulate_keystrokes("/ c o d e");
     answer(
         &shell,
         cx,

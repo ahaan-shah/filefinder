@@ -23,13 +23,12 @@ impl SettingsView {
             .flex_none()
             .flex()
             .items_center()
-            .gap(px(s.of(10.)))
-            .pl(px(s.of(PAD_X) + s.of(10.)))
-            .pr(px(s.of(10.)))
-            .border_b_1()
-            .border_color(ink.card_frame)
+            // The gear and the title stand over the rail's own marks and names.
+            .gap(px(s.of(g::GAP) - s.of(2.)))
+            .pl(px(s.of(g::RAIL_INSET) + s.of(PAD_X) - s.of(1.)))
+            .pr(px(s.of(g::RAIL_INSET)))
             .text_color(ink.foreground)
-            .child(mark("settings", s.of(18.), ink.foreground))
+            .child(mark("settings", s.of(17.), ink.foreground))
             .child(
                 // The probe boxes the title text itself, so its centre is the drawn title's, not the head row's.
                 div().flex_1().flex().child(
@@ -45,10 +44,8 @@ impl SettingsView {
                                     .filter(|_| {
                                         self.panel.section == "plugins" && !self.panel.searching()
                                     })
-                                    .map_or_else(
-                                        || self.panel.title(),
-                                        |plugin| plugin.read(cx).page().title(),
-                                    ),
+                                    .and_then(|plugin| plugin.read(cx).page().open_title())
+                                    .unwrap_or_else(|| self.panel.title()),
                             )),
                         "title",
                     ),

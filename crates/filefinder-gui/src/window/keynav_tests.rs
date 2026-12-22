@@ -177,7 +177,7 @@ fn ey144_escape_cancels_pairs_before_escape_up(cx: &mut TestAppContext) {
         let patch = filefinder::jsondoc::parse(r#"{"escapeUp":true}"#).unwrap();
         shell.change_settings(patch, window, cx);
     });
-    for (preset, arm) in [("default", "d"), ("vim", "y"), ("vim", "g")] {
+    for (preset, arm) in [("windows", "d"), ("vim", "y"), ("vim", "g")] {
         edit(cx, handle, |shell, window, cx| {
             let patch = Json::Obj(vec![("keys".into(), Json::Str(preset.into()))]);
             shell.change_settings(patch, window, cx);
@@ -205,7 +205,7 @@ fn ey145_down_moves_search_results_while_letters_keep_typing(cx: &mut TestAppCon
     edit(cx, handle, |shell, _, _| {
         shell.panes[0].as_mut().unwrap().backend = Some(backend)
     });
-    key(cx, handle, "f a");
+    key(cx, handle, "/ a");
     edit(cx, handle, |shell, window, cx| {
         shell.receive(
             0,

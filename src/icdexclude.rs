@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 // The manifest inventory lives in its own file, read here and by the probe cache's key.
 #[path = "icdmanifests.rs"]
 pub(crate) mod manifests;
-use manifests::{manifests_in, Manifest};
+use manifests::{manifests_in, Manifest, SOFTWARE};
 
 // The filter's names and its child hand-off live in the library, so the GUI's own spawns drop it too.
 pub use filefinder::vkexclusion::{drop_exclusion, MARKER};
@@ -50,7 +50,7 @@ pub(crate) fn decide_exclusion(var: impl Fn(&str) -> Option<OsString>, pci: &Pat
         return None;
     }
     let dirs: Vec<PathBuf> = roots.iter().map(|root| root.join("vulkan/icd.d")).collect();
-    let names = absent_vendor_manifests(pci, drm, &dirs);
+    let names = absent_vendor_manifests(pci, drm, &dirs, |name| var(name));
     (!names.is_empty()).then(|| names.join(","))
 }
 
@@ -82,17 +82,18 @@ pub(crate) fn xdg_roots(var: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> 
 }
 
 // Split from exclude_absent_vendors so a test can drive it against a fake sysfs and fake manifest directories.
-fn absent_vendor_manifests(pci: &Path, drm: &Path, dirs: &[PathBuf]) -> Vec<String> {
+fn absent_vendor_manifests(pci: &Path, drm: &Path, dirs: &[PathBuf], var: impl Fn(&str) -> Option<OsString>) -> Vec<String> {
     let Some(mut present) = present_devices(pci, drm) else {
         return Vec::new();
     };
-    // Loading NVIDIA's driver powers a runtime-suspended dGPU back up, seconds of launch on a hybrid laptop for a GPU the window never draws on.
-    if nvidia_asleep(pci) {
-        present.retain(|(vendor, _)| *vendor != PCI_VENDOR_NVIDIA);
-    }
     let Some(manifests) = manifests_in(dirs) else {
         return Vec::new();
     };
+    // Loading NVIDIA's driver powers a runtime-suspended dGPU back up, seconds of launch on a hybrid laptop for a GPU the window never draws on.
+    // Awake but driving no screen it is as unused, and its driver is still the largest thing the process would map.
+    if nvidia_asleep(pci) || (nvidia_idle(drm, var) && drives_another(&manifests, &present)) {
+        present.retain(|(vendor, _)| *vendor != PCI_VENDOR_NVIDIA);
+    }
     excluded(&manifests, &present)
 }
 
@@ -121,6 +122,60 @@ fn nvidia_asleep(pci: &Path) -> bool {
         }
     }
     nvidia && other
+}
+
+// An awake NVIDIA card is given up only for a card that has a driver of its own; without one the window would draw on the CPU.
+fn drives_another(manifests: &[Manifest], present: &[(u32, u32)]) -> bool {
+    let other: Vec<(u32, u32)> = present.iter().copied().filter(|(vendor, _)| *vendor != PCI_VENDOR_NVIDIA).collect();
+    drives(manifests, &other)
+}
+
+// Whether a GPU that is here has a driver installed, the CPU one aside.
+fn drives(manifests: &[Manifest], present: &[(u32, u32)]) -> bool {
+    let hasvk_class_here = present.iter().any(|id| is_hasvk_intel(*id));
+    manifests.iter().any(|(_, vendor, hasvk)| {
+        vendor.is_some_and(|id| id != SOFTWARE && present.iter().any(|(held, _)| *held == id)) && (!hasvk || hasvk_class_here)
+    })
+}
+
+// Each of these asks for a GPU by name, so an idle NVIDIA one may be exactly the one that is wanted.
+const OFFLOAD_CHOICES: [&str; 4] = ["__NV_PRIME_RENDER_OFFLOAD", "__VK_LAYER_NV_optimus", "DRI_PRIME", "MESA_VK_DEVICE_SELECT"];
+// The compositor's own list of cards, its renderer first.
+const COMPOSITOR_CARDS: [&str; 2] = ["AQ_DRM_DEVICES", "WLR_DRM_DEVICES"];
+
+// True when no NVIDIA card has a screen connected, another vendor's card does, and nothing in the environment asks for NVIDIA.
+// Sample input: card0 (0x10de) with card0-HDMI-A-1/status "disconnected", beside card1 (0x8086) with card1-eDP-1/status "connected".
+fn nvidia_idle(drm: &Path, var: impl Fn(&str) -> Option<OsString>) -> bool {
+    let set = |name: &str| var(name).filter(|value| !value.is_empty());
+    if OFFLOAD_CHOICES.iter().any(|name| set(name).is_some()) {
+        return false;
+    }
+    let vendor = |card: &str| std::fs::read_to_string(drm.join(card).join("device/vendor")).ok().and_then(|raw| parse_hex_id(&raw));
+    // A list this cannot follow, a by-path link among them, decides nothing.
+    for name in COMPOSITOR_CARDS {
+        let Some(list) = set(name) else { continue };
+        let list = list.to_string_lossy().into_owned();
+        let first = list.split(':').next().and_then(|path| path.strip_prefix("/dev/dri/")).unwrap_or_default();
+        if !is_card(first) || !vendor(first).is_some_and(|id| id != PCI_VENDOR_NVIDIA) {
+            return false;
+        }
+    }
+    let Ok(entries) = std::fs::read_dir(drm) else { return false };
+    let mut other = false;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let Some((card, _)) = name.split_once('-').filter(|(card, _)| is_card(card)) else { continue };
+        let status = std::fs::read_to_string(entry.path().join("status")).unwrap_or_default();
+        if status.trim() == "disconnected" {
+            continue;
+        }
+        match vendor(card) {
+            Some(id) if id != PCI_VENDOR_NVIDIA => other |= status.trim() == "connected",
+            _ => return false,
+        }
+    }
+    other
 }
 
 // Every display device as (vendor, device), or None when the box holds a GPU this cannot name, so nothing is excluded.
@@ -165,7 +220,11 @@ fn present_devices(pci: &Path, drm: &Path) -> Option<Vec<(u32, u32)>> {
 fn excluded(manifests: &[Manifest], present: &[(u32, u32)]) -> Vec<String> {
     let absent = |vendor: &Option<u32>| vendor.is_some_and(|id| !present.iter().any(|(held, _)| *held == id));
     let hasvk_class_here = present.iter().any(|id| is_hasvk_intel(*id));
-    let useless = |entry: &Manifest| absent(&entry.1) || (entry.2 && !hasvk_class_here);
+    // The CPU driver goes only beside one for a GPU that is here; should that one fail, the window still has OpenGL.
+    let hardware = drives(manifests, present);
+    let useless = |entry: &Manifest| {
+        (absent(&entry.1) && (entry.1 != Some(SOFTWARE) || hardware)) || (entry.2 && !hasvk_class_here)
+    };
     let mut names: Vec<(bool, String)> = manifests
         .iter()
         .filter(|(name, _, _)| literal_glob(name))

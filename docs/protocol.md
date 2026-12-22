@@ -911,26 +911,27 @@ per row that names a directory. **This is the only thing that ever walks a direc
 for size**, the same rule `thumb` follows for thumbnails: a row no client named is never
 walked. A row that is not a directory, or past the end of the listing, is skipped in silence.
 
-One persistent background worker walks one directory at a time. The event loop remains
-available for navigation while a walk runs. A list, sort or `dirsizecancel` invalidates
+Every directory asked for is walked at once, by a small crew of low-priority threads sharing one
+queue of folders, so a small directory answers in the time it takes to read and never waits
+behind a large one. The event loop remains available for navigation while they run. A list, sort or `dirsizecancel` invalidates
 unfinished size work using a generation counter. Cancelled or stale replies cannot populate
 the current listing's cache. Cancellation and the 2000 ms deadline are checked between
 filesystem calls; a blocked filesystem call may delay further sizes but never holds up the
-navigation event loop. No replacement worker is spawned while the old one is still busy.
+navigation event loop.
 A row already answered for the current listing answers again from its cache; a row already
 queued or running costs nothing extra.
 
-**What the shipped client sends.** `ui/List.qml` sends `dirsize` only when the list settles, the
-same 120&nbsp;ms timer `thumb` already waits on, so a fling issues nothing at all. One request
-names only the directory rows currently visible and not already known.
+**What the shipped client sends.** The window sends `dirsize` 8&nbsp;ms after a listing's first
+paint, then 60&nbsp;ms after a scroll rests, so a fling issues nothing at all. One request names
+only the directory rows currently visible and not already known.
 
 ### dirsizecancel
 
 `{"c":"dirsizecancel"}`
 
-Drops every directory row still queued and cancels the running walk cooperatively. Unlike `thumbcancel`, there is no rows
-form: the walker is one at a time, so a stale row left over from a scrolled-past viewport would
-delay the row the new viewport actually wants, and the client always means "everything" when it
+Drops every directory row still queued and cancels the running walks cooperatively. Unlike `thumbcancel`, there is no rows
+form: a row left over from a scrolled-past viewport would take threads from the rows the new
+viewport actually wants, and the client always means "everything" when it
 sends this. A row already answered is untouched; queued and unfinished work is discarded. No response line.
 
 A directory a `dirsizecancel` dropped can be asked for again straight away: cancelling forgets
@@ -1994,7 +1995,7 @@ the `plugins` listing they left, both carrying the request's `id`. Management ch
 request instead answers one terminal `pluginruntime` line, optionally preceded by `pluginprogress` lines; it does
 not append a `pluginop` line or a `plugins` listing.
 
-The listing names the four built-ins first (Shelf, LocalSend, Tailscale, Dropbox), then every folder under
+The listing names the two built-ins first (LocalSend, Taildrop), then every folder under
 `$XDG_CONFIG_HOME/filefinder/plugins/` whose name does not start with a dot, in name order. Each plugin carries its
 manifest's facts, `enabled`, `source` (`builtin`, `git` with the origin in the plugin's own `.git` folder, `folder`
 with the folder it was added from, or empty), its `schema` in the manifest's own shape and its `settings` clamped to that schema. The Shelf also carries
@@ -2433,6 +2434,10 @@ target's own directory entry counts too, matching what `du -s` reports for the d
 answered permission denied.** Either way `bytes` is a floor, honestly labelled, never a wrong
 exact number: everything the walk actually saw before it had to stop is still counted. The
 shipped client renders a partial answer with a leading `>`.
+
+**A folder measured before answers twice.** A line carrying `"stale":true` comes first, with the
+last whole size that folder had, so a client has a number to draw at once; the line without it
+follows when the fresh walk ends and replaces it.
 
 **A result for a superseded listing is dropped, never reported against the current one.** A
 `list` or a `sort` clears the answered-row cache and cancels the queue, the same rule and the

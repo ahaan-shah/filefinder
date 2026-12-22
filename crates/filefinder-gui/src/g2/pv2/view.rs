@@ -52,6 +52,8 @@ pub struct PdfView {
     origin: Instant,
     pub palette: Palette,
     pub metrics: Metrics,
+    /// The rounding of the frame this view fills, which a page reaching its edge keeps to.
+    pub corner: f32,
     /// Quick Look's controls and zoom; None for the column's stack.
     pub viewer: Option<viewer::Viewer>,
     /// Quick Look's pan inside the zoomed frame, logical pixels from the top left.
@@ -127,6 +129,7 @@ impl PdfView {
             origin: cx.background_executor().now(),
             palette,
             metrics,
+            corner: 0.,
             viewer: (!continuous).then(viewer::Viewer::default),
             pan: (0., 0.),
             frame: (0., 0.),

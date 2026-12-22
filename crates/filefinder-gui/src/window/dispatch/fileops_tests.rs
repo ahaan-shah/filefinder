@@ -201,7 +201,7 @@ fn duplicate_sends_the_cursor_row_and_lands_on_the_copy(cx: &mut TestAppContext)
 
 #[gpui::test]
 fn the_dd_pair_arms_then_trashes_and_a_move_or_the_clock_ends_the_arm(cx: &mut TestAppContext) {
-    let (shell, cx) = open(cx, "default");
+    let (shell, cx) = open(cx, "windows");
     land(&shell, cx, "/files", home(), 1);
     let mut sent = wire(&shell, cx);
     let catalog = catalog(&shell, cx);
@@ -210,7 +210,7 @@ fn the_dd_pair_arms_then_trashes_and_a_move_or_the_clock_ends_the_arm(cx: &mut T
     assert_eq!(sent(), Vec::<String>::new(), "the first d only arms");
     assert_eq!(
         status(&shell, cx),
-        trash::trash_prompt(&catalog, "default", 1)
+        trash::trash_prompt(&catalog, "windows", 1)
     );
     cx.simulate_keystrokes("d");
     assert_eq!(
@@ -219,7 +219,7 @@ fn the_dd_pair_arms_then_trashes_and_a_move_or_the_clock_ends_the_arm(cx: &mut T
     );
     // Any other listing action ends the pair, even one another family claims that keeps the seat: Forward with no forward history.
     cx.simulate_keystrokes("d");
-    hit(cx, "default", "historyForward");
+    hit(cx, "windows", "historyForward");
     cx.simulate_keystrokes("d");
     assert_eq!(
         sent(),
@@ -252,17 +252,17 @@ fn the_dd_pair_arms_then_trashes_and_a_move_or_the_clock_ends_the_arm(cx: &mut T
 fn a_key_only_handler_or_an_unbound_key_between_the_presses_ends_the_dd_pair(
     cx: &mut TestAppContext,
 ) {
-    let (shell, cx) = open(cx, "default");
+    let (shell, cx) = open(cx, "windows");
     land(&shell, cx, "/files", home(), 1);
     let mut sent = wire(&shell, cx);
     set_cursor(&shell, cx, 2);
     let trashed = |lines: &[String]| lines.iter().any(|line| line.contains(r#""c":"trash""#));
     // Copy is taken by the clipboard handler ahead of the dispatch point and keeps the seat.
     cx.simulate_keystrokes("d");
-    hit(cx, "default", "copy");
+    hit(cx, "windows", "copy");
     cx.simulate_keystrokes("d");
     assert!(!trashed(&sent()), "the d after Copy arms again");
-    // F12 names no action in the default preset, and Focus.js still ends the arm on it.
+    // F12 names no action in the windows preset, and Focus.js still ends the arm on it.
     cx.simulate_keystrokes("f12 d");
     assert!(!trashed(&sent()), "the d after an unbound key arms again");
     cx.simulate_keystrokes("d");
@@ -275,7 +275,7 @@ fn a_key_only_handler_or_an_unbound_key_between_the_presses_ends_the_dd_pair(
 
 #[gpui::test]
 fn a_new_listing_between_the_presses_ends_the_dd_pair(cx: &mut TestAppContext) {
-    let (shell, cx) = open(cx, "default");
+    let (shell, cx) = open(cx, "windows");
     land(&shell, cx, "/files", home(), 1);
     let mut sent = wire(&shell, cx);
     set_cursor(&shell, cx, 2);
@@ -366,20 +366,20 @@ fn ey421_a_created_filename_ending_in_undo_words_stays_whole(cx: &mut TestAppCon
     reply(
         &shell,
         cx,
-        r#"{"t":"made","request":1,"ok":true,"path":"/files/notes · z undoes"}"#,
+        r#"{"t":"made","request":1,"ok":true,"path":"/files/notes · u undoes"}"#,
     );
     let catalog = catalog(&shell, cx);
-    let receipt = lines::made(&catalog, "default", "/files/notes · z undoes");
+    let receipt = lines::made(&catalog, "default", "/files/notes · u undoes");
     assert_eq!(notice(&shell, cx), receipt, "wire receipt stays whole");
     let line = shell.update(cx, |shell, cx| {
         shell.status_messages(cx, |messages, _| messages.line(&catalog, ""))
     });
     assert_eq!(
-        line.primary, "Created notes · z undoes",
+        line.primary, "Created notes · u undoes",
         "the filename is not advice"
     );
     assert_eq!(
-        line.undo, "z undoes",
+        line.undo, "u undoes",
         "only the generated advice becomes an undo target"
     );
     shell.update(cx, |shell, _| shell.stop_for_app_quit());

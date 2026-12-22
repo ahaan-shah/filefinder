@@ -118,7 +118,7 @@ impl ChromeView {
             )
             // Spotsie's round icon buttons: a soft disc behind the mark on hover, firmer while pressed.
             .when(enabled && (hovered || pressed), |button| {
-                let disc = sizes.ring + 6.;
+                let disc = (sizes.ring + 6.).min(sizes.band);
                 button.child(
                     div()
                         .absolute()
@@ -157,7 +157,7 @@ impl ChromeView {
                         .left(px(((sizes.slot - sizes.ring) / 2.).round()))
                         .top(px(((sizes.inner() - sizes.ring) / 2.).round()))
                         .size(px(sizes.ring))
-                        .rounded(px(self.inputs.corner / 2.))
+                        .rounded(px(if sizes.slot >= sizes.band { sizes.ring / 2. } else { self.inputs.corner / 2. }))
                         .border_1()
                         .border_color(foreground),
                 )

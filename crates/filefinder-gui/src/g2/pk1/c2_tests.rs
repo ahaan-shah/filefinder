@@ -180,10 +180,10 @@ fn picker_c2_save_as_label_is_muted_tracked_and_24_px_after_new_folder(cx: &mut 
     let inked = INKED.with_borrow_mut(|inked| inked.take().unwrap());
     let (_, ink, tracking, bounds) = inked
         .into_iter()
-        .find(|(text, ..)| text.as_ref() == "SAVE AS")
-        .expect("SAVE AS paints as a tracked caption");
+        .find(|(text, ..)| text.as_ref() == "Save As")
+        .expect("Save as paints as a caption");
     assert!(same(ink, palette.muted), "the label draws in muted ink");
-    assert_eq!(tracking, px(1.2), "the board's 1.2 px caption tracking");
+    assert_eq!(tracking, px(0.), "a sentence-case caption is set plain");
     let new_folder =
         f.cx.debug_bounds("picker-new-folder")
             .expect("New Folder… in the Save answer row");

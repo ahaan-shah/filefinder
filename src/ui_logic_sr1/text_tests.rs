@@ -30,9 +30,9 @@ fn the_strip_note_pairs_the_count_with_its_crawl() {
 fn the_no_match_headline_keeps_the_query_as_typed() {
     let en = english();
     // search.js:12: the query's own $ signs and case stay literal after the capitals.
-    assert_eq!(nothing_matches(&en, "a$&b$$c$'"), "NOTHING MATCHES a$&b$$c$'");
-    assert_eq!(nothing_matches(&en, "zqq"), "NOTHING MATCHES zqq");
-    assert_eq!(nothing_matches(&en, "%1Ab"), "NOTHING MATCHES %1Ab", "an argument is never read as a hole");
+    assert_eq!(nothing_matches(&en, "a$&b$$c$'"), "Nothing matches a$&b$$c$'");
+    assert_eq!(nothing_matches(&en, "zqq"), "Nothing matches zqq");
+    assert_eq!(nothing_matches(&en, "%1Ab"), "Nothing matches %1Ab", "an argument is never read as a hole");
     // search.js:14
     assert_eq!(nothing_matches(&en, ""), "");
 }
@@ -61,8 +61,8 @@ fn the_scope_reads_with_a_tilde_and_esc_says_what_it_does() {
     assert_eq!(scope_label(&en, None, "/home/gm", Scope::Everywhere, Kind::Names), "everywhere");
     assert_eq!(scope_label(&en, Some("/fx/v/work"), "", Scope::Folder, Kind::Contents), "contents in /fx/v/work");
     // search.js:44, search.js:45
-    assert_eq!(way_out(&en, true, false), "esc cancels, then returns");
-    assert_eq!([way_out(&en, false, false), way_out(&en, true, true), way_out(&en, false, true)], ["esc returns"; 3]);
+    assert_eq!(way_out(&en, true, false), "Esc cancels, then returns");
+    assert_eq!([way_out(&en, false, false), way_out(&en, true, true), way_out(&en, false, true)], ["Esc returns"; 3]);
 }
 
 // The l1 fixture-root rule: everything this test writes is under a marked mktemp root inside the worktree.
@@ -108,8 +108,8 @@ fn a_translated_catalog_takes_its_own_words_digits_and_english_fallback() {
     });
     assert_eq!(de.language(), "de");
     assert_eq!(note(&de, 1204, false, false, false), "1.204 gefunden");
-    assert_eq!(nothing_matches(&de, "zqq"), "KEINE TREFFER FÜR zqq");
+    assert_eq!(nothing_matches(&de, "zqq"), "Keine Treffer für zqq");
     // A string the translation lacks falls back to English, never to its key.
-    assert_eq!(way_out(&de, false, false), "esc returns");
+    assert_eq!(way_out(&de, false, false), "Esc returns");
     assert_eq!(status_line(&de, false, 3, 10, 1250.), "3 found in 1,2 s");
 }

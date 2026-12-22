@@ -1936,7 +1936,6 @@
   "send.providers.empty": "Нема ничега за слање.",
   "send.providers.finished": "LocalSend је завршио пренос.",
   "send.providers.menu_stale": "Тај мени је застарео. Поново га отворите.",
-  "send.providers.no_cli": "localsend-cli више није инсталиран.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Шаље се %1 на %2 преко LocalSend-а",
   "send.providers.share_ask_failed": "Није могуће затражити везу за дељење од Dropbox-а.",

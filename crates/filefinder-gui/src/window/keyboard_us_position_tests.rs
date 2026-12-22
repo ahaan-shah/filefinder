@@ -193,9 +193,10 @@ fn latin_ascii_letters_at_us_punctuation_keys_match_only_where_printed() {
         action(Context::Listing, press("z", Some("Z"), Some("?"), shift())),
         Match::Unbound
     );
+    // o types the capital its own binding names, never the US key under it.
     assert_eq!(
         action(Context::Listing, press("o", Some("O"), Some(":"), shift())),
-        Match::Unbound
+        Match::Action("openTab")
     );
     // Rule b puts Ctrl+= on the US = key, where Italian prints ì, so that letter keeps its US position.
     assert_eq!(
@@ -231,7 +232,7 @@ fn punctuation_takes_the_printed_key_first_only_on_a_latin_group() {
             Context::Listing,
             press("/", Some("."), Some("/"), Modifiers::none())
         ),
-        Match::Action("filter")
+        Match::Action("search")
     );
 }
 

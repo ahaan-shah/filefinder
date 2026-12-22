@@ -1815,7 +1815,6 @@
   "send.providers.empty": "Ekkert er til að senda.",
   "send.providers.finished": "LocalSend lauk flutningnum.",
   "send.providers.menu_stale": "Þessi valmynd er úrelt. Opnaðu hana aftur.",
-  "send.providers.no_cli": "localsend-cli er ekki lengur uppsett.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Sendi %1 til %2 með LocalSend",
   "send.providers.share_ask_failed": "Ekki tókst að biðja Dropbox um deilingartengil.",

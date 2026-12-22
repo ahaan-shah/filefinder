@@ -18,7 +18,7 @@ pub(super) fn wrap(div: Div, path: Entity<PathView>, slot: usize, probe: Option<
 }
 
 fn record(path: &PathView, slot: usize, probe: &Probe, window: &Window) {
-    if slot == 0 && (path.editing() || path.inputs.dual) {
+    if slot == 0 && (path.editing() || path.inputs.chrome_empty()) {
         return;
     }
     let paint = path.paint.borrow();

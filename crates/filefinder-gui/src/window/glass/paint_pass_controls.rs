@@ -118,6 +118,7 @@ fn glass_actual_unregistered_quads_keep_both_simultaneous_owner_floors(cx: &mut 
         "paint-pass-same-owner",
         &[(6, ""), (2, "[filefinder]\nbackground-alpha=0.34")],
     );
+    super::flat(cx);
     let handle = open(
         Scene {
             custom: true,

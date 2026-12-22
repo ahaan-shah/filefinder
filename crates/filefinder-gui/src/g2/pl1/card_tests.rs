@@ -62,9 +62,9 @@ fn unlock_empty_board_words() {
     let root = Root::new("card-empty");
     let text = CardText::of(&board_card(), &catalog(&root));
     assert_eq!(text.title, "Unlock sdb1");
-    assert_eq!(text.esc, "esc");
+    assert_eq!(text.esc, "Esc");
     assert_eq!(text.subtitle, "sdb1 \u{b7} LUKS");
-    assert_eq!(text.label, "PASSPHRASE");
+    assert_eq!(text.label, "Passphrase");
     assert_eq!(text.note, "", "the line under the field is held empty");
     assert_eq!(text.cancel, "Cancel");
     assert_eq!(text.unlock, "Unlock");

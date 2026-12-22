@@ -73,9 +73,10 @@ fn glass_paint_the_material_and_preserve_independent_floors(cx: &mut TestAppCont
     );
     assert!((value.get("alpha").and_then(Json::as_f64).unwrap() - 192. / 255.).abs() < 0.0001);
     let grounds = value.get("grounds").unwrap();
-    assert_eq!(grounds.get("body").and_then(Json::as_f64), Some(0.));
-    assert_eq!(grounds.get("chrome").and_then(Json::as_f64), Some(192.));
-    assert_eq!(grounds.get("status").and_then(Json::as_f64), Some(192.));
+    // The body is the one ground under every card, so the bars leave it alone.
+    assert_eq!(grounds.get("body").and_then(Json::as_f64), Some(192.));
+    assert_eq!(grounds.get("chrome").and_then(Json::as_f64), Some(0.));
+    assert_eq!(grounds.get("status").and_then(Json::as_f64), Some(0.));
     assert_eq!(grounds.get("header"), grounds.get("listing"));
     assert_eq!(
         (value.get("listAlpha").and_then(Json::as_f64).unwrap() * 255.).round(),
@@ -194,6 +195,7 @@ fn glass_mode_changes_reset_samples_and_windows_do_not_share_them(cx: &mut TestA
 fn glass_dual_path_paints_once_and_retires_on_view_change(cx: &mut TestAppContext) {
     let fixture = install(cx, "ground-product-dual-path", &[(6, "")]);
     let handle = launch(cx);
+    flat(cx);
     handle
         .update(cx, |root, window, cx| {
             root.shell.update(cx, |shell, cx| {

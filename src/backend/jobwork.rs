@@ -42,6 +42,9 @@ pub(crate) enum Work {
         selection: Option<Vec<Selected>>,
     },
     Send {
+        via: super::share::Via,
+        // The device as the menu showed it, and the identity the send goes to.
+        name: String,
         peer: String,
         paths: Vec<String>,
         request: usize,
@@ -182,10 +185,7 @@ impl Work {
                     "cancelled"
                 },
             ),
-            Self::Send { request, .. } => format!(
-                r#"{{"t":"localsendsent","id":{},"ok":false,"reason":"Send cancelled."}}"#,
-                request
-            ),
+            Self::Send { via, request, .. } => via.sent_line(*request, "Send cancelled."),
             Self::Action { .. } => String::new(),
         }
     }
@@ -288,25 +288,22 @@ impl Work {
                 });
             }
             Self::Send {
+                via,
                 peer,
                 paths,
                 request,
                 selection,
+                ..
             } => {
-                let (peer, paths, request, selection) =
-                    (peer.clone(), paths.clone(), *request, selection.clone());
+                let (via, peer, paths, request, selection) =
+                    (*via, peer.clone(), paths.clone(), *request, selection.clone());
                 std::thread::spawn(move || {
                     let items = selection.unwrap_or_else(|| capture(&paths));
                     let source_paths: Vec<_> = paths.iter().map(PathBuf::from).collect();
                     let result = super::menu_actions::validate_sources(Some(&items), &source_paths)
-                        .and_then(|()| super::localsend::send_cancelled(&peer, &paths, &cancel));
+                        .and_then(|()| via.send(&peer, &paths, &cancel, id, &tx));
                     let error = result.err().unwrap_or_default();
-                    let line = format!(
-                        r#"{{"t":"localsendsent","id":{},"ok":{},"reason":"{}"}}"#,
-                        request,
-                        error.is_empty(),
-                        crate::json::escape(&error)
-                    );
+                    let line = via.sent_line(request, &error);
                     let _ = tx.send(OpMsg::JobDone {
                         id,
                         failed: if error.is_empty() {

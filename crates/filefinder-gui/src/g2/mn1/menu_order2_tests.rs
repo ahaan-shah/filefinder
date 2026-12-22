@@ -5,7 +5,7 @@ use super::{
 };
 use crate::list::Typeface;
 use filefinder::ui_logic_mn1::{
-    build::{listing_entries, Context},
+    build::{listing_entries, Context, SendTo},
     fit::{Metrics, Rect},
 };
 use gpui::{px, TestAppContext};
@@ -28,7 +28,8 @@ fn rows() -> Vec<filefinder::ui_logic_mn1::Entry> {
         .map(str::to_owned)
         .collect(),
         archive_formats: vec!["zip".into()],
-        localsend_installed: true,
+        taildrop: Some(SendTo::default()),
+        localsend: Some(SendTo::default()),
         ..Context::default()
     })
 }
@@ -46,7 +47,7 @@ fn sol_menu_order2_ey596_hig_order_is_already_fixed() {
             vec!["open", "openWith", "print"],
             vec!["cut", "copy", "paste", "duplicate", "rename"],
             vec!["compress"],
-            vec!["taildrop", "localsend", "dropbox"],
+            vec!["taildrop", "localsend"],
             vec![
                 "openTerminal",
                 "moveTo",

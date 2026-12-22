@@ -98,7 +98,7 @@ impl Render for Moving {
         let mut font = typeface.font.clone();
         font.weight = FontWeight::BOLD;
         let tracked = Tracked {
-            text: "NOTHING HERE YET".into(),
+            text: "Nothing here yet".into(),
             font,
             size: typeface.caption,
             line: px(16.),

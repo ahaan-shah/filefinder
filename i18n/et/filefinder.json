@@ -1426,7 +1426,6 @@
   "send.providers.empty": "Pole midagi saata.",
   "send.providers.finished": "LocalSend lõpetas edastuse.",
   "send.providers.menu_stale": "See menüü on aegunud. Ava see uuesti.",
-  "send.providers.no_cli": "localsend-cli pole enam paigaldatud.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "%1 saatmine sihtkohta %2 LocalSendiga",
   "send.providers.share_ask_failed": "Dropboxilt ei õnnestunud jagamislinki küsida.",

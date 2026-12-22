@@ -1854,7 +1854,6 @@
   "send.providers.empty": "Hakuna cha kutuma.",
   "send.providers.finished": "LocalSend imekamilisha uhamisho.",
   "send.providers.menu_stale": "Menyu hiyo imepitwa na wakati. Ifungue tena.",
-  "send.providers.no_cli": "localsend-cli haijasakinishwa tena.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Inatuma %1 kwa %2 kwa LocalSend",
   "send.providers.share_ask_failed": "Dropbox haikuweza kuombwa kiungo cha kushiriki.",

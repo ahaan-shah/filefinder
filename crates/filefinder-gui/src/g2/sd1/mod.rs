@@ -1,5 +1,4 @@
-//! LocalSend discovery and the send picker; every process runs through the host as an Action.
-mod activation;
+//! Sending over LocalSend and Taildrop: which devices each offers, the sends in flight, and the share browser.
 pub mod ipc;
 pub(crate) mod join;
 #[cfg(test)]
@@ -16,13 +15,26 @@ mod view_split_tests;
 mod view_tests;
 
 use crate::list::{Palette, Typeface};
-use filefinder::ui_logic_mn1::build::Peer;
+use filefinder::ui_logic_mn1::{
+    build::{Peer, SendTo},
+    entry::Text,
+};
 use filefinder::ui_logic_sd1::providers::{self, Facts, Provider, Role};
 use filefinder::ui_logic_sd1::{share, Send};
 use seams::ProviderState;
 use std::{cell::RefCell, rc::Rc};
 
-/// One pane backend's provider send state, one per backend since each numbers its localsend requests from 1.
+/// What one way of sending knows of its devices: asked for when its row opens, kept warm, never read on its own.
+#[derive(Default)]
+struct Look {
+    asking: Option<u64>,
+    peers: Vec<Peer>,
+    // Why the last look found nobody.
+    reason: String,
+    answered_at_ms: Option<u64>,
+}
+
+/// One pane backend's provider send state, one per backend since each numbers its requests from 1.
 #[derive(Default)]
 pub struct ProviderSend {
     next: u64,
@@ -31,15 +43,10 @@ pub struct ProviderSend {
     hidden: Vec<String>,
     // The facts the open menu was handed, kept so a plugin toggle re-derives rows without a spawn.
     facts: Facts,
-    // LocalSend discovery: asked on menu open, kept warm, answered once.
-    ls_asking: Option<u64>,
-    ls_peers: Vec<Peer>,
-    ls_reason: String,
-    ls_checking: bool,
-    ls_answered_once: bool,
-    ls_asked_at_ms: Option<u64>,
-    // One LocalSend send per request id, newest last; each ends exactly once on its verdict.
-    sends: Vec<Send>,
+    // By Role, in Role::ALL's order.
+    looks: [Look; 2],
+    // One send per request id, newest last; each ends exactly once on its verdict.
+    sends: Vec<(Role, Send)>,
     // The ShareBrowser overlay state shared with its Element and its IPC read-back.
     browser: Rc<RefCell<share::ShareBrowser>>,
     rows: Rc<RefCell<view::ShapedShares>>,
@@ -62,11 +69,11 @@ impl ProviderSend {
 
     // One row per provider, suppressed while disabled or failed once the st2 join lands.
     fn derive_providers(&mut self, states: Option<&[ProviderState]>) {
-        self.providers = [Role::LocalSend]
+        self.providers = Role::ALL
             .iter()
             .map(|role| Provider {
                 plugin: role.plugin_id().into(),
-                installed: installed(*role, &self.facts),
+                installed: self.facts.of(*role).installed,
                 enabled: states
                     .and_then(|states| states.iter().find(|s| s.plugin == role.plugin_id()))
                     .map(|s| s.enabled)
@@ -87,25 +94,38 @@ impl ProviderSend {
         }
     }
 
-    // The peers mn1 draws under the provider row, by device name; empty while reading.
-    pub fn peers_for(&self, role: Role) -> Vec<Peer> {
-        match role {
-            Role::LocalSend => self.ls_peers.clone(),
+    fn look(&self, role: Role) -> &Look {
+        &self.looks[role as usize]
+    }
+
+    // The devices found so far, in the order they answered, so none moves under the pointer.
+    pub fn peers_for(&self, role: Role) -> &[Peer] {
+        &self.look(role).peers
+    }
+
+    pub fn looking(&self, role: Role) -> bool {
+        self.look(role).asking.is_some()
+    }
+
+    /// What mn1 draws under this provider's row; None draws no row.
+    pub fn send_to(&self, role: Role) -> Option<SendTo> {
+        if !self.row_on(role) {
+            return None;
         }
-    }
-
-    pub fn localsend_checking(&self) -> bool {
-        self.ls_checking
-    }
-
-    // The last peers reply's reason, which mn1 words when no device answered.
-    pub fn localsend_reason(&self) -> &str {
-        &self.ls_reason
-    }
-
-    // MenuContext.js dims the row only while a look is in flight before the first answer.
-    pub fn localsend_answered(&self) -> bool {
-        self.ls_answered_once
+        let look = self.look(role);
+        let note = if look.asking.is_some() || look.answered_at_ms.is_none() {
+            Some(Text::Key("send.providers.looking"))
+        } else if !look.peers.is_empty() {
+            None
+        } else if look.reason.is_empty() {
+            Some(Text::Key("send.providers.none_near"))
+        } else {
+            Some(Text::Data(sentence(&look.reason)))
+        };
+        Some(SendTo {
+            peers: look.peers.clone(),
+            note,
+        })
     }
 
     // Live sends only: a terminal verdict is pruned in `line`, and backend death in `backend_dead`.
@@ -187,9 +207,10 @@ impl ProviderSend {
     }
 }
 
-fn installed(role: Role, facts: &Facts) -> bool {
-    match role {
-        // LocalSend drives localsend-cli, never the app's own window, as providers.rs documents.
-        Role::LocalSend => facts.localsend_installed || !facts.localsend_command.is_empty(),
-    }
+// The backend's reasons follow a "LocalSend · " in the footer; alone on a row they start as a sentence does.
+fn sentence(reason: &str) -> String {
+    let mut rest = reason.chars();
+    rest.next()
+        .map(|first| first.to_uppercase().chain(rest).collect())
+        .unwrap_or_default()
 }

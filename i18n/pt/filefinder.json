@@ -1480,7 +1480,6 @@
   "send.providers.empty": "Não há nada para enviar.",
   "send.providers.finished": "O LocalSend terminou a transferência.",
   "send.providers.menu_stale": "Esse menu está desatualizado. Volta a abri-lo.",
-  "send.providers.no_cli": "O localsend-cli já não está instalado.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "A enviar %1 para %2 com o LocalSend",
   "send.providers.share_ask_failed": "Não foi possível pedir uma ligação de partilha ao Dropbox.",

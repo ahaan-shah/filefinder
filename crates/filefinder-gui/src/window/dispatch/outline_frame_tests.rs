@@ -47,7 +47,7 @@ fn outline_frames_keep_rows_until_the_complete_answer(cx: &mut TestAppContext) {
     let before = frame(&shell, cx);
     assert!(!before.0.is_empty());
     sent();
-    cx.simulate_keystrokes("ctrl-right");
+    cx.simulate_keystrokes("ctrl-shift-right");
     for _ in 0..20 {
         assert_eq!(
             frame(&shell, cx),
@@ -106,7 +106,7 @@ fn outline_frames_keep_rows_until_the_complete_answer(cx: &mut TestAppContext) {
             0
         );
     });
-    cx.simulate_keystrokes("ctrl-left");
+    cx.simulate_keystrokes("ctrl-shift-left");
     for _ in 0..10 {
         assert_eq!(
             frame(&shell, cx),
@@ -148,7 +148,7 @@ fn outline_frames_reuse_unchanged_rows_and_keep_fractional_scroll(cx: &mut TestA
             .clone()
             .unwrap()
     });
-    cx.simulate_keystrokes("ctrl-right");
+    cx.simulate_keystrokes("ctrl-shift-right");
     for _ in 0..10 {
         assert_eq!(frame(&shell, cx), before);
     }
@@ -244,7 +244,7 @@ fn outline_frames_land_a_bounded_window_at_a_deep_cursor(cx: &mut TestAppContext
     });
     let before = frame(&shell, cx);
     sent();
-    cx.simulate_keystrokes("ctrl-right");
+    cx.simulate_keystrokes("ctrl-shift-right");
     let commands = sent();
     assert!(commands
         .iter()

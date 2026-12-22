@@ -65,8 +65,10 @@ pub fn parse_request(line: &str) -> Request {
             line: line.to_string(),
         },
         Some("localsend") => Request::LocalSend {
+            via: field_str(line, "via").unwrap_or_default(),
             op: field_str(line, "op").unwrap_or_default(),
             peer: field_str(line, "peer").unwrap_or_default(),
+            name: field_str(line, "name").unwrap_or_default(),
             paths: field_str_array(line, "paths"),
             id: field_usize(line, "id").unwrap_or(0),
         },

@@ -83,7 +83,7 @@ fn rank_no_match_is_empty() {
 fn rank_capture_perm_finds_shipped_row() {
     let found = ranked(&sheet_actions(), "perm");
     let text: Vec<String> = found.iter().map(|row| format!("{} {}", row.keys, say(&row.label))).collect();
-    assert_eq!(text.join("\n"), "shift-delete Delete permanently");
+    assert_eq!(text.join("\n"), "D / shift-delete Delete permanently");
 }
 
 #[test]

@@ -154,7 +154,7 @@ pub fn named_enabled(
         .flex_col()
         .gap(px(5.))
         .child(Tracked {
-            text: label.to_uppercase().into(),
+            text: label.to_owned().into(),
             size: 12.,
             line: 14.,
             track: 1.2,

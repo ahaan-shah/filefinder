@@ -126,6 +126,7 @@ fn gcomp_batch_u32_arm_paints_in_the_real_footer_and_close_restores_its_prior_ow
     });
     draw(&mut cx, window);
     opened(&mut cx, window);
+    super::join_tests::two_press_preset(&mut cx, window);
     cx.simulate_keystrokes(window.into(), "d");
     draw(&mut cx, window);
     let prompt = call(&mut cx, window, "lastMessage", &[]);

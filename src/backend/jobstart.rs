@@ -36,7 +36,7 @@ impl Jobs {
         let file = work.file();
         let target_name = match &work {
             Work::Rclone(send) => send.remote.clone(),
-            Work::Send { peer, .. } => peer.clone(),
+            Work::Send { name, .. } => name.clone(),
             _ => target
                 .as_ref()
                 .and_then(|p| p.file_name())

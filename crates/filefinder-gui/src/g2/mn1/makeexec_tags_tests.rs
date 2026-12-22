@@ -36,7 +36,7 @@ fn ey224_tag_leaf_tags_the_row(cx: &mut TestAppContext) {
         )
     });
     fixture.receive(cx, r#"{"t":"settagged","ok":1,"op":"add"}"#);
-    assert_eq!(said(cx, &fixture), "Tagged 1 item Red · z undoes");
+    assert_eq!(said(cx, &fixture), "Tagged 1 item Red · u undoes");
     assert!(
         update(cx, fixture.handle, |shell, _, _| {
             shell.menu.tags.asked_for_test().is_some()

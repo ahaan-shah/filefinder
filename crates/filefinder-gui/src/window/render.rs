@@ -51,6 +51,7 @@ impl Render for Shell {
                 == Some(true),
             cx,
         );
+        self.sync_soft(cx);
         self.sync_font_settings(cx);
         self.sync_search_text();
         self.route_rail(window, cx);
@@ -82,6 +83,8 @@ impl Render for Shell {
         self.sync_chrome(window, cx);
         let theme = cx.try_global::<Theme>().copied().unwrap_or_default();
         let background = crate::list::Palette::inherited(&window.text_style(), theme).background;
+        // An inherited ground stays the caller's; the window's own is the floor its cards stand on.
+        let ground = if background == theme.background { theme.floor() } else { background };
         let viewport = self.seam.viewport();
         self.sync_quick_look_warm(window, cx);
         self.sync_selection_previews(window, cx);
@@ -145,7 +148,7 @@ impl Render for Shell {
         self.sync_contents_rows();
         let mut lists = self.prepare_lists(
             heights,
-            viewport.is_none().then_some(geometry.chrome.height),
+            viewport.is_none().then_some(geometry.header),
             window,
             cx,
         );
@@ -369,6 +372,8 @@ impl Render for Shell {
                     typeface: self.active_typeface(),
                     focus: &self.dual_focus,
                     pane_edge: self.dual_edge(&geometry, palette),
+                    preview: self.preview_card(cx),
+                    card: super::glass::card(theme.background, window, cx),
                 },
                 view,
                 self.visual
@@ -378,7 +383,7 @@ impl Render for Shell {
             )
             .children(self.dual_divider(&geometry, palette, cx))
             .children(self.sidebar_edge(&geometry, cx))
-            .body_ground(background, window, cx)
+            .body_ground(ground, window, cx)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_with_preview))
             .on_modifiers_changed(cx.listener(Self::root_modifiers_changed))

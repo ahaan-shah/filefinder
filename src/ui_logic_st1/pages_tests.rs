@@ -92,7 +92,7 @@ fn keys_pane_leads_with_the_preset_choice() {
 #[test]
 fn every_preset_previews_six_bound_examples() {
     assert_eq!(PRESETS, ["default", "vim", "mac", "windows"]);
-    let primary = [("default", "y,p,dd"), ("vim", "yy,pp,D"), ("mac", "super-c,super-v,delete"), ("windows", "ctrl-c,ctrl-v,delete")];
+    let primary = [("default", "y,p,d"), ("vim", "yy,pp,D"), ("mac", "super-c,super-v,delete"), ("windows", "ctrl-c,ctrl-v,delete")];
     let data = json("{}");
     let mut total = 0;
     for (preset, keys) in primary {

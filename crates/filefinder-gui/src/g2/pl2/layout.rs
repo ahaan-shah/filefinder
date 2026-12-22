@@ -12,7 +12,6 @@ impl Drawn {
         let card_h = view.frame_height(height);
         let body_h = card_h.max(0.);
         let mut out = Self {
-            tracking: w.tracking,
             revision: view.revision,
             body_height: body_h,
             origin: ((width - card_w) / 2., (height - card_h) / 2.),

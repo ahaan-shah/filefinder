@@ -722,10 +722,10 @@ GPUI asks for confirmation before Remove; the CLI removes immediately.
 
 ### Built-ins and restarts
 
-LocalSend ships inside filefinder and updates with the package.
-Its reserved id starts with `filefinder.`. Its switch appears in Settings > Plugins.
-It cannot be removed or updated with the plugin verbs. It is on by default and shows its row only while
-`localsend-cli` is installed.
+LocalSend and Taildrop ship inside filefinder and update with the package.
+Their reserved ids start with `filefinder.`. Their switches appear in Settings > Plugins.
+They cannot be removed or updated with the plugin verbs. Both are on by default. LocalSend needs nothing
+installed; Taildrop shows its row only while Tailscale is installed.
 
 Enable restarts the supervised session and checks readiness when no validation failure prevents it.
 Updating an enabled Git plugin stops the old session before rereading and checking the new one.

@@ -168,7 +168,7 @@ fn gh315_318_a_match_past_the_held_rows_draws_and_one_escape_refills_around_the_
     });
     assert_eq!(drawn(cx, handle).first().map(|row| row.1), Some(0));
 
-    press(cx, handle, "/", Some("/"));
+    press(cx, handle, "f", Some("f"));
     for (key, query) in [("1", "1"), ("1", "11"), ("5", "115")] {
         press(cx, handle, key, Some(key));
         let asked = read().expect("each key asks the backend");

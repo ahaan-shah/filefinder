@@ -187,7 +187,7 @@ fn rail_devices_mounts_exact_shipped_group_and_flat_row_order(cx: &mut TestAppCo
                 .iter()
                 .map(|s| s.heading.as_ref())
                 .collect::<Vec<_>>(),
-            ["PLACES", "FAVORITES", "NETWORK", "DEVICES"]
+            ["Places", "Favorites", "Network", "Devices"]
         );
         let devices = &producer.sections.last().unwrap().rows;
         assert_eq!(
@@ -241,7 +241,7 @@ fn rail_devices_show_devices_false_removes_rows_and_heading(cx: &mut TestAppCont
                 .iter()
                 .map(|s| s.heading.as_ref())
                 .collect::<Vec<_>>(),
-            ["PLACES"]
+            ["Places"]
         )
     });
     let state = filefinder::jsondoc::parse(r#"{"places":{"showDevices":true}}"#).unwrap();

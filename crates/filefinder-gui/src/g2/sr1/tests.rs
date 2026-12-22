@@ -251,13 +251,13 @@ fn the_strip_words_and_status_come_from_the_catalog() {
             words.way_out.as_str(),
             words.typing
         ),
-        ("in ~", "", "esc returns", true)
+        ("in ~", "", "Esc returns", true)
     );
     typed(&mut search, &mut host, "zqq");
     search.line(r#"{"t":"searched","n":0,"scanned":9,"ms":1,"cancelled":false,"gen":3,"walking":false}"#, &mut host).unwrap();
     assert_eq!(
         search.status(&en),
-        (String::new(), "NOTHING MATCHES zqq".to_owned())
+        (String::new(), "Nothing matches zqq".to_owned())
     );
     assert_eq!(
         search.words(&en, "/home/u/d", "/home/u", false).note,
@@ -338,7 +338,8 @@ fn the_key_table_routes_f_ctrl_f_and_o_to_this_units_actions() {
         )
         .action()
     };
-    assert_eq!(at("f", "f", 0), "search");
+    assert_eq!(at("/", "/", 0), "search");
+    assert_eq!(at("f", "f", 0), "filter");
     assert_eq!(at("f", "f", keys::CONTROL), "search");
     assert_eq!(at("o", "o", 0), "reveal");
     // Ctrl+G in the listing opens contents search; inside the strip the query line takes it first.
@@ -353,6 +354,7 @@ fn the_sheet_and_pointer_tables_name_search_and_reveal() {
             .find(|row| row.action == action)
             .map(|row| row.keys)
     };
+    // The shared table; the default keys swap the first for "/" on top of it.
     assert_eq!((sheet("search"), sheet("reveal")), (Some("f"), Some("o")));
     let pointer = |place: &str, press: &str, row: &str| {
         keys::POINTER

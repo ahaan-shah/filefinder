@@ -384,6 +384,7 @@ fn retained_frame(fixture: &Fixture) -> crate::window::selection_preview::Frame 
         image: None,
         animation: None,
         animation_source: None,
+        inside: None,
         quality: Default::default(),
         trace: None,
         failed: false,

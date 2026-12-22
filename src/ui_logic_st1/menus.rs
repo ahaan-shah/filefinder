@@ -23,7 +23,7 @@ pub const GROUPS: &[Group] = &[
     },
     Group {
         id: "extras", label: "settings.menus.group_extras", features: &["placeMenu"],
-        ids: &["compress", "extract", "convert", "flashDrive", "localsend", "rclone",
+        ids: &["compress", "extract", "convert", "flashDrive", "taildrop", "localsend", "rclone",
             "actions", "placeMenu", "updateFilefinder", "toggleLangMarks", "extThumbs", "pasteAs", "invertSelection"],
     },
 ];
@@ -46,7 +46,7 @@ const LABELS: &[(&str, &str)] = &[
     ("copyAs", "settings.menus.copy_as"), ("showOriginal", "settings.menus.show_original"), ("tags", "settings.menus.tags"),
     ("compress", "settings.menus.compress"), ("extract", "settings.menus.extract"),
     ("convert", "settings.menus.convert"), ("flashDrive", "settings.menus.flash_drive"),
-    ("localsend", "settings.menus.localsend"), ("rclone", "settings.menus.rclone"),
+    ("taildrop", "settings.menus.taildrop"), ("localsend", "settings.menus.localsend"), ("rclone", "settings.menus.rclone"),
     ("actions", "settings.menus.run_script"),
     ("placeMenu", "settings.menus.place_menu"), ("updateFilefinder", "settings.menus.update_filefinder"),
     ("toggleLangMarks", "settings.menus.lang_marks"), ("extThumbs", "settings.menus.ext_thumbs"),
@@ -69,7 +69,7 @@ pub const GLYPHS: &[(&str, &str)] = &[
 
 // A brand row keeps its service's own mark, never a generic glyph.
 pub const MARKS: &[(&str, &str)] = &[
-    ("localsend", "localsend"), ("display.hyprlandIcons", "hyprland"),
+    ("taildrop", "tailscale"), ("localsend", "localsend"), ("display.hyprlandIcons", "hyprland"),
 ];
 
 fn find(table: &[(&str, &'static str)], id: &str) -> Option<&'static str> {

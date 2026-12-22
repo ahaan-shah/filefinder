@@ -1772,7 +1772,6 @@
   "send.providers.empty": "沒有可傳送的項目。",
   "send.providers.finished": "LocalSend 已完成傳輸。",
   "send.providers.menu_stale": "該選單已過期。請重新開啟。",
-  "send.providers.no_cli": "localsend-cli 已解除安裝。",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "正在使用 LocalSend 將 %1 傳送至 %2",
   "send.providers.share_ask_failed": "無法要求 Dropbox 提供分享連結。",

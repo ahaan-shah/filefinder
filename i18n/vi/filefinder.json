@@ -1772,7 +1772,6 @@
   "send.providers.empty": "Không có gì để gửi.",
   "send.providers.finished": "LocalSend đã truyền xong.",
   "send.providers.menu_stale": "Trình đơn đó đã lỗi thời. Hãy mở lại.",
-  "send.providers.no_cli": "localsend-cli không còn được cài đặt.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Đang gửi %1 đến %2 bằng LocalSend",
   "send.providers.share_ask_failed": "Không thể yêu cầu Dropbox tạo liên kết chia sẻ.",

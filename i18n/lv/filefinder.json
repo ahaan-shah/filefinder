@@ -1896,7 +1896,6 @@
   "send.providers.empty": "Nav nekā, ko nosūtīt.",
   "send.providers.finished": "LocalSend pabeidza pārsūtīšanu.",
   "send.providers.menu_stale": "Šī izvēlne ir novecojusi. Atveriet to vēlreiz.",
-  "send.providers.no_cli": "localsend-cli vairs nav instalēts.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Nosūta %1 uz %2 ar LocalSend",
   "send.providers.share_ask_failed": "Dropbox nevarēja pieprasīt kopīgošanas saiti.",

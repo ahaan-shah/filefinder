@@ -107,6 +107,9 @@ impl SelectionPreview {
                         cx,
                     )
                 });
+                if theme.ground.is_some() {
+                    pdf.update(cx, |pdf, _| pdf.corner = self.corner);
+                }
                 watch = Some(cx.observe(&pdf, |_, _, cx| cx.notify()));
                 let outbox = self.outbox.clone();
                 let slow = self
@@ -166,6 +169,7 @@ impl SelectionPreview {
             mounted,
             meta: None,
             facts: None,
+            inside: None,
             thumb_answered: !kind.thumbed(),
             thumb_observation: None,
             source: None,
@@ -179,7 +183,11 @@ impl SelectionPreview {
             remote,
             _watch: watch,
         };
-        if !manual && kind != Kind::Multi {
+        if !manual && kind == Kind::Folder {
+            self.outbox
+                .borrow_mut()
+                .push(folder::ask(&path, self.hidden));
+        } else if !manual && kind != Kind::Multi {
             // PreviewColumn.qml: the meta reply carries the line count, the media probe and an archive's own index.
             let text = matches!(
                 kind,
@@ -218,6 +226,7 @@ impl SelectionPreview {
             remote: matches!(storage, "network" | "phone"),
             theme,
             face: self.face.clone(),
+            code: crate::presentation::Fonts::code(&self.face, cx),
             metrics: crate::list::Metrics::for_typeface(&self.face),
             muted: crate::list::Palette::inherited(&window.text_style(), theme).caption(false),
             mark: crate::g2::pv1::glyph::Glyph::kind(&subject.row.icon, subject.row.mode).svg(),
@@ -384,7 +393,7 @@ impl SelectionPreview {
             }
         };
         let ready =
-            frame.manual || frame.kind == Kind::Multi || (frame.meta.is_some() && renderer_ready);
+            frame.manual || frame.kind == Kind::Multi || frame.inside.is_some() || (frame.meta.is_some() && renderer_ready);
         let mut swap = self.port.0.borrow_mut();
         swap.now = now;
         let minimum = swap

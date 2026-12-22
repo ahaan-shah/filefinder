@@ -279,7 +279,7 @@ fn an_empty_clipboard_is_asked_once_a_frame_and_a_cut_row_keeps_its_clip_cells()
 }
 
 #[test]
-fn a_folder_row_shapes_its_chevron_budget_only_when_it_differs() {
+fn a_sized_folder_row_shapes_one_line_with_or_without_its_chevron() {
     let mut c = Checks::new("tests/g1_07/elements");
     let long = "a-folder-name-long-enough-to-lose-cells-to-the-chevron-0123456789";
     let mut area = Area::new(1200., 310., None, 0., SETTINGS);
@@ -317,32 +317,27 @@ fn a_folder_row_shapes_its_chevron_budget_only_when_it_differs() {
             let plain = name_budget(width, true, false, advance);
             let chevron = name_budget(width, true, true, advance);
             let plain_expected = fitted_name(window, long, plain, advance);
-            let chevron_expected = fitted_name(window, long, chevron, advance);
             (
                 plain,
                 chevron,
                 says(window, &long_row.plain, &plain_expected),
-                long_row
-                    .chevron
-                    .as_ref()
-                    .map(|run| says(window, run, &chevron_expected)),
+                long_row.chevron.is_none(),
                 short_row.chevron.is_none(),
             )
         })
         .expect("the frame window is open");
-    let (plain, chevron, plain_len, chevron_len, short_shares) = budgets;
+    let (plain, chevron, plain_len, long_shares, short_shares) = budgets;
     c.ok(
         70,
-        "the chevron budget is smaller than the plain one",
-        chevron < plain,
+        "a sized row keeps the chevron's room, so both budgets are one",
+        chevron == plain,
     );
     // Compare the exact glyphs with an exhaustive width oracle, including proportional fallback faces.
     c.eq(71, "the plain name fills its whole budget", plain_len, true);
-    c.eq(
+    c.ok(
         72,
-        "the chevron variant fills the smaller budget",
-        chevron_len,
-        Some(true),
+        "a long folder name shapes one line for both",
+        long_shares,
     );
     c.ok(
         73,

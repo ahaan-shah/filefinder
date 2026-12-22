@@ -249,7 +249,8 @@ impl Element for StripElement {
             cache.seek = Some(span_bounds(layout.seek, content));
             cache.mute = Some(span_bounds(layout.mute, content));
         }
-        paint_ground(bounds, view.framed, &ink, window);
+        let soft = crate::state::layout::soft(cx);
+        paint_ground(bounds, view.framed, soft, &ink, window);
         let glyph = |span: Span, glyph: Glyph, window: &mut Window, cx: &mut App| {
             let side = px(body_small(&self.typeface));
             let x = content.origin.x + px(span.x) + (px(span.w) - side) / 2.;
@@ -296,6 +297,7 @@ impl Element for StripElement {
             played,
             caption,
             &ink,
+            soft,
             window,
         );
         if let Some(volume) = layout.volume {
@@ -304,6 +306,7 @@ impl Element for StripElement {
                 f32::from(view.level) / 100.,
                 caption,
                 &ink,
+                soft,
                 window,
             );
         }
@@ -321,7 +324,17 @@ impl Element for StripElement {
     }
 }
 
-fn paint_ground(bounds: Bounds<Pixels>, framed: bool, ink: &MediaInk, window: &mut Window) {
+fn paint_ground(
+    bounds: Bounds<Pixels>,
+    framed: bool,
+    soft: bool,
+    ink: &MediaInk,
+    window: &mut Window,
+) {
+    if framed && soft {
+        window.paint_quad(fill(bounds, ink.surface).corner_radii(bounds.size.height / 2.));
+        return;
+    }
     window.paint_quad(fill(bounds, ink.surface));
     let hair = px(size::HAIRLINE);
     let edge = |x, y, w, h| Bounds::new(point(x, y), gpui::size(w, h));
@@ -346,8 +359,10 @@ fn paint_track(
     fraction: f32,
     caption: f32,
     ink: &MediaInk,
+    soft: bool,
     window: &mut Window,
 ) {
+    let round = |extent: Pixels| if soft { extent / 2. } else { px(0.) };
     let thick = px(size::TRACK);
     let top = window.pixel_snap(span.origin.y + (span.size.height - thick) / 2.);
     let width = f32::from(span.size.width);
@@ -355,17 +370,20 @@ fn paint_track(
         point(span.origin.x, top),
         gpui::size(span.size.width, thick),
     );
-    window.paint_quad(fill(track, ink.muted_frame));
+    window.paint_quad(fill(track, ink.muted_frame).corner_radii(round(thick)));
     let played = px((width * fraction).round());
-    window.paint_quad(fill(
-        Bounds::new(track.origin, gpui::size(played, thick)),
-        ink.accent_frame,
-    ));
+    window.paint_quad(
+        fill(
+            Bounds::new(track.origin, gpui::size(played, thick)),
+            ink.accent_frame,
+        )
+        .corner_radii(round(thick)),
+    );
     let handle = geometry::handle(caption);
     let x = span.origin.x + px(geometry::handle_x(width, fraction, handle));
     let mark = Bounds::new(
         point(x, top - px((handle - size::TRACK) / 2.)),
         gpui::size(px(handle), px(handle)),
     );
-    window.paint_quad(fill(mark, ink.accent_frame));
+    window.paint_quad(fill(mark, ink.accent_frame).corner_radii(round(px(handle))));
 }

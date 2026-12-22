@@ -134,16 +134,18 @@ fn user_keys_uk_pound_and_shift3_refuse_later_binding_in_either_order(cx: &mut T
 #[gpui::test]
 fn user_keys_russian_caps_overlap_uses_printed_text_and_us_position(cx: &mut TestAppContext) {
     let (shell, cx) = mount(cx, "[[code]]\nkey = \"Q\"\naction = \"settings\"\n[[text]]\nkey = \"Й\"\naction = \"toggleHidden\"\n", ru);
-    shell.update(cx, |shell, _| {
+    shell.update_in(cx, |shell, window, cx| {
+        shell.launch.settings.data = filefinder::uistate::from_file(r#"{"keys":"windows"}"#);
+        shell.user_keys_changed(window, cx);
         assert_eq!(
-            shell.user_keys.facts.current_verdicts("default").unwrap(),
+            shell.user_keys.facts.current_verdicts("windows").unwrap(),
             &[Verdict::Live, Verdict::Repeated]
         );
         let (event, held) = stroke(ru, false, true, "q");
         assert_eq!(event.keystroke.key_char.as_deref(), Some("Й"));
         assert!(!held.shift);
         assert_eq!(
-            shell.user_key("default", &event, held),
+            shell.user_key("windows", &event, held),
             Some(Bound::Builtin("settings"))
         );
     });

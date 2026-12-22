@@ -2018,7 +2018,6 @@
   "send.providers.empty": "Ničesar ni za pošiljanje.",
   "send.providers.finished": "LocalSend je končal prenos.",
   "send.providers.menu_stale": "Ta meni je zastarel. Znova ga odprite.",
-  "send.providers.no_cli": "localsend-cli ni več nameščen.",
   "send.providers.reason": "LocalSend · %1",
   "send.providers.sending": "Pošiljanje %1 v %2 z LocalSend",
   "send.providers.share_ask_failed": "Od Dropbox ni bilo mogoče zahtevati povezave za skupno rabo.",

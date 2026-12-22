@@ -89,7 +89,7 @@ fn landed(shell: &Entity<Shell>, cx: &mut VisualTestContext, path: &str, listing
 
 fn search(cx: &mut TestAppContext, view: &str) {
     let (shell, cx) = ready(cx, view);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     let mut track = row("Music/Album/track-60.flac", false);
     track.icon = "audio-x-generic".into();
     answer(&shell, cx, 1, vec![row("Music/Album", true), track]);
@@ -134,7 +134,7 @@ fn filter(cx: &mut TestAppContext, view: &str, multiple: bool) {
         vec![row("Other", true), track],
         2,
     );
-    cx.simulate_keystrokes("/ t");
+    cx.simulate_keystrokes("f t");
     cx.update(|window, cx| shell.update(cx, |shell, cx| {
         let host = shell.panes[0].as_ref().unwrap();
         let asked = host.filter.owner.asked().unwrap();
@@ -215,7 +215,7 @@ fn search_enter_reveal_standing_filter_grid(cx: &mut TestAppContext) {
 #[gpui::test]
 fn search_enter_reveal_standing_filter_keeps_rail_enter(cx: &mut TestAppContext) {
     let (shell, cx) = ready(cx, "list");
-    cx.simulate_keystrokes("/ t enter tab");
+    cx.simulate_keystrokes("f t enter tab");
     cx.update(|window, cx| {
         window.refresh();
         window.draw(cx).clear(cx);

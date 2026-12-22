@@ -27,7 +27,7 @@ fn pb_pane_empty_folder_hint_follows_the_key_hints_setting(cx: &mut TestAppConte
             .text
             .to_string()
     });
-    assert_eq!(hint, "Press Ctrl+Shift+N for a new folder.");
+    assert_eq!(hint, "Press n for a new folder.");
     shell.update(cx, |shell, _| shell.stop_for_app_quit());
 }
 
@@ -96,7 +96,7 @@ fn fixchrome_ey112_the_empty_hint_follows_a_live_key_hints_change(cx: &mut TestA
             hero.painted_ink.unwrap().metadata,
         )
     });
-    assert_eq!(hint.text.as_ref(), "Press Ctrl+Shift+N for a new folder.");
+    assert_eq!(hint.text.as_ref(), "Press n for a new folder.");
     assert_eq!(
         hint.color, metadata,
         "v0.3.12 EmptyState.qml dim: Theme.color.metadata"

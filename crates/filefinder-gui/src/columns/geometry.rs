@@ -369,7 +369,8 @@ pub fn cells(track_width: f32, shows_size: bool, chevron: bool) -> Cells {
 /// A row's cells in a track that keeps `lane` clear at its right edge.
 pub fn cells_in(track_width: f32, lane: f32, shows_size: bool, chevron: bool) -> Cells {
     let content = (track_width - lane).max(0.);
-    let chevron_w = if chevron { CHEVRON } else { 0. };
+    // Sizes keep the chevron's room on every row, so one column of them ends on one edge.
+    let chevron_w = if chevron || shows_size { CHEVRON } else { 0. };
     let size_right = content - PAD_X - chevron_w - if shows_size { GAP } else { 0. };
     Cells {
         mark_x: PAD_X,
@@ -385,7 +386,7 @@ impl Cells {
     pub fn clip_x(&self) -> f32 {
         self.name_right
             - super::paint::CLIP
-            - if self.chevron_x.is_none() {
+            - if self.chevron_x.is_none() && self.size_right.is_none() {
                 CHEVRON
             } else {
                 0.

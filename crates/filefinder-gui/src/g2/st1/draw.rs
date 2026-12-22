@@ -183,7 +183,7 @@ impl Rows<'_> {
             // A card's heading row holds the gap above the card; its last row, the card's bottom padding.
             let gap = if row.kind == Kind::Group {
                 if at == 0 {
-                    s.of(4.)
+                    0.
                 } else {
                     s.of(g::CARD_GAP)
                 }
@@ -576,6 +576,7 @@ impl Rows<'_> {
                 line.child(
                     div()
                         .id(("settings-chevron", index.unwrap_or(0)))
+                        .mr(self.px(-g::CHEVRON_AIR))
                         .child(mark(
                             crate::locale_geometry::trailing_chevron(
                                 crate::locale_geometry::Direction::from_locale(catalog.locale())
@@ -627,17 +628,23 @@ impl Rows<'_> {
         let glyphs = marks(row);
         let cells = row.labels.iter().enumerate().map(|(stop, label)| {
             let current = *label == row.value;
-            let tone = if current {
-                ink.foreground
-            } else {
-                ink.muted_frame
-            };
+            let tone = if current { ink.surface } else { ink.muted_frame };
             let cell = self
                 .view
                 .probe
                 .attach(div(), format!("choice:{}:{stop}", row.id))
                 .id(("settings-cell", stop))
                 .flex_none();
+            // Segmented pills: the chosen value filled, the others bare until the pointer is over them.
+            let cell = cell
+                .h(self.px(CHIP_H + 4.))
+                .min_w(self.px(CHIP_H + 4.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(self.px((CHIP_H + 4.) / 2.))
+                .when(current, |cell| cell.bg(ink.foreground))
+                .when(!current, |cell| cell.hover(|cell| cell.bg(ink.hover)));
             let cell = if glyphs {
                 cell.child(mark(
                     row.values
@@ -647,17 +654,7 @@ impl Rows<'_> {
                     tone,
                 ))
             } else {
-                // Spotsie's segmented pills: the chosen value filled, the others bare text that lights on hover.
-                let _ = tone;
-                cell.h(self.px(CHIP_H + 4.))
-                    .min_w(self.px(CHIP_H + 4.))
-                    .px(self.px(g::CHIP_PAD + 5.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(self.px((CHIP_H + 4.) / 2.))
-                    .when(current, |cell| cell.bg(ink.foreground))
-                    .when(!current, |cell| cell.hover(|cell| cell.bg(ink.hover)))
+                cell.px(self.px(g::CHIP_PAD + 5.))
                     .text_size(self.view.typeface.body_small)
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(if current { ink.surface } else { ink.muted })
@@ -668,8 +665,7 @@ impl Rows<'_> {
         let mut out = div()
             .flex()
             .items_center()
-            .gap(self.px(if glyphs { g::VIEW_MARK_GAP } else { CHIP_GAP }))
-            .when(glyphs, |strip| strip.mr(self.px(GAP)).mt(self.px(-2.)));
+            .gap(self.px(CHIP_GAP));
         for (cell, stop, current) in cells {
             out = out.child(cell.when_some(index, |cell, index| {
                 cell.when(!current, |cell| cell.cursor_pointer())

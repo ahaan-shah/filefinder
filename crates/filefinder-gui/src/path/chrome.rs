@@ -82,6 +82,12 @@ impl Control {
     }
 }
 
+/// The toolbar pills' height, and how far a segment sits inside its own.
+const PILL: f32 = 34.;
+const SEGMENT_INSET: f32 = 3.;
+const SEGMENT_FILL: f32 = 0.2;
+const PATH_PAD: f32 = 16.;
+
 /// Theme.hitMin: a chrome button's hit box is at least this wide.
 const HIT_MIN: f32 = 24.;
 
@@ -113,6 +119,20 @@ impl Sizes {
             ring: room - (room - mark).rem_euclid(2.),
             gap: metrics.gap,
             pad: metrics.pad,
+        }
+    }
+
+    /// The card layout's toolbar: round buttons in a band of pills, each as tall as the path's.
+    pub fn soft(face: &Typeface) -> Self {
+        let flat = Self::at(face);
+        let band = (PILL * f32::from(face.base) / 14.).round();
+        Self {
+            band,
+            slot: band,
+            ring: band - 8.,
+            gap: 4.,
+            pad: 0.,
+            ..flat
         }
     }
 
@@ -153,6 +173,8 @@ pub struct ChromeView {
     pub inputs: Inputs,
     pub frame: Rc<RefCell<Frame>>,
     pub focus: [FocusHandle; 10],
+    /// The chosen view's pill, sliding between the segments.
+    segment: crate::glide::Glide,
 }
 
 impl EventEmitter<&'static str> for ChromeView {}
@@ -164,6 +186,7 @@ impl ChromeView {
             inputs,
             frame: Default::default(),
             focus: std::array::from_fn(|_| cx.focus_handle()),
+            segment: Default::default(),
         }
     }
 }
@@ -182,7 +205,19 @@ impl Render for ChromeView {
         for (index, focus) in self.focus.iter().enumerate() {
             self.frame.borrow_mut().controls[index].focused = focus.is_focused(window);
         }
-        let sizes = Sizes::at(&Typeface::for_window(window, cx));
+        let carded = theme.ground.is_some();
+        let face = Typeface::for_window(window, cx);
+        let sizes = if carded {
+            Sizes::soft(&face)
+        } else {
+            Sizes::at(&face)
+        };
+        let well = palette.background;
+        let pill = move |child: gpui::Div| {
+            child
+                .h(px(sizes.band))
+                .when(carded, |div| div.bg(well).rounded(px(sizes.band / 2.)))
+        };
         let ink = |enabled| resting_ink(enabled, true, &palette);
         let mut right = div()
             .h_full()
@@ -218,16 +253,38 @@ impl Render for ChromeView {
                 cx,
             ));
         }
-        right = right.child(divider(palette.foreground, sizes.mark));
-        for (index, mode) in [
-            (5, View::List),
-            (6, View::Columns),
-            (7, View::Grid),
-            (8, View::Dual),
-        ] {
-            right = right.child(self.button(
+        let modes = [View::List, View::Columns, View::Grid, View::Dual];
+        let mut segments = pill(div().relative().flex().flex_none());
+        if carded {
+            // One pill slides to the chosen view, rather than four marks trading their inks.
+            let at = modes.iter().position(|mode| *mode == self.inputs.view);
+            let now = cx.background_executor().now();
+            let ms = crate::glide::PILL_MS;
+            self.segment
+                .aim(at.unwrap_or(0) as f32, now, ms, cx.reduce_motion());
+            let (at, moving) = self.segment.at(now, ms);
+            if moving {
+                window.request_animation_frame();
+            }
+            let height = sizes.band - 2. * SEGMENT_INSET;
+            segments = segments.child(
+                div()
+                    .absolute()
+                    .top(px(SEGMENT_INSET))
+                    .left(px(at * sizes.slot + SEGMENT_INSET))
+                    .w(px(sizes.slot - 2. * SEGMENT_INSET))
+                    .h(px(height))
+                    .rounded(px(height / 2.))
+                    .bg(theme.step(SEGMENT_FILL)),
+            );
+        } else {
+            right = right.child(divider(palette.foreground, sizes.mark));
+            segments = segments.gap(px(sizes.gap));
+        }
+        for (at, mode) in modes.into_iter().enumerate() {
+            segments = segments.child(self.button(
                 sizes,
-                index,
+                5 + at,
                 true,
                 resting_ink(true, self.inputs.view == mode, &palette),
                 palette.foreground,
@@ -235,7 +292,10 @@ impl Render for ChromeView {
             ));
         }
         right = right
-            .child(divider(palette.foreground, sizes.mark))
+            .child(segments)
+            .when(!carded, |right| {
+                right.child(divider(palette.foreground, sizes.mark))
+            })
             .child(self.button(sizes, 9, true, palette.foreground, palette.foreground, cx));
         let frame = self.frame.clone();
         let pointer_frame = self.frame.clone();
@@ -250,7 +310,8 @@ impl Render for ChromeView {
                 div()
                     .size_full()
                     .flex()
-                    .gap(px(sizes.gap))
+                    .when(carded, |div| div.items_center())
+                    .gap(px(if carded { crate::window::composition::GAP } else { sizes.gap }))
                     .px(px(sizes.pad))
                     .child(
                         div()
@@ -275,8 +336,9 @@ impl Render for ChromeView {
                             )),
                     )
                     .child(
-                        div()
-                            .h(px(sizes.inner()))
+                        pill(div())
+                            .when(carded, |div| div.px(px(PATH_PAD)))
+                            .when(!carded, |div| div.h(px(sizes.inner())))
                             .flex_1()
                             .min_w_0()
                             .child(self.path.clone()),
@@ -291,14 +353,14 @@ impl Render for ChromeView {
             }
         }
         toolbar
-            .child(
+            .children((!carded).then(|| {
                 div()
                     .absolute()
                     .bottom_0()
                     .w_full()
                     .h(px(1.))
-                    .bg(palette.foreground.opacity(0.12)),
-            )
+                    .bg(palette.foreground.opacity(0.12))
+            }))
             .child(
                 canvas(
                     move |bounds, _, _| frame.borrow_mut().bounds = Some(bounds),

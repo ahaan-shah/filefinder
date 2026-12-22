@@ -29,7 +29,7 @@ fn english_catalog_fills_counts() {
     let cat = Catalog::english();
     assert_eq!(lines::items(&cat.i18n, 1), "1 item");
     assert_eq!(lines::items(&cat.i18n, 1204), "1,204 items");
-    assert_eq!(undo_hint(&cat.i18n, "default"), " · z undoes");
+    assert_eq!(undo_hint(&cat.i18n, "default"), " · u undoes");
 }
 
 fn bound(preset: &str, key: &str, text: &str, modifiers: u8) -> &'static str {
@@ -76,8 +76,11 @@ fn every_operations_binding_reaches_its_action() {
     // oracle keys.toml:1562
     assert_eq!(bound("windows", "y", "", CONTROL), "redo");
     // oracle keys.toml:525
-    assert_eq!(bound("default", "d", "d", 0), "trashArm");
+    assert_eq!(bound("default", "d", "d", 0), "trash");
+    assert_eq!(bound("default", "d", "D", SHIFT), "deletePermanently");
     // oracle keys.toml:536
+    assert_eq!(bound("default", "u", "u", 0), "undo");
+    assert_eq!(bound("default", "u", "U", SHIFT), "redo");
     assert_eq!(bound("default", "z", "z", 0), "undo");
     // The sheet names the pair and the undo keys the way the window draws them.
     let keys_of = |action: &str| {

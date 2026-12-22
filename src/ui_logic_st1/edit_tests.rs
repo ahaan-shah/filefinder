@@ -130,7 +130,7 @@ fn actions_default_on_and_saved_off_are_independent_of_run_script() {
     assert!(!find(&menus, "actions").on);
     let (data, menus) = rows("menus", &FRESH.replace(r#","actions""#, ""));
     assert!(find(&menus, "actions").on);
-    assert_eq!(say(&head(&menus, "extras").value), "9 of 13");
+    assert_eq!(say(&head(&menus, "extras").value), "10 of 14");
     let changed = patch(activate("menus", find(&menus, "actions"), &data, 14));
     assert!(changed.contains("runScript") && changed.contains("actions"));
 }

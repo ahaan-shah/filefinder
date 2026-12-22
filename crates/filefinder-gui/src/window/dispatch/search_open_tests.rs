@@ -62,7 +62,7 @@ fn enter_on_a_result_row_opens_that_result_and_not_the_folder_row_at_its_index(
         1,
     );
     cx.update(|window, cx| shell.update(cx, |shell, cx| window.focus(&shell.focus, cx)));
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(
         &shell,
         cx,

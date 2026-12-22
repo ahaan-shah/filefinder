@@ -93,7 +93,7 @@ fn dispatch(shell: &Entity<Shell>, cx: &mut VisualTestContext, action: &'static 
 fn railrecent_escape_clears_a_typing_filter_and_keeps_recent(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("/ a");
+    cx.simulate_keystrokes("f a");
     frame(cx);
     assert_eq!(
         owners(&shell, cx),
@@ -120,7 +120,7 @@ fn railrecent_escape_clears_a_typing_filter_and_keeps_recent(cx: &mut TestAppCon
 fn railrecent_escape_clears_a_committed_filter_and_keeps_recent(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("/ a enter");
+    cx.simulate_keystrokes("f a enter");
     frame(cx);
     assert_eq!(
         owners(&shell, cx),
@@ -146,7 +146,7 @@ fn railrecent_escape_clears_a_committed_filter_and_keeps_recent(cx: &mut TestApp
 fn railrecent_escape_ends_a_standing_search_and_keeps_recent(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(&shell, cx, "/", 1, vec![row("notes.txt", false)]);
     frame(cx);
     assert_eq!(
@@ -179,7 +179,7 @@ fn railrecent_escape_ends_a_standing_search_and_keeps_recent(cx: &mut TestAppCon
 fn railrecent_o_on_a_search_result_reveals_that_result_and_leaves_recent(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(&shell, cx, "/", 1, vec![row("tmp/alpha.txt", false)]);
     cx.simulate_keystrokes("enter");
     frame(cx);
@@ -217,7 +217,7 @@ fn railrecent_o_on_a_search_result_reveals_that_result_and_leaves_recent(cx: &mu
 fn railrecent_dispatched_escape_yields_to_a_standing_filter(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("/ a enter");
+    cx.simulate_keystrokes("f a enter");
     frame(cx);
     assert_eq!(
         owners(&shell, cx),
@@ -243,7 +243,7 @@ fn railrecent_dispatched_escape_yields_to_a_standing_filter(cx: &mut TestAppCont
 fn railrecent_dispatched_escape_yields_to_a_standing_search(cx: &mut TestAppContext) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(&shell, cx, "/", 1, vec![row("notes.txt", false)]);
     cx.simulate_keystrokes("enter");
     frame(cx);
@@ -272,7 +272,7 @@ fn railrecent_dispatched_reveal_does_not_join_a_name_onto_the_folder_under_a_sea
 ) {
     let (shell, cx) = open_root(cx, "default");
     open_recent(&shell, cx);
-    cx.simulate_keystrokes("f s");
+    cx.simulate_keystrokes("/ s");
     answer(&shell, cx, "/", 1, vec![row("notes.txt", false)]);
     cx.simulate_keystrokes("enter");
     frame(cx);

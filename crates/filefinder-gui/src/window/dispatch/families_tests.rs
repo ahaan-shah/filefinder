@@ -22,8 +22,8 @@ fn slash_add_network_and_an_unclaimed_network_key_take_their_families(cx: &mut T
     });
     cx.simulate_event(KeyDownEvent {
         keystroke: Keystroke {
-            key: "/".into(),
-            key_char: Some("/".into()),
+            key: "f".into(),
+            key_char: Some("f".into()),
             modifiers: Modifiers::none(),
             is_keypad: false,
             us_key: None,
@@ -35,7 +35,7 @@ fn slash_add_network_and_an_unclaimed_network_key_take_their_families(cx: &mut T
     let up = shell.read_with(cx, |shell, _| {
         shell.panes[0].as_ref().unwrap().filter.owner.up()
     });
-    assert!(up, "/ opens the pane's filter through the listing family");
+    assert!(up, "f opens the pane's filter through the listing family");
     cx.update(|window, cx| {
         shell.update(cx, |shell, cx| {
             let add = ActionEvent::bare("addNetwork", Context::Rail);

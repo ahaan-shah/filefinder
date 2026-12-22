@@ -58,7 +58,7 @@ fn clearing_a_deep_filter_refills_the_rows_with_one_escape(cx: &mut TestAppConte
     answer_window(cx, handle);
     frame(cx, handle);
     while read().is_some() {}
-    press(cx, handle, "/", Some("/"), false);
+    press(cx, handle, "f", Some("f"), false);
     press(cx, handle, "n", Some("n"), false);
     assert_eq!(
         read().as_deref(),

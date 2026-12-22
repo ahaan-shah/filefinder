@@ -225,7 +225,7 @@ fn merged_lines_say_what_landed_and_where() {
                 ..Default::default()
             }
         ),
-        "Merged 212 items into trip · z undoes"
+        "Merged 212 items into trip · u undoes"
     );
     // oracle tests/js/collidemerge.js:34
     assert_eq!(
@@ -238,7 +238,7 @@ fn merged_lines_say_what_landed_and_where() {
                 ..Default::default()
             }
         ),
-        "Merged 1 item into trip · z undoes"
+        "Merged 1 item into trip · u undoes"
     );
     // oracle tests/js/collidemerge.js:37
     assert_eq!(
@@ -252,7 +252,7 @@ fn merged_lines_say_what_landed_and_where() {
                 ..Default::default()
             }
         ),
-        "Merged 212 items into trip · 3 kept both · z undoes"
+        "Merged 212 items into trip · 3 kept both · u undoes"
     );
     // oracle tests/js/collidemerge.js:40
     assert_eq!(
@@ -267,7 +267,7 @@ fn merged_lines_say_what_landed_and_where() {
                 ..Default::default()
             }
         ),
-        "Merged 210 items into trip · 3 kept both · 2 failed · z undoes"
+        "Merged 210 items into trip · 3 kept both · 2 failed · u undoes"
     );
     // oracle tests/js/collidemerge.js:43
     assert_eq!(
@@ -296,6 +296,6 @@ fn merged_lines_say_what_landed_and_where() {
                 ..Default::default()
             }
         ),
-        "Merged 40 items into trip · 5 skipped · cancelled · z undoes"
+        "Merged 40 items into trip · 5 skipped · cancelled · u undoes"
     );
 }

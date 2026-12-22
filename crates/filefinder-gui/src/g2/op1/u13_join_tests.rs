@@ -216,7 +216,7 @@ for line in sys.stdin:
         assert!(!view.model.wire.transfer.running);
         assert_eq!(
             shell.panes[0].as_ref().unwrap().status.as_ref(),
-            "Copied 1 of 2 · 1 failed · z undoes"
+            "Copied 1 of 2 · 1 failed · u undoes"
         );
     });
 }

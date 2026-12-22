@@ -83,7 +83,7 @@ fn fix_fileops_2_writable_folder_still_trashes(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn fix_fileops_2_a_refused_d_ends_the_armed_pair(cx: &mut TestAppContext) {
-    let (shell, cx, mut sent) = landed(cx, "default", true);
+    let (shell, cx, mut sent) = landed(cx, "windows", true);
     let pin = |shell: &Entity<crate::state::Shell>, cx: &mut VisualTestContext, writable| {
         shell.update(cx, |shell, _| {
             let host = shell.panes[0].as_ref().unwrap();

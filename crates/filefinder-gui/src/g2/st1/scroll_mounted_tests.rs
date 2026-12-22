@@ -193,7 +193,7 @@ fn a_resize_reveals_the_cursor_row_and_a_reopen_starts_at_the_top() {
     notch(&mut opened.cx, at, 2.);
     assert!(scroll(&view, &mut opened.cx) > 0.);
     // v0.3.12's pane reveals the cursor row whenever its height changes.
-    opened.cx.simulate_resize(size(px(900.), px(560.)));
+    opened.cx.simulate_resize(size(px(900.), px(400.)));
     draw(&mut opened.cx);
     let id = view.read_with(&opened.cx, |view, _| {
         view.panel.rows[view.panel.cursor].id.clone()
