@@ -357,6 +357,7 @@ fn st2_gui_the_git_page_is_the_board_and_its_controls_send_the_set_requests() {
     assert_eq!(
         labels(&page),
         [
+            "Back to Plugins",
             "~Compute and verify a file's checksum from the file menu.",
             "#Checksums",
             "Sum",
@@ -368,8 +369,6 @@ fn st2_gui_the_git_page_is_the_board_and_its_controls_send_the_set_requests() {
             "Installed from: github.com/mtorvik/filefinder-checksums",
             "Update",
             "Remove plugin…",
-            "--",
-            "Back to Plugins",
         ]
     );
     assert_eq!(
@@ -389,7 +388,7 @@ fn st2_gui_the_git_page_is_the_board_and_its_controls_send_the_set_requests() {
         2,
         "Left at the first value stays there"
     );
-    page.pick(2, "md5", &wire);
+    page.pick(3, "md5", &wire);
     assert!(wire.last().ends_with(r#""key":"sum","value":"md5"}"#));
     page.key(Key::Down, &wire);
     page.key(Key::Space, &wire);

@@ -191,7 +191,7 @@ fn u05_status_escape_leaves_other_keyboard_contexts_their_own_cancel(cx: &mut Te
                         assert!(preview.read(cx).visible);
                         shell.key(
                             &gpui::KeyDownEvent {
-                                keystroke: gpui::Keystroke::parse("ctrl-tab").unwrap(),
+                                keystroke: gpui::Keystroke::parse("ctrl-right").unwrap(),
                                 is_held: false,
                                 prefer_character_input: false,
                             },

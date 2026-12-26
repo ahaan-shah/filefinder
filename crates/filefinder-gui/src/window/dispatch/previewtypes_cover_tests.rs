@@ -91,7 +91,7 @@ fn an_mp3_cover_stays_in_the_frame_through_play_pause_and_seek(cx: &mut TestAppC
     settle(cx);
     assert_eq!(read(&shell, cx, "previewColumnState", &[]), "audio");
     assert!(cover_drawn(cx), "the cover draws before play");
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     cx.simulate_keystrokes("p");
     settle(cx);
     assert_eq!(read(&shell, cx, "columnMediaPlaying", &[]), "true");
@@ -143,7 +143,7 @@ fn an_audio_file_without_a_cover_draws_one_centred_mark(cx: &mut TestAppContext)
         mark(cx).is_some(),
         "the note stands in the frame before play"
     );
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     cx.simulate_keystrokes("p");
     settle(cx);
     assert_eq!(read(&shell, cx, "columnMediaPlaying", &[]), "true");
@@ -185,7 +185,7 @@ fn a_failed_audio_player_draws_its_failure_not_the_note(cx: &mut TestAppContext)
     thumbed(&shell, cx, &lines, 0, "");
     settle(cx);
     assert!(cx.debug_bounds("column-audio-mark").is_some());
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     cx.simulate_keystrokes("p");
     settle(cx);
     assert!(

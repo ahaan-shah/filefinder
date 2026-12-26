@@ -4,7 +4,7 @@ use super::page::{Card, Key, PluginsPage};
 use super::seam::{Effect, PluginsWire, Tokens};
 use crate::g2::st1::input::{Editor, Host};
 use filefinder::i18n::I18n;
-use filefinder::ui_logic_st2::pages::{Row, UPDATE_ID};
+use filefinder::ui_logic_st2::pages::{Row, BACK_ID, UPDATE_ID};
 use gpui::{
     div, prelude::*, px, Context, Div, EventEmitter, FocusHandle, Hsla, SharedString, Stateful,
     Window,
@@ -180,6 +180,8 @@ impl PluginsPane {
         cx: &mut Context<Self>,
     ) -> AnyRow {
         let (t, first) = (&self.tokens, index == 0);
+        // A heading that acts is a full row, so its highlight sits evenly around the words.
+        let live = switch.is_some() || action.is_some();
         let heading = super::mark::heading(label, &self.probe, self.page.rows()[index].id());
         let mut row = self
             .probe
@@ -188,18 +190,27 @@ impl PluginsPane {
             .id(("st2-row", index))
             .flex()
             .items_center()
-            .px(px(m::PAD_X))
-            .pt(px(if first {
-                m::FIRST_HEADING_TOP
-            } else {
-                m::HEADING_TOP
-            }))
-            .pb(px(m::HEADING_BOTTOM))
+            .map(|row| {
+                if live {
+                    return row
+                        .h(px(m::ROW + 3.))
+                        .mx(px(m::PLATE_INSET))
+                        .mt(px(m::PLATE_INSET))
+                        .px(px(m::PAD_X - m::PLATE_INSET));
+                }
+                row.px(px(m::PAD_X))
+                    .pt(px(if first {
+                        m::FIRST_HEADING_TOP
+                    } else {
+                        m::HEADING_TOP
+                    }))
+                    .pb(px(m::HEADING_BOTTOM))
+            })
             .line_height(gpui::relative(1.2))
             .text_color(t.fg)
             .child(heading)
             .child(div().flex_1());
-        if !first {
+        if !first && !live {
             row = row.mt(px(m::HEADING_GAP));
         }
         if let Some(on) = switch {
@@ -231,10 +242,10 @@ impl PluginsPane {
                     .child(SharedString::from(action.to_string())),
             );
         }
-        self.interactive(row, index, cursor, switch.is_some() || action.is_some(), cx)
+        self.interactive(row, index, cursor, live, cx)
     }
 
-    // Hover and the pane cursor both draw the boards' --hover fill; a click acts as Enter.
+    // One highlight for the pointer and the keys: the row under the pointer takes the cursor; a click acts as Enter.
     fn interactive(
         &self,
         row: Stateful<Div>,
@@ -246,9 +257,15 @@ impl PluginsPane {
         if !live {
             return row;
         }
-        let hover = self.tokens.hover();
-        row.when(cursor, |row| row.bg(hover))
-            .hover(move |style| style.bg(hover))
+        let plate = self.tokens.plate();
+        row.rounded(px(m::PLATE_RADIUS))
+            .cursor_pointer()
+            .when(cursor, |row| row.bg(plate))
+            .on_mouse_move(cx.listener(move |pane, _: &gpui::MouseMoveEvent, _, cx| {
+                if pane.page.pointer(index) {
+                    cx.notify();
+                }
+            }))
             .on_click(cx.listener(move |pane, _, _, cx| {
                 let effect = pane.page.click(index, pane.wire.as_ref());
                 pane.after(effect, cx);
@@ -267,9 +284,77 @@ impl PluginsPane {
             .flex()
             .items_center()
             .gap(px(m::GAP))
-            .px(px(m::PAD_X))
+            .mx(px(m::PLATE_INSET))
+            .px(px(m::PAD_X - m::PLATE_INSET))
             .text_size(px(m::BODY))
             .whitespace_nowrap()
+    }
+
+    /// The way back as a button: a rounded chip with its arrow, at the head of the page.
+    fn back_button(
+        &self,
+        index: usize,
+        label: &str,
+        glyph: &str,
+        cursor: bool,
+        cx: &mut Context<Self>,
+    ) -> AnyRow {
+        let t = &self.tokens;
+        let mirrored =
+            crate::locale_geometry::Direction::from_locale(self.page.catalog().locale()).is_rtl();
+        let glyph = if mirrored { "chevron-right" } else { glyph };
+        let (ground, plate) = (t.hover(), t.plate());
+        let button = div()
+            .id(("st2-back", index))
+            .h(px(m::BACK))
+            .flex()
+            .items_center()
+            .gap(px(4.))
+            .pl(px(8.))
+            .pr(px(14.))
+            .rounded(px(m::BACK / 2.))
+            .bg(if cursor { plate } else { ground })
+            .cursor_pointer()
+            .text_size(px(m::BODY))
+            .text_color(t.fg)
+            .children(Mark::named(glyph, 16., t.fg))
+            .child(SharedString::from(label.to_string()))
+            .on_mouse_move(cx.listener(move |pane, _: &gpui::MouseMoveEvent, _, cx| {
+                if pane.page.pointer(index) {
+                    cx.notify();
+                }
+            }))
+            .on_click(cx.listener(move |pane, _, _, cx| {
+                let effect = pane.page.click(index, pane.wire.as_ref());
+                pane.scroll = 0.;
+                pane.after(effect, cx);
+            }));
+        self.probe
+            .attach(div(), format!("row:{}", self.page.rows()[index].id()))
+            .relative()
+            .id(("st2-row", index))
+            .flex()
+            .pt(px(12.))
+            .px(px(m::PAD_X))
+            .child(button)
+    }
+
+    /// One thing the plugin may do: a ticked disc beside it reads as granted, and no pointer hand says it is not a switch.
+    fn access(&self, index: usize, text: &str) -> AnyRow {
+        let t = &self.tokens;
+        self.line(index)
+            .child(
+                div()
+                    .size(px(m::ACCESS))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .bg(t.accent.opacity(0.28))
+                    .child(Mark::tick(t.fg)),
+            )
+            .child(Self::label(text, t.fg))
     }
 
     fn label(text: &str, ink: Hsla) -> Div {
@@ -452,20 +537,20 @@ impl PluginsPane {
                 self.interactive(line, index, cursor, *available, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
+            Row::Fact { text, value } if value.is_empty() => self.access(index, text),
             Row::Fact { text, value } => self
                 .line(index)
                 .child(self.slot("", m::ROW_GLYPH, ""))
+                .child(Self::label(text, t.muted).flex_none())
                 .child(
-                    Self::label(text, t.muted).when(!value.is_empty(), |label| label.flex_none()),
-                )
-                .when(!value.is_empty(), |line| {
-                    line.child(
-                        row_value(value, t.muted)
-                            .flex_1()
-                            .min_w_0()
-                            .text_ellipsis_middle(),
-                    )
-                }),
+                    row_value(value, t.muted)
+                        .flex_1()
+                        .min_w_0()
+                        .text_ellipsis_middle(),
+                ),
+            Row::Action { id, label, glyph, .. } if id == BACK_ID => {
+                self.back_button(index, label, glyph, cursor, cx)
+            }
             Row::Action {
                 id,
                 label,

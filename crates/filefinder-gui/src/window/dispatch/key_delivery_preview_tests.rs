@@ -33,7 +33,7 @@ fn key_delivery_state_reads_the_drawn_and_focused_column_preview(cx: &mut TestAp
         &jsondoc::parse(r#"{"index":0,"focused":false}"#).unwrap()
     );
     assert_eq!(drawn.get("listFocus").unwrap(), &Json::Bool(true));
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     pump(cx);
     let focused = delivery(&shell, cx);
     assert_eq!(

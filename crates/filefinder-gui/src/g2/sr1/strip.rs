@@ -231,6 +231,23 @@ fn paint_line(
     let _ = window.paint_glyph_run(point(x, baseline), run, color);
 }
 
+/// On a card the query line is a rounded field standing on the card's own ground, so no square corner crosses the
+/// card's round one; the flat layout has no card and answers false.
+pub(crate) fn paint_field(
+    bounds: Bounds<Pixels>,
+    ink: Hsla,
+    window: &mut Window,
+    cx: &App,
+) -> bool {
+    let card = cx
+        .try_global::<crate::palette::Theme>()
+        .is_some_and(|theme| theme.ground.is_some());
+    if card {
+        crate::list::element::paint_pill(bounds, ink.opacity(crate::list::HOVER), window);
+    }
+    card
+}
+
 impl IntoElement for StripElement {
     type Element = Self;
     fn into_element(self) -> Self {
@@ -311,12 +328,14 @@ impl Element for StripElement {
         let scale = height / HEIGHT;
         let (left, top) = (bounds.origin.x, bounds.origin.y);
         let boxes = prepared.boxes;
-        window.paint_quad(fill(bounds, palette.surface));
-        let rule = Bounds::new(
-            point(left, top + px(height - HAIRLINE)),
-            size(bounds.size.width, px(HAIRLINE)),
-        );
-        window.paint_quad(fill(rule, palette.foreground.opacity(RULE_OPACITY)));
+        if !paint_field(bounds, palette.foreground, window, cx) {
+            window.paint_quad(fill(bounds, palette.surface));
+            let rule = Bounds::new(
+                point(left, top + px(height - HAIRLINE)),
+                size(bounds.size.width, px(HAIRLINE)),
+            );
+            window.paint_quad(fill(rule, palette.foreground.opacity(RULE_OPACITY)));
+        }
         let mark = Bounds::new(
             point(
                 left + px(boxes.mark_x),

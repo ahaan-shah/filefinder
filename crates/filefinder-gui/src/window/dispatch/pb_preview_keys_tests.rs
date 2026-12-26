@@ -29,17 +29,17 @@ fn pb_preview_ctrl_tab_returns_from_every_column_kind(cx: &mut TestAppContext) {
                 cx.simulate_keystrokes("down");
             }
             pump(cx);
-            cx.simulate_keystrokes("ctrl-tab");
+            cx.simulate_keystrokes("ctrl-right");
             pump(cx);
             assert!(
                 preview_focused(&shell, cx),
-                "Ctrl+Tab focuses row {row}'s preview"
+                "Ctrl+Right focuses row {row}'s preview"
             );
-            cx.simulate_keystrokes("ctrl-tab");
+            cx.simulate_keystrokes("ctrl-left");
             pump(cx);
             assert!(
                 !preview_focused(&shell, cx),
-                "Ctrl+Tab returns from row {row}"
+                "Ctrl+Left returns from row {row}"
             );
             assert_eq!(read(&shell, cx, "focusView", &[]), "list");
             assert_eq!(read(&shell, cx, "cursor", &[]), row.to_string());
@@ -51,7 +51,7 @@ fn pb_preview_ctrl_tab_returns_from_every_column_kind(cx: &mut TestAppContext) {
 fn pb_preview_focused_pdf_scrolls_and_return_expands(cx: &mut TestAppContext) {
     crate::g2::pv2::render::without_threads(|| {
         let (shell, cx, _) = super::pb_preview_fixture::pdf(cx);
-        cx.simulate_keystrokes("ctrl-tab");
+        cx.simulate_keystrokes("ctrl-right");
         let state = |cx: &mut gpui::VisualTestContext| {
             filefinder::jsondoc::parse(&read(&shell, cx, "pdfState", &["false"])).unwrap()
         };

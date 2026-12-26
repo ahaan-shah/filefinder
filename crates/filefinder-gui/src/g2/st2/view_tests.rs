@@ -185,8 +185,8 @@ fn vf4_plugins_heading_uses_the_board_line_box(cx: &mut TestAppContext) {
         .collect();
     assert_eq!(rect.len(), 4, "{parts}");
     assert!(
-        (rect[3] - 43.).abs() < 1.,
-        "the card title is 16 over a body-size line and 7.8 under: {rect:?}"
+        (rect[3] - 40.).abs() < 1.,
+        "a heading that acts is a full row: {rect:?}"
     );
 }
 

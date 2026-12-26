@@ -18,19 +18,41 @@ pub(super) fn paint_ground(
         let ink = palette.foreground.opacity(crate::list::HOVER);
         window.paint_quad(pill(row.rect, ink));
     }
-    let keyboard = model.focused && !model.pointer_focus;
-    let highlighted = if keyboard { model.cursor } else { model.lit };
-    // SidebarRow.qml: the row behind a focused eject mark keeps the grey cursor ground.
-    let wash = keyboard && !model.mark_focused;
+    // One highlight in the window: it stands here only while the sidebar holds the keyboard, else with the files.
+    let highlighted = match (model.focused, model.pointer_focus) {
+        (false, _) => None,
+        (true, true) => model.lit,
+        (true, false) => model.cursor,
+    };
     if highlighted == Some(row.index) {
-        // Magpie's sidebar: the current place sits on a soft accent plate, the keyboard cursor on a stronger one.
-        let plate = if wash {
-            palette.accent.opacity(crate::list::CURSOR_WASH)
+        // The list cursor's own plate; the row behind a focused eject mark steps back to the softer one.
+        let wash = if model.mark_focused {
+            crate::list::CURSOR_WASH
         } else {
-            palette.accent.opacity(0.16)
+            crate::list::SELECT_WASH
         };
-        window.paint_quad(pill(row.rect, plate));
+        window.paint_quad(pill(row.rect, palette.accent.opacity(wash)));
+    } else if model.lit == Some(row.index) {
+        paint_here(row, palette, window);
     }
+}
+
+/// The open folder's place keeps a small bar at its left end: where you are, not where the keys go.
+fn paint_here(row: &LaidRow, palette: &Palette, window: &mut Window) {
+    const BAR: (f32, f32) = (3., 14.);
+    window.paint_quad(
+        fill(
+            Bounds::new(
+                point(
+                    px(row.rect.x + PLATE_INSET),
+                    px(row.rect.y + (row.rect.height - BAR.1) / 2.),
+                ),
+                size(px(BAR.0), px(BAR.1)),
+            ),
+            palette.accent,
+        )
+        .corner_radii(px(BAR.0 / 2.)),
+    );
 }
 
 /// How far a sidebar row's plate sits in from the rail's sides, and how round it is.

@@ -53,7 +53,9 @@ pub static PRESET_KEYS: &[Binding] = &[
     Binding::new("all", "ctrl", "W", "ctrl-w", "tabClose", "listing,rail", "all", 1, 3, "keys.action.tabClose", true),
     Binding::new("all", "ctrl", "PageDown", "ctrl-pagedown", "tabNext", "listing,rail", "all", 1, 3, "keys.action.tabNext", true),
     Binding::new("all", "ctrl", "PageUp", "ctrl-pageup", "tabPrevious", "listing,rail", "all", 1, 3, "keys.action.tabPrevious", true),
-    Binding::new("all", "ctrl", "Tab", "ctrl-tab", "focusPreview", "listing", "all", 1, 1, "keys.action.focusPreview", true),
+    Binding::new("all", "ctrl", "Tab", "ctrl-tab", "tabNext", "listing,rail,preview,pdf,media", "gui", 1, 115, "keys.action.tabNext", true),
+    Binding::new("all", "ctrlshift", "Tab", "ctrl-shift-tab", "tabPrevious", "listing,rail,preview,pdf,media", "gui", 3, 115, "keys.action.tabPrevious", true),
+    Binding::new("all", "ctrl", "Tab", "ctrl-tab", "focusPreview", "listing", "tui", 1, 1, "keys.action.focusPreview", true),
     Binding::new("all", "ctrl", "Insert", "ctrl-insert", "copy", "listing", "tui", 1, 1, "keys.action.copy", true),
     Binding::new("all", "shift", "Insert", "shift-insert", "paste", "listing", "tui", 2, 1, "keys.action.paste", true),
     Binding::new("default", "text", "H", "H", "historyBack", "listing", "all", 0, 1, "keys.action.historyBack", true),
@@ -142,7 +144,7 @@ pub static PRESET_KEYS: &[Binding] = &[
     Binding::new("all", "text", "L", "L", "pasteLink", "menu", "all", 0, 4, "keys.label.4337a705ddfa", true),
     Binding::new("all", "text", "a", "a", "pasteAbsoluteLink", "menu", "all", 0, 4, "keys.label.0076ab87ce53", true),
     Binding::new("all", "text", "H", "H", "pasteHardLink", "menu", "all", 0, 4, "keys.label.f2f5aecd6827", true),
-    Binding::new("all", "ctrl", "Tab", "ctrl-tab", "focusPreview", "preview,pdf,media", "all", 1, 112, "keys.label.a816dcd05b72", true),
+    Binding::new("all", "ctrl", "Tab", "ctrl-tab", "focusPreview", "preview,pdf,media", "tui", 1, 112, "keys.label.a816dcd05b72", true),
     Binding::new("all", "none", "Left", "left", "seekBack", "preview,pdf,media", "all", 0, 112, "keys.label.a1c41702fd35", true),
     Binding::new("all", "none", "Right", "right", "seekForward", "preview,pdf,media", "all", 0, 112, "keys.label.955c21c384ec", true),
     Binding::new("all", "text", "h", "h", "seekBack", "preview,pdf,media", "all", 0, 112, "keys.label.a1c41702fd35", true),
@@ -379,7 +381,7 @@ pub static SHEET_MIRRORS: &[[&str; 2]] = &[
 
 #[rustfmt::skip]
 pub static SHEET_TIE_PRIORITY: &[(&str, &[&str])] = &[
-    ("all", &["left", "shift-f10", "ctrl-shift-plus", "ctrl-shift-minus", "ctrl-shift-0"]),
+    ("all", &["left", "shift-f10", "ctrl-shift-plus", "ctrl-shift-minus", "ctrl-shift-0", "ctrl-tab", "ctrl-shift-tab"]),
     ("default", &["ctrl-c", "ctrl-v"]),
     ("windows", &["ctrl-c", "ctrl-v"]),
 ];

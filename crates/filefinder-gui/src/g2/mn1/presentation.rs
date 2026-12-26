@@ -9,6 +9,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// How long a file menu waits for its slower facts before it opens with the ones it has; they join it as they land.
+pub(super) const GRACE_MS: u64 = 40;
+/// A flyout asked for by key needs its own answer first, so it alone may show the loading mark.
 const HOLD_MS: u64 = 150;
 
 #[derive(Default)]
@@ -76,7 +79,23 @@ impl Shell {
         let id = self.menu.sequence;
         self.menu.presentation.timer = Some(cx.spawn_in(window, async move |this, cx| {
             cx.background_executor()
-                .timer(Duration::from_millis(HOLD_MS))
+                .timer(Duration::from_millis(GRACE_MS))
+                .await;
+            // A keyed flyout or an outside action acts on the finished rows, so only those wait for every answer.
+            let early = this.update_in(cx, |shell, window, cx| {
+                let early = shell.menu.sequence == id
+                    && shell.menu.flyout.is_none()
+                    && shell.menu.external.is_none();
+                if early {
+                    shell.show_menu(true, window, cx);
+                }
+                early
+            });
+            if !matches!(early, Ok(false)) {
+                return;
+            }
+            cx.background_executor()
+                .timer(Duration::from_millis(HOLD_MS - GRACE_MS))
                 .await;
             let _ = this.update_in(cx, |shell, window, cx| {
                 if shell.menu.sequence != id || shell.menu.presentation.at.is_none() {
@@ -96,6 +115,11 @@ impl Shell {
     }
 
     pub(crate) fn refresh_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_menu(false, window, cx);
+    }
+
+    /// Opens the captured menu, or brings an open one up to date; `early` opens it before every answer is in.
+    fn show_menu(&mut self, early: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(capture) = &self.menu.captured else {
             return;
         };
@@ -108,11 +132,17 @@ impl Shell {
             self.retire_menu(window, cx);
             return;
         }
-        if (!capture.background && !capture.ready)
+        let waiting = (!capture.background && !capture.ready)
             || self.menu.reading
             || !self.menu.context.open_with_loaded
-            || self.menu.tags_reading
-        {
+            || self.menu.tags_reading;
+        if self.menu.presentation.at.is_none() {
+            if self.menu_opened() {
+                self.provider_refresh(window, cx);
+            }
+            return;
+        }
+        if waiting && !early {
             return;
         }
         let entries = self.menu_entries();

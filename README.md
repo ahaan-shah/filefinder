@@ -31,13 +31,6 @@
 ## Install
 
 ```sh
-gh api -H 'Accept: application/vnd.github.raw' repos/ahaan-shah/filefinder/contents/install.sh | sh
-```
-
-While the repository is private the installer goes through your [`gh`](https://cli.github.com) login.
-Once it is public, this works too:
-
-```sh
 curl -fsSL https://raw.githubusercontent.com/ahaan-shah/filefinder/main/install.sh | sh
 ```
 
@@ -85,6 +78,7 @@ Press **?** for the full keymap, or **,** to change settings.
 | Undo / redo | `u` or `z` / `U` or `Ctrl+Shift+Z` |
 | Tag the selection | `T`, then `1` to `7` |
 | New folder / new file | `n` or `Ctrl+Shift+N` / `a` |
+| Next tab / previous tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
 | New tab / open in a new tab / new window | `Ctrl+T` / `O` / `Ctrl+N` |
 | Open or close a folder in place | `Ctrl+Shift+→` / `Ctrl+Shift+←` |
 | Search here and below / filter the list | `/` / `f` |
@@ -126,4 +120,5 @@ owners' trademarks.
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). The bundled crates, fonts, icons and scripts keep their own licences, listed in
+[THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

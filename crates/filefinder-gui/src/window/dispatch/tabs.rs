@@ -11,6 +11,16 @@ pub(super) fn run(
     cx: &mut Context<Shell>,
 ) -> bool {
     match order {
+        // Ctrl+Tab from the focused preview column: the next tab may show no preview, so its listing takes the keyboard.
+        Order::Action(event)
+            if matches!(event.context, Keys::Preview | Keys::Pdf | Keys::Media)
+                && matches!(event.action, "tabNext" | "tabPrevious")
+                && shell.quick_look.is_none() =>
+        {
+            window.focus(&shell.focus, cx);
+            shell.keyboard.context = Keys::Listing;
+            shell.tab_action(event.action, window, cx)
+        }
         // keys.toml: the rail binds only the strip's new, close, next and previous keys.
         Order::Action(event)
             if event.context == Keys::Listing

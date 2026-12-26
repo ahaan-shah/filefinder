@@ -120,7 +120,8 @@ fn reload_focus_delete_and_close_keys() {
     for preset in PRESETS {
         key(preset, "F5", "", NONE, "reload");
         key(preset, "R", "", CTRL, "reload");
-        key(preset, "Tab", "", CTRL, "focusPreview");
+        key(preset, "Tab", "", CTRL, "tabNext");
+        key(preset, "Tab", "", CTRL_SHIFT, "tabPrevious");
         key(preset, "Tab", "", NONE, "focusNext");
         key(preset, "Delete", "", SHIFT, "deletePermanently");
         key(preset, "Delete", "", NONE, "trash");
@@ -253,7 +254,7 @@ fn pdf_and_editor_keys() {
         key_in(preset, "Plus", "+", SHIFT, "zoomIn", Context::Pdf, Frontend::Gui);
         key_in(preset, "E", "e", NONE, "expand", Context::Pdf, Frontend::Gui);
         key_in(preset, "Tab", "", SHIFT, "focusPrevious", Context::Pdf, Frontend::Gui);
-        key_in(preset, "Tab", "", CTRL, "focusPreview", Context::Preview, Frontend::Gui);
+        key_in(preset, "Tab", "", CTRL, "tabNext", Context::Preview, Frontend::Gui);
         key_in(preset, "J", "j", NONE, "", Context::Pdf, Frontend::Gui);
         key_in(preset, "K", "k", NONE, "", Context::Pdf, Frontend::Gui);
         key_in(preset, "Up", "", NONE, "cursorUp", Context::Pdf, Frontend::Gui);

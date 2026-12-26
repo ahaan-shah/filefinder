@@ -157,8 +157,8 @@ fn p_the_play_mark_and_m_play_and_mute_a_column_clip(cx: &mut TestAppContext) {
     pump(cx);
     assert_eq!(read(&shell, cx, "previewColumnState", &[]), "video");
     assert_eq!(read(&shell, cx, "columnPlayerLoaded", &[]), "false");
-    // Ctrl+Tab focuses the column in the media key context, where p plays.
-    cx.simulate_keystrokes("ctrl-tab");
+    // Ctrl+Right focuses the column in the media key context, where p plays.
+    cx.simulate_keystrokes("ctrl-right");
     cx.simulate_keystrokes("p");
     pump(cx);
     assert_eq!(
@@ -222,7 +222,7 @@ fn a_column_focused_before_its_clip_draws_takes_the_media_keys(cx: &mut TestAppC
     });
     let lines = local(&shell, cx, "/files");
     // Focused while the clip still loads, so the context taken at focus is the plain preview one.
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     meta(&shell, cx, &lines, r#","w":2,"h":2,"ms":4000"#);
     thumbed(&shell, cx, &lines, 0, "");
     pump(cx);
@@ -265,7 +265,7 @@ fn ey206_strip_centres_come_from_drawn_boxes_and_a_paused_clip_reads_zero(cx: &m
         0,
         "a clip with no player yet reads position 0"
     );
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     cx.simulate_keystrokes("p");
     pump(cx);
     let centre = read(&shell, cx, "columnPlayCentre", &[]);

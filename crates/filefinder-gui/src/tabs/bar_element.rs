@@ -90,27 +90,10 @@ impl Element for StripElement {
         let palette = *palette;
         let labels = self.labels.borrow();
         let frame = &self.frame;
-        let hair = palette.foreground.opacity(HAIR);
         let (left, top) = (bounds.origin.x, bounds.origin.y);
         let width = px(frame.tab_width);
         let count = frame.labels.len();
-        // The strip is theme.surface; the current plate always paints the background.
-        let current_ground =
-            (frame.current < count && frame.ghost != Some(frame.current)).then(|| {
-                Bounds::new(
-                    point(
-                        left + px(PAD_X) + width * frame.slots[frame.current] as f32,
-                        top,
-                    ),
-                    size(width, px(TAB_HEIGHT)),
-                )
-            });
-        crate::window::glass::tab_ground(bounds, current_ground, window, cx);
-        let rule = Bounds::new(
-            point(left, top + bounds.size.height - px(1.)),
-            size(bounds.size.width, px(1.)),
-        );
-        window.paint_quad(fill(rule, hair));
+        crate::window::glass::tab_ground(bounds, None, window, cx);
         window.paint_layer(bounds, |window| {
             for (index, label) in labels.drawn.iter().enumerate().take(count) {
                 let slot = frame.slots[index];
@@ -121,38 +104,17 @@ impl Element for StripElement {
                 } else {
                     1.
                 };
-                let tab = Bounds::new(point(x, top), size(width, px(TAB_HEIGHT)));
-                if current {
-                    if crate::window::glass::producers::requested(window, cx) >= 1.
-                        || frame.ghost != Some(index)
-                    {
-                        window.paint_quad(fill(
-                            tab,
-                            crate::window::glass::ground(palette.background, window, cx)
-                                .opacity(fade),
-                        ));
-                    }
-                    let edge = Bounds::new(
-                        point(x, top + px(HEIGHT - ACCENT_EDGE)),
-                        size(width, px(ACCENT_EDGE)),
-                    );
-                    window.paint_quad(fill(edge, palette.accent_frame.opacity(fade)));
-                } else if slot + 1 < count {
-                    let separator = Bounds::new(
-                        point(x + width - px(1.), top + px(SEPARATOR_TOP)),
-                        size(px(1.), px(SEPARATOR_HEIGHT)),
-                    );
-                    window.paint_quad(fill(separator, hair.opacity(fade)));
-                }
+                // Every tab is a pill; the current one wears the list's own highlight.
+                let tab = pill(point(x, top), width);
+                let radius = tab.size.height / 2.;
+                let plate = if current {
+                    palette.accent.opacity(crate::list::SELECT_WASH)
+                } else {
+                    palette.foreground.opacity(crate::list::TRACK)
+                };
+                window.paint_quad(fill(tab, plate.opacity(fade)).corner_radii(radius));
                 if frame.focus == Some(index) {
-                    let inside = Bounds::new(
-                        point(x + px(FRAME_INSET), top + px(FRAME_INSET)),
-                        size(
-                            width - px(2. * FRAME_INSET),
-                            px(HEIGHT - 2. * FRAME_INSET - ACCENT_EDGE),
-                        ),
-                    );
-                    frame_box(window, inside, palette.foreground);
+                    frame_box(window, tab, palette.foreground);
                 }
                 let run = &labels.entries[*label].2;
                 let line = run.line();
@@ -168,7 +130,7 @@ impl Element for StripElement {
                 let mark_ink = palette.mark(current || frame.close_hover == Some(index));
                 let mark = Bounds::new(
                     point(
-                        x + width - px(HIT_MIN) + px((HIT_MIN - MARK) / 2.),
+                        x + width - px(HIT_MIN + PILL_GAP) + px((HIT_MIN - MARK) / 2.),
                         top + px((TAB_HEIGHT - MARK) / 2.),
                     ),
                     size(px(MARK), px(MARK)),
@@ -185,13 +147,7 @@ impl Element for StripElement {
             let plus_x = left + px(PAD_X) + width * count as f32;
             let focused = frame.focus == Some(count);
             if focused {
-                let inside = Bounds::new(
-                    point(plus_x + px(FRAME_INSET), top + px(FRAME_INSET)),
-                    size(
-                        px(HIT_MIN - 2. * FRAME_INSET),
-                        px(HEIGHT - 2. * FRAME_INSET - ACCENT_EDGE),
-                    ),
-                );
+                let inside = pill(point(plus_x, top), px(HIT_MIN));
                 frame_box(window, inside, palette.foreground);
             }
             let plus = Bounds::new(
@@ -214,10 +170,18 @@ impl Element for StripElement {
             if let Some(line) = frame.line {
                 let at = left + px(PAD_X) + width * line as f32 - px(1.);
                 window.paint_quad(fill(
-                    Bounds::new(point(at, top), size(px(2.), bounds.size.height)),
+                    Bounds::new(point(at, top), size(px(2.), px(TAB_HEIGHT))),
                     palette.accent,
-                ));
+                ).corner_radii(px(1.)));
             }
         });
     }
+}
+
+/// One tab's pill inside its slot: a gap either side, so neighbours never touch.
+fn pill(at: gpui::Point<Pixels>, width: Pixels) -> Bounds<Pixels> {
+    Bounds::new(
+        point(at.x + px(PILL_GAP), at.y),
+        size((width - px(2. * PILL_GAP)).max(px(0.)), px(TAB_HEIGHT)),
+    )
 }

@@ -1,5 +1,5 @@
 use super::{Frame, Labels, StripElement};
-use gpui::{fill, point, px, size, Bounds, Hsla, Pixels, Window};
+use gpui::{Bounds, Hsla, Pixels, Window};
 use std::{cell::RefCell, rc::Rc};
 
 impl StripElement {
@@ -30,21 +30,7 @@ impl StripElement {
 }
 
 pub(super) fn frame_box(window: &mut Window, bounds: Bounds<Pixels>, ink: Hsla) {
-    let (x, y, w, h) = (
-        bounds.origin.x,
-        bounds.origin.y,
-        bounds.size.width,
-        bounds.size.height,
+    window.paint_quad(
+        gpui::outline(bounds, ink, gpui::BorderStyle::Solid).corner_radii(bounds.size.height / 2.),
     );
-    let edge = px(1.);
-    window.paint_quad(fill(Bounds::new(point(x, y), size(w, edge)), ink));
-    window.paint_quad(fill(
-        Bounds::new(point(x, y + h - edge), size(w, edge)),
-        ink,
-    ));
-    window.paint_quad(fill(Bounds::new(point(x, y), size(edge, h)), ink));
-    window.paint_quad(fill(
-        Bounds::new(point(x + w - edge, y), size(edge, h)),
-        ink,
-    ));
 }

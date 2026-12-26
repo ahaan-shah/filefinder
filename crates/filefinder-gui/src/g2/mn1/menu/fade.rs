@@ -39,6 +39,8 @@ impl Menu {
     /// Samples both fades for this frame and answers whether another frame must follow.
     pub fn sample_fades(&mut self, now: Instant, reduced_motion: bool) -> bool {
         let fades = &mut self.fades;
+        fades.card.quick = true;
+        fades.flyout.quick = true;
         fades.card_frame = fades.card.sample(self.card.is_some(), now, reduced_motion);
         fades.flyout_frame = fades
             .flyout

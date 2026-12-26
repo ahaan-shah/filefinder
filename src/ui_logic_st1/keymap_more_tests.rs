@@ -201,7 +201,7 @@ fn tab_rows_read_the_chord_alone_and_brackets_still_step() {
     }
     let wanted: Vec<String> = PRESETS
         .iter()
-        .map(|name| format!("{name}:ctrl-pagedown;ctrl-pageup"))
+        .map(|name| format!("{name}:ctrl-tab;ctrl-shift-tab"))
         .collect();
     assert_eq!(caps.join(" "), wanted.join(" "), "next tab and prev tab read as the board draws them on every preset");
     assert_eq!(action_of("default", "]", Context::Listing), "tabNext", "] still steps to the next tab");
@@ -277,7 +277,7 @@ fn default_tab_pair_draws_one_spelling_each() {
         .iter()
         .find(|row| row.action == "tabPrevious")
         .map_or("", |row| row.keys.as_str());
-    assert_eq!(format!("{next}|{previous}"), "ctrl-pagedown|ctrl-pageup", "next and prev tab draw one spelling each on Default");
+    assert_eq!(format!("{next}|{previous}"), "ctrl-tab|ctrl-shift-tab", "next and prev tab draw one spelling each on Default");
     assert!(!SHEET_MIRRORS.is_empty(), "the generator names the pairs it evens");
 }
 

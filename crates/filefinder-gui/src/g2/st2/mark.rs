@@ -34,6 +34,11 @@ pub mod metrics {
     pub const HINT: [f32; 4] = [4., 14., 2., 42.];
     pub const RULE_ABOVE: f32 = 7.;
     pub const RULE_BELOW: f32 = 8.;
+    /// A live row's highlight keeps off the card's edge, its corners round.
+    pub const PLATE_INSET: f32 = 6.;
+    pub const PLATE_RADIUS: f32 = 12.;
+    pub const BACK: f32 = 30.;
+    pub const ACCESS: f32 = 19.;
     pub const DISABLED: f32 = 0.55;
     pub const CARD_WIDTH: f32 = 498.;
     pub const CARD_PAD: f32 = 16.;
@@ -79,7 +84,6 @@ impl Mark {
         })
     }
 
-    #[allow(dead_code)]
     pub(super) fn tick(ink: Hsla) -> Self {
         Self {
             key: SharedString::new_static(TICK.0),

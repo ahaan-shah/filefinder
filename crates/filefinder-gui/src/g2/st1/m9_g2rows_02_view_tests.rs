@@ -98,3 +98,38 @@ fn m9_g2rows_02_filtered_choices_disabled_controls_and_refused_write(cx: &mut Te
         );
     });
 }
+
+#[gpui::test]
+fn a_click_on_a_stepped_choice_row_changes_it_away_from_its_mark(cx: &mut TestAppContext) {
+    let (view, cx) = cx.add_window_view(|window, cx| {
+        let mut panel = panel("{}");
+        panel.show_section("preview");
+        let view = SettingsView::new(panel, cx);
+        window.focus(&view.focus, cx);
+        view
+    });
+    let size = |cx: &mut gpui::VisualTestContext| {
+        view.read_with(cx, |view, _| {
+            view.panel
+                .document()
+                .get("preview")
+                .and_then(|p| p.get("thumbSize"))
+                .and_then(Json::as_str)
+                .map(str::to_owned)
+        })
+    };
+    let click = |cx: &mut gpui::VisualTestContext| {
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        let row = view.read_with(cx, |view, _| {
+            view.probe.bounds("row:preview.thumbSize").unwrap()
+        });
+        let label = gpui::point(row.left() + gpui::px(40.), row.center().y);
+        cx.simulate_click(label, Modifiers::none());
+    };
+    click(cx);
+    let first = size(cx);
+    assert!(first.is_some(), "the row's label steps the size");
+    cx.simulate_keystrokes("/ t h u m b");
+    click(cx);
+    assert_ne!(size(cx), first, "and so does the same row among the search results");
+}

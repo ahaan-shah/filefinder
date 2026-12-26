@@ -335,7 +335,7 @@ fn pdf_keys(cx: &mut TestAppContext) {
     });
     pump(cx);
     assert_eq!(read(&shell, cx, "columnPdfPages", &[]), "3");
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     for (forward, back) in [("l", "h"), ("right", "left")] {
         cx.simulate_keystrokes(forward);
         pump(cx);

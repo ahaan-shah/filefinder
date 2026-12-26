@@ -16,14 +16,10 @@ pub const HEIGHT: f32 = 27.;
 pub const PAD_X: f32 = 14.;
 pub const HIT_MIN: f32 = 24.;
 const TAB_HEIGHT: f32 = 26.;
-const LABEL_X: f32 = 14.;
+const LABEL_X: f32 = 16.;
 const MARK: f32 = 16.;
-const ACCENT_EDGE: f32 = 3.;
-const SEPARATOR_TOP: f32 = 7.;
-const SEPARATOR_HEIGHT: f32 = 12.;
-const HAIR: f32 = 0.12;
-// The keyboard frame lies inside a tab's box, clear of the rule, the current tab's accent edge and the separator.
-const FRAME_INSET: f32 = 3.;
+// How far a tab's pill sits in from its slot's sides.
+const PILL_GAP: f32 = 2.;
 // The tab a drag holds draws ghosted, at the shipped disabled opacity.
 const GHOST: f32 = 0.55;
 

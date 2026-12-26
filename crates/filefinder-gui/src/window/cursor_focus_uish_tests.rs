@@ -119,7 +119,14 @@ fn focus_handoffs(view: View) {
             }
             _ => unreachable!(),
         });
-        cursor_paint(&mut cx, handle, view, false);
+        if stroke == "tab" {
+            // The highlight went along to the sidebar; the files keep none.
+            host::change(&mut cx, handle, |shell, window, cx| {
+                assert_eq!(shell.list_states(0, window, cx).cursor, None);
+            });
+        } else {
+            cursor_paint(&mut cx, handle, view, false);
+        }
         {
             let mut vcx = VisualTestContext::from_window(handle.into(), &cx);
             vcx.simulate_keystrokes("escape");

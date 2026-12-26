@@ -2,7 +2,7 @@
 use super::*;
 
 #[gpui::test]
-fn pb_tabs_glass_strip_ground_is_split_around_the_current_plate(cx: &mut TestAppContext) {
+fn pb_tabs_glass_strip_ground_runs_whole_under_the_pills(cx: &mut TestAppContext) {
     let fixture = install(
         cx,
         "pb-tabs-glass-strip",
@@ -43,15 +43,13 @@ fn pb_tabs_glass_strip_ground_is_split_around_the_current_plate(cx: &mut TestApp
                             .is_some_and(|color| color.a > 0. && color.a < 1.)
                 })
             };
-            let right = left + frame.tab_width;
-            assert!(ground(
-                f32::from(strip.left()),
-                left - f32::from(strip.left())
-            ));
-            assert!(ground(right, f32::from(strip.right()) - right));
             assert!(
-                !ground(f32::from(strip.left()), f32::from(strip.size.width)),
-                "the plate never sits on a whole-strip glass ground"
+                ground(f32::from(strip.left()), f32::from(strip.size.width)),
+                "the pills sit on one whole-strip glass ground"
+            );
+            assert!(
+                !ground(left, frame.tab_width),
+                "the current pill stands in from its slot"
             );
             root.shell.update(cx, |shell, _| shell.stop_for_app_quit());
         })
@@ -61,7 +59,7 @@ fn pb_tabs_glass_strip_ground_is_split_around_the_current_plate(cx: &mut TestApp
 
 // EY-430: an opaque strip is theme.surface, so the current tab's background plate stands out of it.
 #[gpui::test]
-fn ey430_opaque_strip_paints_surface_under_a_background_plate(cx: &mut TestAppContext) {
+fn ey430_opaque_strip_paints_surface_under_the_highlighted_pill(cx: &mut TestAppContext) {
     let fixture = install(
         cx,
         "ey430-opaque-strip",
@@ -133,8 +131,12 @@ fn ey430_opaque_strip_paints_surface_under_a_background_plate(cx: &mut TestAppCo
                 None,
                 "the strip is never the window background"
             );
-            let plate = painted(plate_x, frame.tab_width, theme.background)
-                .expect("the current tab paints its own background plate");
+            let plate = painted(
+                plate_x + 2.,
+                frame.tab_width - 4.,
+                theme.accent.opacity(crate::list::SELECT_WASH),
+            )
+            .expect("the current tab wears the highlight");
             assert!(plate > surface, "the plate paints over the strip surface");
             root.shell.update(cx, |shell, _| shell.stop_for_app_quit());
         })

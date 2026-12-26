@@ -43,8 +43,10 @@ impl PluginsPane {
         if let (Some(row), Some(rows), Some(pane)) =
             (drawn, self.probe.bounds("rows"), self.probe.bounds("pane"))
         {
-            let top = f32::from(row.top() - rows.top());
-            let bottom = top + f32::from(row.size.height);
+            // The gap over a row comes with it, so the first row rests where the page opened.
+            let at = f32::from(row.top() - rows.top());
+            let top = at - super::mark::metrics::PLATE_INSET;
+            let bottom = at + f32::from(row.size.height);
             let viewport = f32::from(pane.size.height);
             if top < self.scroll {
                 self.scroll = top;

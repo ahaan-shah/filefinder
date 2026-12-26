@@ -308,8 +308,10 @@ impl Element for StripElement {
     ) {
         let state = self.state.borrow();
         let Some(laid) = state.laid else { return };
-        window.paint_quad(fill(bounds, palette.background));
-        window.paint_quad(fill(laid.rule, palette.foreground.opacity(RULE_ALPHA)));
+        if !crate::g2::sr1::strip::paint_field(bounds, palette.foreground, window, cx) {
+            window.paint_quad(fill(bounds, palette.background));
+            window.paint_quad(fill(laid.rule, palette.foreground.opacity(RULE_ALPHA)));
+        }
         let _ = window.paint_svg(
             laid.mark,
             SharedString::new_static(FUNNEL.0),

@@ -213,7 +213,7 @@ fn ey154_tag_squares_draw_once_through_the_open_fade(cx: &mut TestAppContext) {
         menu.borrow().opened(),
         "the menu owns the keys from its first frame"
     );
-    cx.executor().advance_clock(Duration::from_millis(90));
+    cx.executor().advance_clock(Duration::from_millis(45));
     let during = squares(cx, handle);
     assert_eq!(during.len(), 7, "one square per tag during the fade");
     for quad in &during {
@@ -223,7 +223,7 @@ fn ey154_tag_squares_draw_once_through_the_open_fade(cx: &mut TestAppContext) {
             alpha(quad)
         );
     }
-    cx.executor().advance_clock(Duration::from_millis(110));
+    cx.executor().advance_clock(Duration::from_millis(155));
     let after = squares(cx, handle);
     assert_eq!(after.len(), 7, "one square per tag after the fade");
     assert!(after.iter().all(|quad| alpha(quad) == 1.));
@@ -249,7 +249,7 @@ fn menu_close_fades_for_140ms_and_a_reopen_continues_from_there(cx: &mut TestApp
         (reopened - stood).abs() < 1e-3,
         "a reopen starts where the close stood: {reopened}"
     );
-    cx.executor().advance_clock(Duration::from_millis(90));
+    cx.executor().advance_clock(Duration::from_millis(45));
     let rising = card_alpha(cx, handle).unwrap();
     assert!(
         (rising - (stood + (1. - stood) * out_cubic(0.5))).abs() < 1e-3,

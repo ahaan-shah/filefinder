@@ -163,7 +163,7 @@ fn ipc_reader_port_c_preview_focus_reports_the_owning_list(cx: &mut TestAppConte
             assert!(preview.read(cx).visible);
             shell.key(
                 &gpui::KeyDownEvent {
-                    keystroke: gpui::Keystroke::parse("ctrl-tab").unwrap(),
+                    keystroke: gpui::Keystroke::parse("ctrl-right").unwrap(),
                     is_held: false,
                     prefer_character_input: false,
                 },

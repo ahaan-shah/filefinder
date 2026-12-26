@@ -77,7 +77,11 @@ impl Shell {
     pub(crate) fn list_states(&self, side: usize, window: &Window, cx: &App) -> RowStates {
         let host = self.panes[side].as_ref().expect("a mounted pane");
         let cue = self.file_row_cue(side, window, cx);
+        let resting = self
+            .settings
+            .row_states(host.pane.held.listing, host.pane.cursor);
         RowStates {
+            cursor: resting.cursor.filter(|_| !self.rail_highlighted(window, cx)),
             drop_target: cue.as_ref().map(|cue| cue.0),
             drop_label: cue.map(|cue| cue.1),
             // v0.3.12 Row.qml reads only the current pane, so a showing Jobs card keeps the focused look (EY-522).
@@ -95,10 +99,15 @@ impl Shell {
             }),
             renaming: self.renaming_row(side),
             grow: self.grows[side],
-            ..self
-                .settings
-                .row_states(host.pane.held.listing, host.pane.cursor)
+            ..resting
         }
+    }
+
+    /// The highlight stands in the sidebar: it holds the keyboard, or one of its rows has its menu open.
+    pub(crate) fn rail_highlighted(&self, window: &Window, cx: &App) -> bool {
+        self.dual_focus.rail.contains_focused(window, cx)
+            || self.menu.rail.is_some()
+            || self.menu.place.is_some()
     }
 
     fn list_header_down(

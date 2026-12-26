@@ -107,19 +107,18 @@ fn st2_the_installed_list_is_the_board_rows_with_a_failure_in_its_own_word() {
 fn st2_a_git_plugin_page_is_the_board_sequence() {
     let i18n = english();
     let rows = pages::page_rows(&checksums(true, None), &Update::Current("0.2.0".into()), &i18n);
-    assert_eq!(rows[0], Row::Description { text: "Compute and verify a file's checksum from the file menu.".into() });
-    assert_eq!(rows[1], Row::Group { id: "mtorvik.checksums:enabled".into(), label: "Checksums".into(), switch: Some(true), action: None });
-    assert!(matches!(&rows[2], Row::Choice { labels, selected, available: true, .. } if labels == &["SHA-256", "SHA-1", "MD5"] && selected == "sha256"));
-    assert!(matches!(&rows[3], Row::Check { label, on: true, .. } if label == "Copy the sum to the clipboard"));
-    assert_eq!(rows[5..7], [Row::Fact { text: "Reads the files you choose".into(), value: String::new() }, Row::Fact { text: "Runs sha256sum, sha1sum or md5sum".into(), value: String::new() }]);
-    assert_eq!(rows[8], Row::Fact { text: "Installed from".into(), value: "github.com/mtorvik/filefinder-checksums".into() });
-    assert!(matches!(&rows[9], Row::Action { id, value, chevron: true, .. } if id == pages::UPDATE_ID && value == "Up to date · 0.2.0"));
-    assert!(matches!(&rows[10], Row::Action { label, chevron: false, .. } if label == "Remove plugin…"));
-    assert_eq!(rows[11], Row::Rule);
-    assert!(matches!(&rows[12], Row::Action { label, value, chevron: true, .. } if label == "Back to Plugins" && value == "Back"));
+    assert!(matches!(&rows[0], Row::Action { id, chevron: false, .. } if id == pages::BACK_ID), "the way back leads the page");
+    assert_eq!(rows[1], Row::Description { text: "Compute and verify a file's checksum from the file menu.".into() });
+    assert_eq!(rows[2], Row::Group { id: "mtorvik.checksums:enabled".into(), label: "Checksums".into(), switch: Some(true), action: None });
+    assert!(matches!(&rows[3], Row::Choice { labels, selected, available: true, .. } if labels == &["SHA-256", "SHA-1", "MD5"] && selected == "sha256"));
+    assert!(matches!(&rows[4], Row::Check { label, on: true, .. } if label == "Copy the sum to the clipboard"));
+    assert_eq!(rows[6..8], [Row::Fact { text: "Reads the files you choose".into(), value: String::new() }, Row::Fact { text: "Runs sha256sum, sha1sum or md5sum".into(), value: String::new() }]);
+    assert_eq!(rows[9], Row::Fact { text: "Installed from".into(), value: "github.com/mtorvik/filefinder-checksums".into() });
+    assert!(matches!(&rows[10], Row::Action { id, value, chevron: true, .. } if id == pages::UPDATE_ID && value == "Up to date · 0.2.0"));
+    assert!(matches!(&rows[11], Row::Action { label, chevron: false, .. } if label == "Remove plugin…"));
     let off = pages::page_rows(&checksums(false, None), &Update::Checking, &english());
-    assert!(matches!(&off[2], Row::Choice { available: false, .. }), "a switched-off plugin greys its settings");
-    assert!(matches!(&off[9], Row::Action { value, chevron: false, .. } if value == "Checking"), "Enter does nothing while it checks");
+    assert!(matches!(&off[3], Row::Choice { available: false, .. }), "a switched-off plugin greys its settings");
+    assert!(matches!(&off[10], Row::Action { value, chevron: false, .. } if value == "Checking"), "Enter does nothing while it checks");
 }
 
 #[test]

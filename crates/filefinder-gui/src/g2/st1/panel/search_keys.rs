@@ -166,7 +166,13 @@ impl Rows<'_> {
         cx: &mut Context<SettingsView>,
     ) -> Stateful<Div> {
         let row = line.row;
-        let clicks =
+        // A choice too wide for its pills steps from anywhere on its row, not only from its mark.
+        let steps = row.kind == Kind::Choice
+            && !line.segment
+            && !(row.labels.is_empty() && row.values.is_empty());
+        let target = if steps { Press::Step } else { Press::Row };
+        let clicks = steps
+            ||
             matches!(
                 row.kind,
                 Kind::Check | Kind::Action | Kind::Group | Kind::Favourite
@@ -181,7 +187,7 @@ impl Rows<'_> {
                 }))
                 .on_click(cx.listener(move |view, _, _, cx| {
                     if clicks {
-                        view.panel.press_hit(hit, Press::Row);
+                        view.panel.press_hit(hit, target);
                     } else {
                         view.panel.hit = hit;
                         view.panel.open_hit();
@@ -201,7 +207,7 @@ impl Rows<'_> {
             }))
             .when(clicks, |base| {
                 base.on_click(cx.listener(move |view, _, _, cx| {
-                    view.panel.press(index, Press::Row);
+                    view.panel.press(index, target);
                     view.flush(cx);
                 }))
             })

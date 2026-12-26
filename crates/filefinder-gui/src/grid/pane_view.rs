@@ -19,6 +19,8 @@ pub(crate) struct PaneInputs<'a> {
     pub palette: &'a Palette,
     pub marked: bool,
     pub focused: bool,
+    /// The sidebar holds the highlight, so no tile draws the cursor.
+    pub away: bool,
     pub states: Option<AnyView>,
     /// The row whose name the rename field covers, so its tile drops its own caption.
     pub renaming: Option<usize>,
@@ -34,6 +36,9 @@ impl PaneHost {
     ) -> AnyElement {
         let side = input.side;
         self.list.borrow_mut().park();
+        if let Some(grid) = &mut self.grid {
+            grid.overlay.away = input.away;
+        }
         let content = self.render_grid(
             input.size,
             input.data,

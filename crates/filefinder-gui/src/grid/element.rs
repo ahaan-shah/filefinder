@@ -124,6 +124,8 @@ pub struct Overlay {
     pub renaming: Option<usize>,
     /// Rows named by path (the chooser's Recent) caption with their last segment only.
     pub leaf: bool,
+    /// The cursor tile draws as any other while the sidebar holds the highlight.
+    pub away: bool,
 }
 
 /// The roles a tile draws with, derived from the inherited text style until the theme tokens land, as the list does.

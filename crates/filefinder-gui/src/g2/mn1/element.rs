@@ -11,8 +11,10 @@ use gpui::{
 };
 use std::{cell::RefCell, rc::Rc};
 
-// The cursor and a lit flyout parent take the foreground at 8%, with no edge.
-const WASH: f32 = 0.08;
+// The cursor and a lit flyout parent sit on the list's own rounded accent plate.
+const WASH: f32 = 0.26;
+const PLATE_INSET: f32 = 6.;
+const PLATE_INSET_Y: f32 = 1.;
 const RULE: f32 = 0.4;
 const DIM: f32 = 0.55;
 const TAG: f32 = 14.;
@@ -180,23 +182,40 @@ fn paint_row(
     if line.separator {
         let y = top + px(((metrics.sep - 1) / 2) as f32);
         window.paint_quad(fill(
-            Bounds::new(point(left, y), size(width, px(1.))),
+            Bounds::new(
+                point(left + px(metrics.pad_x), y),
+                size((width - px(2. * metrics.pad_x)).max(px(0.)), px(1.)),
+            ),
             ink.rule,
         ));
         return;
     }
     if lit {
-        window.paint_quad(fill(
-            Bounds::new(point(left, top), size(width, px(metrics.row as f32))),
-            ink.wash,
-        ));
+        let height = metrics.row as f32 - 2. * PLATE_INSET_Y;
+        window.paint_quad(
+            fill(
+                Bounds::new(
+                    point(left + px(PLATE_INSET), top + px(PLATE_INSET_Y)),
+                    size((width - px(2. * PLATE_INSET)).max(px(0.)), px(height)),
+                ),
+                ink.wash,
+            )
+            .corner_radii(px((height / 2.).min(16.))),
+        );
     }
     let dim = if line.disabled { DIM } else { 1. };
     let frame = px(1. - line.frame_inset());
     let (left, right) = (left - frame, right + frame);
     let red = matches!(line.ink, Ink::Errored | Ink::Danger);
     let label_ink = if red { ink.error } else { ink.label }.opacity(dim);
-    let mark_ink = if red { ink.error } else { ink.mark }.opacity(dim);
+    let mark_ink = if red {
+        ink.error
+    } else if lit && !line.disabled {
+        ink.label
+    } else {
+        ink.mark
+    }
+    .opacity(dim);
     paint_lead(
         &line.lead,
         mark_ink,

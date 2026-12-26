@@ -44,7 +44,7 @@ fn s5_pdf_e_opens_quick_look_when_the_preview_holds_focus(cx: &mut TestAppContex
         let (shell, cx, _) = super::pb_preview_fixture::pdf(cx);
         let read = crate::window::u07_tests::read;
         assert_eq!(read(&shell, cx, "previewOpen", &[]), "false");
-        press(cx, "ctrl-tab");
+        press(cx, "ctrl-right");
         let state = filefinder::jsondoc::parse(&read(&shell, cx, "pdfState", &["false"])).unwrap();
         assert_eq!(
             state.get("focused").and_then(filefinder::jsondoc::Json::as_bool),

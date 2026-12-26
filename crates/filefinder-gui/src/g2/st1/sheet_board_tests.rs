@@ -142,8 +142,8 @@ fn the_pa_query_lists_the_dead_key_board_in_its_order() {
             "|Path in Copy As",
             "|Folder Path in Copy As",
             "ctrl-space|Preview",
-            "ctrl-pagedown|Next tab",
-            "ctrl-pageup|Previous tab",
+            "ctrl-tab|Next tab",
+            "ctrl-shift-tab|Previous tab",
             "space|Quick Look",
         ]
     );

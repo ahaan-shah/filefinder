@@ -1,12 +1,6 @@
 #!/bin/sh
 # filefinder installer for Linux.
 #
-# While the repository is private (uses your `gh` login):
-#
-#   gh api -H 'Accept: application/vnd.github.raw' repos/ahaan-shah/filefinder/contents/install.sh | sh
-#
-# Once it is public:
-#
 #   curl -fsSL https://raw.githubusercontent.com/ahaan-shah/filefinder/main/install.sh | sh
 #
 # To uninstall (your settings are kept): append `-s -- --uninstall` to `sh`.

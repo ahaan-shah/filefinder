@@ -85,6 +85,7 @@ pub const CUT_DIM: f32 = 0.55;
 pub struct RowStates {
     /// The listing these indices belong to; a snapshot from another listing marks no row but the cursor.
     pub listing: usize,
+    /// None while the sidebar holds the keyboard, so the window draws one highlight, not two.
     pub cursor: Option<usize>,
     /// The listing holds the keyboard: the cursor is the accent rung; else it goes grey.
     pub focused: bool,

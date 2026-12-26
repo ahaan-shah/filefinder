@@ -28,7 +28,7 @@ fn fix_preview_2_e_on_a_column_image_is_quiet_focused_or_not(cx: &mut TestAppCon
     assert!(shown, "the column shows the image");
     // The listing holds the keyboard first, as after the drag in the EY-518 scene; then the focused column.
     use filefinder::keys::Context;
-    for (keys, context) in [("e", Context::Listing), ("ctrl-tab e", Context::Preview)] {
+    for (keys, context) in [("e", Context::Listing), ("ctrl-right e", Context::Preview)] {
         cx.simulate_keystrokes(keys);
         pump(cx);
         assert_eq!(

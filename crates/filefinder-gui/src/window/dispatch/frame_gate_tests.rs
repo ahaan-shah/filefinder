@@ -157,7 +157,11 @@ fn menu(cx: &mut TestAppContext, header: bool) {
         let receipts = cx.global::<frame_gate::Marks>().0.borrow();
         assert!(!receipts.is_empty(), "menu glyph paint receipts required");
         for (id, ink) in receipts.iter().filter(|(id, _)| header || id == "tags") {
-            assert_eq!(*ink, theme.muted_frame, "{id}: painted leading glyph role");
+            // The lit row lifts its glyph to the label ink.
+            assert!(
+                [theme.muted_frame, theme.foreground].contains(ink),
+                "{id}: painted leading glyph role {ink:?}"
+            );
         }
         if !header {
             assert!(

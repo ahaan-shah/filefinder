@@ -19,6 +19,8 @@ pub struct Ink {
     pub rule: Hsla,
     pub hair: Hsla,
     pub hover: Hsla,
+    /// The highlighted row's plate, the menus' and the file list's own accent.
+    pub plate: Hsla,
     pub selected: Hsla,
     pub wash14: Hsla,
     pub wash18: Hsla,
@@ -56,6 +58,7 @@ impl Ink {
             rule: base.muted_frame.opacity(0.4),
             hair: base.foreground.opacity(0.12),
             hover: base.foreground.opacity(0.08),
+            plate: base.accent.opacity(0.22),
             selected: base.foreground.opacity(0.18),
             wash14: base.accent.opacity(0.14),
             wash18: base.accent.opacity(0.18),

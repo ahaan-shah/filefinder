@@ -40,6 +40,10 @@ pub fn svg(name: &str) -> Option<(SharedString, &'static [u8])> {
             "filefinder-st1:chevron-left",
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M15 18l-6-6 6-6"/></svg>"##,
         ),
+        "chevrons-up-down" => (
+            "filefinder-st1:chevrons-up-down",
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 15l4 4 4-4 M8 9l4-4 4 4"/></svg>"##,
+        ),
         "chevron-right" => (
             "filefinder-st1:chevron-right",
             r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M9 18l6-6-6-6"/></svg>"##,

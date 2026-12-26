@@ -15,7 +15,7 @@ fn pvset_repro_pdf_pages_the_viewport_without_skipping_a_tall_page(cx: &mut Test
         pump(cx);
         for focused in [false, true] {
             if focused {
-                cx.simulate_keystrokes("ctrl-tab");
+                cx.simulate_keystrokes("ctrl-right");
             }
             pump(cx);
             for (forward, back) in [("shift-f->F", "shift-b->B"), ("ctrl-d", "ctrl-u")] {

@@ -237,7 +237,7 @@ fn gcomp_batch7_columns_background_mounts_the_real_u06_menu() {
 }
 
 #[test]
-fn gcomp_batch7_loading_menu_prepares_omi_after_its_real_slot_is_placed() {
+fn gcomp_batch7_an_unanswered_menu_opens_over_the_held_list_without_a_loading_mark() {
     let mut cx = crate::list::bench::real_cx();
     let handle = open(&mut cx);
     edit(&mut cx, handle, |shell, window, cx| {
@@ -260,14 +260,7 @@ fn gcomp_batch7_loading_menu_prepares_omi_after_its_real_slot_is_placed() {
     cx.run_until_parked();
     frame(&mut cx, handle);
     edit(&mut cx, handle, |shell, _, _| {
-        assert!(shell.menu.presentation.loading);
-        let mark = &shell.menu.presentation.mark;
-        assert!(mark.slot().size.width > px(0.), "actual menu Slot placed");
-        assert!(
-            mark.counters.writes.get() > 0,
-            "prepared outside the immutable Shell borrow"
-        );
-        assert!(mark.counters.frames.get() > 0, "actual Root painted Omi");
+        assert!(!shell.menu.presentation.loading);
         assert!(
             shell.panes[0].as_ref().unwrap().drawn_list,
             "held List stays mounted during menu discovery"
@@ -275,7 +268,7 @@ fn gcomp_batch7_loading_menu_prepares_omi_after_its_real_slot_is_placed() {
     });
     assert_eq!(
         call(&mut cx, handle, "contextMenuVisible"),
-        Reply::value("false")
+        Reply::value("true")
     );
 }
 

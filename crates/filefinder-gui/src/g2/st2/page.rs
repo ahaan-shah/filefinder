@@ -267,6 +267,17 @@ impl PluginsPage {
         })
     }
 
+    /// The pointer over a row takes the one highlight with it; false when it was there already.
+    pub(super) fn pointer(&mut self, index: usize) -> bool {
+        let moves = self.card == Card::None
+            && self.cursor != Some(index)
+            && self.rows.get(index).is_some_and(Row::focusable);
+        if moves {
+            self.put(index);
+        }
+        moves
+    }
+
     pub(super) fn put(&mut self, index: usize) {
         self.cursor = Some(index);
         self.focus = self.rows[index].id().to_string();

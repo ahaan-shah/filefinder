@@ -67,6 +67,7 @@ impl Shell {
                         shell.menu.context.open_with_loaded = true;
                         shell.menu.context.open_with_apps.clear();
                         shell.refresh_menu(window, cx);
+                        shell.activate_menu(window, cx);
                     }
                 })
             });

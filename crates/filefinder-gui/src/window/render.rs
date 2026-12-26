@@ -187,6 +187,7 @@ impl Render for Shell {
                     palette: &palette,
                     marked: drawn[side],
                     focused: lists.states[side].as_ref().is_some_and(|rows| rows.focused),
+                    away: lists.states[side].as_ref().is_some_and(|rows| rows.cursor.is_none()),
                     states: state_view.clone(),
                     renaming: renaming[side],
                     drop: drop_cues[side],

@@ -56,6 +56,11 @@ impl Tokens {
         }
     }
 
+    /// The one highlight a live row wears, the menus' and the file list's own accent plate.
+    pub fn plate(&self) -> Hsla {
+        self.accent.opacity(0.22)
+    }
+
     /// The boards' --frame.
     pub fn frame(&self) -> Hsla {
         self.muted_frame

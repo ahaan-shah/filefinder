@@ -141,7 +141,7 @@ fn document(cx: &mut TestAppContext, name: &str, icon: &str, source: bool, laid:
             (fixture::position(&column, cx) - expected).abs() < 0.01,
             "listing F pages the column"
         );
-        cx.simulate_keystrokes("shift-b->B ctrl-tab");
+        cx.simulate_keystrokes("shift-b->B ctrl-right");
         pump(cx);
         exercise(&shell, &column, cx);
         if source {

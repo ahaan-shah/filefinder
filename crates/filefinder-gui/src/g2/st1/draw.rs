@@ -223,9 +223,9 @@ impl Rows<'_> {
             .relative()
             .flex_none()
             .h(px(inner))
-            .rounded(self.px(9.))
+            .rounded(self.px(12.))
             .when(greyed, |line| line.opacity(0.55))
-            .when(line.lifted && row.kind != Kind::Group, |line| line.bg(self.ink.hover));
+            .when(line.lifted && row.kind != Kind::Group, |line| line.bg(self.ink.plate));
         let base = self.pointer(base, line, cx);
         match row.kind {
             Kind::Group => self.group(base, line, at == 0, cx),
@@ -578,10 +578,17 @@ impl Rows<'_> {
                         .id(("settings-chevron", index.unwrap_or(0)))
                         .mr(self.px(-g::CHEVRON_AIR))
                         .child(mark(
-                            crate::locale_geometry::trailing_chevron(
-                                crate::locale_geometry::Direction::from_locale(catalog.locale())
+                            // A choice steps through its values in place; only a row that leads somewhere points sideways.
+                            if steps {
+                                "chevrons-up-down"
+                            } else {
+                                crate::locale_geometry::trailing_chevron(
+                                    crate::locale_geometry::Direction::from_locale(
+                                        catalog.locale(),
+                                    )
                                     .is_rtl(),
-                            ),
+                                )
+                            },
                             self.s().of(MARK_SLOT),
                             ink.muted_frame,
                         ))

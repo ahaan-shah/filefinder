@@ -179,16 +179,16 @@ fn fixreaders_preview_text_state_column_reads_the_focused_preview(cx: &mut TestA
         state(shell, cx).get("focused").and_then(Json::as_bool)
     };
     assert_eq!(focused(&shell, cx), Some(false));
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     pump(cx);
     assert_eq!(
         focused(&shell, cx),
         Some(true),
-        "Ctrl+Tab focuses the column"
+        "Ctrl+Right focuses the column"
     );
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-left");
     pump(cx);
-    assert_eq!(focused(&shell, cx), Some(false), "Ctrl+Tab hands it back");
+    assert_eq!(focused(&shell, cx), Some(false), "Ctrl+Left hands it back");
     // A missing column flag is refused in Quickshell's words, never read as the Quick Look arm.
     assert!(read(&shell, cx, "previewTextState", &[])
         .starts_with("Too few arguments provided (1 required but 0 were provided.)"));

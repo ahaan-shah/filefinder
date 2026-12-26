@@ -918,7 +918,7 @@ mirrors = [
 
 # Spellings that win a sheet cap tie, per preset name; "all" applies to every preset.
 [sheetties]
-all = ["left", "shift-f10", "ctrl-shift-plus", "ctrl-shift-minus", "ctrl-shift-0"]
+all = ["left", "shift-f10", "ctrl-shift-plus", "ctrl-shift-minus", "ctrl-shift-0", "ctrl-tab", "ctrl-shift-tab"]
 default = ["ctrl-c", "ctrl-v"]
 windows = ["ctrl-c", "ctrl-v"]
 
@@ -1817,6 +1817,27 @@ label = "Previous tab"
 frontend = "all"
 context = "listing,rail"
 
+# Ctrl+Left and Ctrl+Right reach the preview, so in the window Ctrl+Tab walks the tabs, round from the last to the first.
+[[preset]]
+name = "all"
+mods = "ctrl"
+key = "Tab"
+keys = "ctrl-tab"
+action = "tabNext"
+label = "Next tab"
+frontend = "gui"
+context = "listing,rail,preview,pdf,media"
+
+[[preset]]
+name = "all"
+mods = "ctrlshift"
+key = "Tab"
+keys = "ctrl-shift-tab"
+action = "tabPrevious"
+label = "Previous tab"
+frontend = "gui"
+context = "listing,rail,preview,pdf,media"
+
 [[preset]]
 name = "all"
 mods = "ctrl"
@@ -1824,7 +1845,7 @@ key = "Tab"
 keys = "ctrl-tab"
 action = "focusPreview"
 label = "Focus the preview"
-frontend = "all"
+frontend = "tui"
 context = "listing"
 
 [[preset]]
@@ -2729,7 +2750,7 @@ key = "Tab"
 keys = "ctrl-tab"
 action = "focusPreview"
 label = "focus listing"
-frontend = "all"
+frontend = "tui"
 context = "preview,pdf,media"
 
 [[preset]]

@@ -35,15 +35,31 @@ fn quiet(shell: &Entity<Shell>, cx: &mut VisualTestContext, keys: &[&str]) {
 fn focused_column_pdf_keeps_tab_and_takes_zoom_keys_silently(cx: &mut TestAppContext) {
     crate::g2::pv2::render::without_threads(|| {
         let (shell, cx, _) = super::pb_preview_fixture::pdf(cx);
-        cx.simulate_keystrokes("ctrl-tab");
+        cx.simulate_keystrokes("ctrl-right");
         pump(cx);
-        assert!(preview_focused(&shell, cx), "Ctrl+Tab focuses the PDF");
+        assert!(preview_focused(&shell, cx), "Ctrl+Right focuses the PDF");
         quiet(&shell, cx, &["tab", "shift-tab", "shift-=->+", "-", "="]);
         assert_eq!(read(&shell, cx, "columnPdfPage", &[]), "0");
-        cx.simulate_keystrokes("ctrl-tab");
+        cx.simulate_keystrokes("ctrl-left");
         pump(cx);
-        assert!(!preview_focused(&shell, cx), "Ctrl+Tab still returns");
+        assert!(!preview_focused(&shell, cx), "Ctrl+Left still returns");
         assert_eq!(read(&shell, cx, "focusView", &[]), "list");
+    });
+}
+
+#[gpui::test]
+fn ctrl_tab_from_the_focused_preview_hands_the_listing_the_keyboard(cx: &mut TestAppContext) {
+    crate::g2::pv2::render::without_threads(|| {
+        let (shell, cx, _) = super::pb_preview_fixture::pdf(cx);
+        for chord in ["ctrl-tab", "ctrl-shift-tab"] {
+            cx.simulate_keystrokes("ctrl-right");
+            pump(cx);
+            assert!(preview_focused(&shell, cx));
+            cx.simulate_keystrokes(chord);
+            pump(cx);
+            assert!(!preview_focused(&shell, cx), "{chord} walks the tabs");
+            assert_eq!(read(&shell, cx, "focusView", &[]), "list");
+        }
     });
 }
 
@@ -75,9 +91,9 @@ fn focused_column_text_takes_seek_keys_silently(cx: &mut TestAppContext) {
         ),
     );
     pump(cx);
-    cx.simulate_keystrokes("ctrl-tab");
+    cx.simulate_keystrokes("ctrl-right");
     pump(cx);
-    assert!(preview_focused(&shell, cx), "Ctrl+Tab focuses the text");
+    assert!(preview_focused(&shell, cx), "Ctrl+Right focuses the text");
     quiet(&shell, cx, &["h", "left", "right", "tab", "shift-tab"]);
 }
 

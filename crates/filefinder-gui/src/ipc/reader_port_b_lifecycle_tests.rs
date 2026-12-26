@@ -188,7 +188,7 @@ fn focus_owner_pdf_controls_keep_focus_until_close(cx: &mut TestAppContext) {
             });
             shell.sync_selection_previews(window, cx);
         });
-        press(cx, handle, "tab", true);
+        press(cx, handle, "right", true);
         assert_eq!(
             keyboard(cx, handle)
                 .get("preview")
@@ -303,11 +303,11 @@ fn quick_look_pdf_takes_cursor_keys_and_closes_on_focus_preview(cx: &mut TestApp
                 "Down stays in the PDF card and leaves the listing cursor"
             )
         });
-        press(cx, handle, "tab", true);
+        press(cx, handle, "escape", false);
         assert_eq!(
             value(cx, handle, "previewOpen"),
             "false",
-            "Ctrl+Tab closes a PDF card"
+            "Escape closes a PDF card"
         );
     });
 }

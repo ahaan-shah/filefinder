@@ -66,36 +66,13 @@ fn u06_live_menu_discovery_publishes_one_complete_inventory(cx: &mut TestAppCont
 }
 
 #[gpui::test]
-fn u06_live_menu_slow_preparation_holds_loading_for_its_minimum_stand(cx: &mut TestAppContext) {
+fn a_slow_preparation_opens_the_menu_with_what_is_known_then_fills_it(cx: &mut TestAppContext) {
     let mut fixture = open(cx);
     let handle = fixture.handle;
     VisualTestContext::from_window(handle.into(), cx).simulate_keystrokes("m");
     cx.run_until_parked();
-    cx.executor().advance_clock(Duration::from_millis(149));
-    cx.run_until_parked();
-    handle
-        .update(cx, |root, _, cx| {
-            assert!(!root.shell.read(cx).menu.presentation.loading)
-        })
-        .unwrap();
-    cx.executor().advance_clock(Duration::from_millis(1));
-    cx.run_until_parked();
-    handle
-        .update(cx, |root, _, cx| {
-            assert!(root.shell.read(cx).menu.presentation.loading)
-        })
-        .unwrap();
-    cx.update_window(handle.into(), |_, window, cx| {
-        window.refresh();
-        window.draw(cx).clear(cx);
-        assert!(window.simulate_next_frame(cx) > 0);
-    })
-    .unwrap();
-    cx.run_until_parked();
-    super::join_tests::ready(cx, &mut fixture);
-    cx.run_until_parked();
-    assert_eq!(read(cx, handle, "contextMenuVisible").stdout, "false\n");
-    cx.executor().advance_clock(Duration::from_millis(99));
+    let grace = super::presentation::GRACE_MS;
+    cx.executor().advance_clock(Duration::from_millis(grace - 1));
     cx.run_until_parked();
     assert_eq!(read(cx, handle, "contextMenuVisible").stdout, "false\n");
     cx.executor().advance_clock(Duration::from_millis(1));
@@ -106,6 +83,16 @@ fn u06_live_menu_slow_preparation_holds_loading_for_its_minimum_stand(cx: &mut T
             assert!(!root.shell.read(cx).menu.presentation.loading)
         })
         .unwrap();
+    assert!(read(cx, handle, "contextMenuModel")
+        .stdout
+        .contains("rename"));
+    super::join_tests::ready(cx, &mut fixture);
+    cx.run_until_parked();
+    assert_eq!(
+        read(cx, handle, "contextMenuVisible").stdout,
+        "true\n",
+        "the replies fill the open menu"
+    );
 }
 
 #[gpui::test]
@@ -177,7 +164,7 @@ fn uish_misc_a_catalogue_that_never_answers_does_not_keep_the_menu_shut(cx: &mut
         super::discovery::APPLICATIONS_WAIT_MS - 1,
     ));
     cx.run_until_parked();
-    assert_eq!(read(cx, handle, "contextMenuVisible").stdout, "false\n");
+    assert_eq!(read(cx, handle, "contextMenuVisible").stdout, "true\n");
     cx.executor().advance_clock(Duration::from_millis(1));
     cx.run_until_parked();
     cx.update_window(handle.into(), |_, window, cx| {

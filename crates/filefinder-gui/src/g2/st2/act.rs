@@ -86,9 +86,10 @@ impl PluginsPage {
                 }
             }
             Row::Plugin { id, .. } if enter => {
+                // The page opens on its switch, so Enter never walks straight back out.
+                self.focus = format!("{id}:enabled");
                 self.open = Some(id);
                 self.cursor = None;
-                self.focus.clear();
                 self.rebuild();
             }
             Row::Plugin { id, on, .. } => self.switch(&id, !on, wire),

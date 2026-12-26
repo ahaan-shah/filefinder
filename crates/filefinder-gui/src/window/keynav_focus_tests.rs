@@ -68,8 +68,8 @@ fn strip(cx: &mut TestAppContext, handle: Handle, expected: usize) {
             (frame.labels.len(), crate::tabs::bar::HIT_MIN)
         };
         Bounds::new(
-            bounds.origin + point(px(14. + frame.tab_width * slot as f32 + 3.), px(3.)),
-            size(px(width - 6.), px(1.)),
+            bounds.origin + point(px(14. + frame.tab_width * slot as f32 + 2.), px(0.)),
+            size(px(width - 4.), px(26.)),
         )
     });
     assert!(

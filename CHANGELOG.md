@@ -4,6 +4,24 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-27
+
+### Changed
+- One highlight in the window: moving to the sidebar takes it along, and a small
+  bar marks the open place while you are in the files.
+- The right-click menu opens at once and fills in the slower entries, with a
+  rounded accent highlight.
+- Tabs are rounded and the open one is filled with the highlight colour.
+  `Ctrl+Tab` and `Ctrl+Shift+Tab` walk through them; `Ctrl+→` reaches the preview.
+- The search and filter strips are rounded like the card they sit in.
+- Plugin pages have a back button at the top, ticks beside what a plugin may
+  access, and the same rounded highlight as the rest of the app.
+
+### Fixed
+- Clicking anywhere on a settings row such as Thumbnail size changes it, not only
+  its arrow.
+- The licences of the bundled fonts and icons ship with the package.
+
 ## [0.4.0] - 2026-12-22
 
 ### Changed

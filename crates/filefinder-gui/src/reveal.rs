@@ -19,6 +19,8 @@ struct Transition {
 
 #[derive(Default)]
 pub(crate) struct Reveal {
+    /// A menu answers a click, so it opens in half the time a card takes.
+    pub quick: bool,
     shown: bool,
     frame: Frame,
     transition: Option<Transition>,
@@ -33,7 +35,11 @@ impl Reveal {
         let Some(t) = &self.transition else {
             return self.frame;
         };
-        let duration = if t.opening { OPEN_MS } else { CLOSE_MS };
+        let duration = match (t.opening, self.quick) {
+            (true, true) => OPEN_MS / 2,
+            (true, false) => OPEN_MS,
+            (false, _) => CLOSE_MS,
+        };
         let progress = now.saturating_duration_since(t.at).as_secs_f32() * 1000. / duration as f32;
         let eased = out_cubic(progress);
         let opacity = t.opacity + (if t.opening { 1. } else { 0. } - t.opacity) * eased;

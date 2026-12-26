@@ -290,8 +290,8 @@ fn space_in_the_focused_preview_column_opens_the_card_and_escape_returns_to_it(
     let column = shell
         .read_with(cx, |shell, _| shell.selection_preview(0))
         .expect("Columns hosts the preview column");
-    // focusPreview: Ctrl+Tab hands the keyboard to the shown column.
-    press(cx, "ctrl-tab");
+    // focusPreview: Ctrl+Right hands the keyboard to the shown column.
+    press(cx, "ctrl-right");
     let focused = cx.update(|window, cx| column.read(cx).focus.is_focused(window));
     assert!(focused, "the column holds the keyboard");
     assert_eq!(context(&shell, cx), Context::Preview);
@@ -373,7 +373,7 @@ fn space_in_the_focused_preview_column_on_a_clip_opens_no_card(cx: &mut TestAppC
     });
     let video = cx.update(|_, cx| matches!(column.read(cx).mounted_kind(), Some((Kind::Video, _))));
     assert!(video, "the column mounted the clip");
-    press(cx, "ctrl-tab");
+    press(cx, "ctrl-right");
     assert_eq!(
         context(&shell, cx),
         Context::Media,

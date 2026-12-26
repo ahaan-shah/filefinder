@@ -175,9 +175,10 @@ fn update_value(update: &Update, i18n: &I18n) -> (String, bool) {
     }
 }
 
-// The plugin's page: description, its heading carrying the enable, its settings, ACCESS, SOURCE when added, and Back.
+// The plugin's page: the way back, its description, its heading carrying the enable, its settings, ACCESS, and SOURCE when added.
 pub fn page_rows(plugin: &Plugin, update: &Update, i18n: &I18n) -> Vec<Row> {
-    let mut rows = vec![Row::Description { text: description(plugin, i18n) }];
+    let back = Row::Action { id: BACK_ID.into(), label: i18n.tr("plugins.back.label"), glyph: "chevron-left".into(), value: String::new(), chevron: false };
+    let mut rows = vec![back, Row::Description { text: description(plugin, i18n) }];
     let id = &plugin.manifest.id;
     rows.push(Row::Group { id: format!("{id}:enabled"), label: name(plugin, i18n), switch: Some(plugin.enabled), action: None });
     rows.extend(schema_rows(plugin));
@@ -202,8 +203,6 @@ pub fn page_rows(plugin: &Plugin, update: &Update, i18n: &I18n) -> Vec<Row> {
         }
         rows.push(Row::Action { id: REMOVE_ID.into(), label: i18n.tr("plugins.remove.label"), glyph: String::new(), value: String::new(), chevron: false });
     }
-    rows.push(Row::Rule);
-    rows.push(Row::Action { id: BACK_ID.into(), label: i18n.tr("plugins.back.label"), glyph: String::new(), value: i18n.tr("plugins.back.value"), chevron: true });
     rows
 }
 

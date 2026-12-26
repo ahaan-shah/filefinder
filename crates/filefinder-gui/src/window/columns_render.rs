@@ -53,6 +53,7 @@ impl Shell {
             .drawn(host.pane.scroll_y);
         let row_height = host.columns_row_height();
         let grey = !rows.focused;
+        let away = rows.cursor.is_none();
         let mut blocks = Self::contents_element(
             host,
             &self.launch.settings.data,
@@ -90,7 +91,7 @@ impl Shell {
         .into();
         let focus = Rc::new(Focus {
             drop: dropping,
-            cursor: (!host.pane.busy()).then_some(host.pane.cursor),
+            cursor: (!host.pane.busy() && !away).then_some(host.pane.cursor),
             selected: host.selected.clone().into(),
             renaming,
             rename_slot,

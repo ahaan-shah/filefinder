@@ -99,7 +99,7 @@ impl GridElement {
                 }
                 None => tiles.kept(listing),
             };
-            let cursor = self.focus.cursor() == listing;
+            let cursor = self.focus.cursor() == listing && !self.overlay.away;
             let editing = self.overlay.renaming == Some(listing);
             let thumbnail = row.and_then(|row| {
                 self.decor

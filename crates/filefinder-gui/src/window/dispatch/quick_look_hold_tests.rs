@@ -205,12 +205,12 @@ fn quick_look_pdf_cursor_keys_pan_the_zoomed_page_and_keep_the_listing_cursor(
         draw(cx);
         assert_eq!(cx.read(|cx| pdf.read(cx).pan.1), 0.);
         assert_eq!(read(&shell, cx, "cursor", &[]), cursor);
-        cx.simulate_keystrokes("ctrl-tab");
+        cx.simulate_keystrokes("escape");
         draw(cx);
         assert_eq!(
             read(&shell, cx, "previewOpen", &[]),
             "false",
-            "Ctrl+Tab exits the PDF viewer"
+            "Escape exits the PDF viewer"
         );
         close(&shell, cx);
     });
@@ -283,7 +283,7 @@ fn quick_look_column_pdf_expands_collapses_and_returns_keys_to_the_listing(
                 "column PDF drawn"
             );
         });
-        cx.simulate_keystrokes("ctrl-tab e");
+        cx.simulate_keystrokes("ctrl-right e");
         draw(cx);
         assert_eq!(read(&shell, cx, "previewOpen", &[]), "true");
         assert_eq!(

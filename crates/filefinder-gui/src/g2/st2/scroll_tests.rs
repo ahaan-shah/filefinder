@@ -214,5 +214,8 @@ fn a_listing_that_shrinks_the_rows_pulls_the_scroll_back_on_the_next_frame(
         "ST_PLUGINS_SHRINK: the frame after a shorter listing clamps against its own boxes"
     );
     let first = pane.read_with(cx, |pane, _| pane.page().rows()[0].id().to_string());
-    assert_eq!(rect(&pane, cx, &format!("row:{first}")).top(), frame.top());
+    assert_eq!(
+        rect(&pane, cx, &format!("row:{first}")).top(),
+        frame.top() + gpui::px(super::mark::metrics::PLATE_INSET)
+    );
 }
