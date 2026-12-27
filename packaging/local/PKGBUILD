@@ -1,6 +1,6 @@
 # Local build of filefinder from this working tree: makepkg -si in packaging/local.
 pkgname=filefinder
-pkgver=0.4.2
+pkgver=0.4.3
 pkgrel=1
 pkgdesc='Fast, keyboard-first file manager'
 arch=('x86_64' 'aarch64')

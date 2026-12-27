@@ -11,7 +11,6 @@
 //! FILEFINDER_NO_UPDATE=1 turns it off there too.
 use gpui::{App, Global};
 use std::{
-    io::Write,
     path::Path,
     process::{Command, Stdio},
     time::Duration,
@@ -116,31 +115,14 @@ fn installed() -> Option<String> {
     parse(&version).map(|_| version)
 }
 
-/// The private repository answers only a signed-in `gh`; a public one needs no token.
-fn token() -> String {
-    Command::new("gh")
-        .args(["auth", "token"])
+/// Runs the helper; Ok(true) when it did its job, Ok(false) for nothing newer.
+fn helper(mut command: Command) -> Result<bool, String> {
+    let out = command
         .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-        .ok()
-        .filter(|out| out.status.success())
-        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
-        .unwrap_or_default()
-}
-
-/// Runs the helper with the token on stdin; Ok(true) when it did its job, Ok(false) for nothing newer.
-fn helper(mut command: Command, token: &str) -> Result<bool, String> {
-    let mut child = command
-        .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
-        .spawn()
+        .output()
         .map_err(|e| e.to_string())?;
-    if let Some(mut stdin) = child.stdin.take() {
-        let _ = writeln!(stdin, "{token}");
-    }
-    let out = child.wait_with_output().map_err(|e| e.to_string())?;
     match out.status.code() {
         Some(0) => Ok(true),
         Some(3) => Ok(false),
@@ -154,10 +136,9 @@ fn cycle() -> Option<String> {
     if let Some(version) = on_disk() {
         return Some(version);
     }
-    let token = token();
     let mut check = Command::new(HELPER);
     check.arg("check");
-    match helper(check, &token) {
+    match helper(check) {
         Ok(true) => {}
         Ok(false) => return None,
         Err(error) => {
@@ -167,7 +148,7 @@ fn cycle() -> Option<String> {
     }
     let mut install = Command::new("pkexec");
     install.args(["--disable-internal-agent", HELPER, "install"]);
-    if let Err(error) = helper(install, &token) {
+    if let Err(error) = helper(install) {
         eprintln!("filefinder: update install failed: {error}");
         return None;
     }

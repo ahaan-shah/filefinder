@@ -4,6 +4,18 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-27
+
+First public release.
+
+### Changed
+- The installer and the background updater download straight from the public
+  releases; neither uses the GitHub CLI or a token any more.
+
+### Fixed
+- `curl … | sh` lets pacman ask its questions in the terminal, instead of
+  reading them from the script.
+
 ## [0.4.2] - 2026-12-27
 
 ### Changed

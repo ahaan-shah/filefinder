@@ -46,6 +46,5 @@ Bump versions (`Cargo.toml`s, `packaging/local/PKGBUILD`), add a `CHANGELOG.md` 
 `git tag vX.Y.Z && git push origin vX.Y.Z`. `.github/workflows/release.yml` builds the pacman package
 and tarball in an Arch container and publishes them with `SHA256SUMS` and `install.sh`.
 
-Install: the curl line in the README; until the repo is public, use
-`gh api -H 'Accept: application/vnd.github.raw' repos/ahaan-shah/filefinder/contents/install.sh | sh`.
+Install: the curl line in the README.
 After a dependency change run `tools/filefinder-third-party-licenses` (CI-free; `--check` verifies).

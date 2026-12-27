@@ -30,11 +30,22 @@ if [ "$(id -u)" -ne 0 ]; then
     SUDO="sudo"
 fi
 
+# Under `curl | sh` stdin is this script, so pacman's questions are answered from the terminal.
+pacman_ask() {
+    if [ -t 0 ]; then
+        $SUDO pacman "$@"
+    elif (: </dev/tty) 2>/dev/null; then
+        $SUDO pacman "$@" </dev/tty
+    else
+        $SUDO pacman --noconfirm "$@"
+    fi
+}
+
 MANIFEST="/usr/share/filefinder/.installed-files"
 
 uninstall() {
     if command -v pacman >/dev/null 2>&1 && pacman -Q filefinder >/dev/null 2>&1; then
-        $SUDO pacman -R filefinder
+        pacman_ask -R filefinder
     elif [ -f "$MANIFEST" ]; then
         # Files first, then the directories they left empty.
         $SUDO sh -c "grep -v '/\$' '$MANIFEST' | while read -r f; do rm -f \"/\$f\"; done; rm -f '$MANIFEST'"
@@ -65,35 +76,17 @@ esac
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
 
-# The private repository is reachable through an authenticated `gh`; a public one through plain curl.
-use_gh() {
-    [ -z "${FILEFINDER_BASE_URL:-}" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1
-}
-
-if use_gh; then
-    if [ "$VERSION" = latest ]; then
-        TAG="$(gh release view -R "$REPO" --json tagName -q .tagName)" || die "couldn't find a release of $REPO"
-    else
-        TAG="v$VERSION"
-    fi
-    fetch() {
-        say "downloading $1"
-        gh release download "$TAG" -R "$REPO" -p "$1" -D "$TMP" --clobber || die "couldn't download $1 from $TAG"
-    }
+need curl
+if [ "$VERSION" = latest ]; then
+    BASE="https://github.com/$REPO/releases/latest/download"
 else
-    need curl
-    if [ "$VERSION" = latest ]; then
-        BASE="https://github.com/$REPO/releases/latest/download"
-    else
-        BASE="https://github.com/$REPO/releases/download/v$VERSION"
-    fi
-    BASE="${FILEFINDER_BASE_URL:-$BASE}"
-    fetch() {
-        say "downloading $1"
-        curl -fL --progress-bar "$BASE/$1" -o "$TMP/$1" ||
-            die "couldn't download $BASE/$1 (if the repository is private, install and log in to gh first)"
-    }
+    BASE="https://github.com/$REPO/releases/download/v$VERSION"
 fi
+BASE="${FILEFINDER_BASE_URL:-$BASE}"
+fetch() {
+    say "downloading $1"
+    curl -fL --progress-bar "$BASE/$1" -o "$TMP/$1" || die "couldn't download $BASE/$1"
+}
 
 verify() {
     expected="$(grep " $1\$" "$TMP/SHA256SUMS" | cut -d' ' -f1)"
@@ -111,7 +104,7 @@ if command -v pacman >/dev/null 2>&1; then
     fetch "$PKG"
     verify "$PKG"
     say "installing with pacman (pulls in dependencies)"
-    $SUDO pacman -U --needed "$TMP/$PKG"
+    pacman_ask -U --needed "$TMP/$PKG"
 else
     ASSET="filefinder-$ARCH-unknown-linux-gnu.tar.gz"
     fetch "$ASSET"
