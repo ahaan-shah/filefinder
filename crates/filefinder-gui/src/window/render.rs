@@ -395,7 +395,7 @@ impl Render for Shell {
             cx,
         );
         Self::file_drag_events(body, cx)
-            .children(self.settings_surface())
+            .children(self.settings_surface(window, cx))
             .children(self.trash_menu_layer(cx))
             .children(self.network_layers(cx))
             .children(self.carry_flock(window, cx))

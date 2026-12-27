@@ -1,4 +1,4 @@
-//! The live window keeps a closing menu card drawn for its 140 ms fade while the listing under it already takes the pointer.
+//! The live window keeps a closing menu card drawn for its 200 ms fade while the listing under it already takes the pointer.
 use super::{
     element::PAINTED,
     join_tests::{open, read, ready},
@@ -67,6 +67,6 @@ fn live_menu_close_fades_without_holding_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(read(cx, handle, "contextMenuVisible").stdout, "true\n");
     VisualTestContext::from_window(handle.into(), cx).simulate_keystrokes("escape");
     painted(cx, handle);
-    cx.executor().advance_clock(Duration::from_millis(140));
-    assert_eq!(painted(cx, handle), 0, "a closed card is gone after 140 ms");
+    cx.executor().advance_clock(Duration::from_millis(200));
+    assert_eq!(painted(cx, handle), 0, "a closed card is gone after 200 ms");
 }

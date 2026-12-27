@@ -43,7 +43,7 @@ fn check(cx: &mut TestAppContext, name: &str, body: Body, state: State) {
     });
     painted(cx);
     cx.executor()
-        .advance_clock(std::time::Duration::from_millis(200));
+        .advance_clock(std::time::Duration::from_millis(filefinder::ui_logic_fb1::OPEN_MS));
     for radius in [8., 0., 13.] {
         update(&shell, cx, radius);
         painted(cx);

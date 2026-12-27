@@ -144,35 +144,26 @@ pub fn card<E: InteractiveElement>(element: E) -> E {
         .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
 }
 
+/// Where a state's knob rests, from off at 0 to on at 1.
+pub fn check_share(state: Master) -> f32 {
+    match state {
+        Master::All => 1.,
+        Master::Some => 0.5,
+        _ => 0.,
+    }
+}
+
 /// A pill toggle switch, as Spotsie's and Magpie's settings draw one: accent track with the knob right when on,
 /// a muted track with the knob left when off, and the knob centred for a group that is partly on.
-pub fn check(state: Master, ink: &Ink, _corner: f32, s: Scale) -> Div {
-    let height = s.of(CHECK) + 2.;
-    let width = height * 1.8;
-    let knob = height - 6.;
-    let (track, left) = match state {
-        Master::All => (ink.accent, width - knob - 3.),
-        Master::Some => (ink.accent.opacity(0.55), (width - knob) / 2.),
-        _ => (ink.muted_frame.opacity(0.45), 3.),
-    };
-    div()
-        .w(px(width))
-        .h(px(height))
-        .flex_none()
-        .relative()
-        .rounded(px(height / 2.))
-        .bg(track)
-        .child(
-            div()
-                .absolute()
-                .top(px(3.))
-                .left(px(left))
-                .size(px(knob))
-                .rounded(px(knob / 2.))
-                .bg(if matches!(state, Master::All | Master::Some) {
-                    ink.surface
-                } else {
-                    ink.foreground.opacity(0.85)
-                }),
-        )
+/// `share` is how far the knob has slid.
+pub fn check_at(share: f32, ink: &Ink, s: Scale) -> Div {
+    crate::motion::switch(
+        s.of(CHECK) + 2.,
+        share,
+        [
+            (ink.muted_frame.opacity(0.45), ink.foreground.opacity(0.85)),
+            (ink.accent.opacity(0.55), ink.surface),
+            (ink.accent, ink.surface),
+        ],
+    )
 }

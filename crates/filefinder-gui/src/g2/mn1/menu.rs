@@ -106,6 +106,7 @@ impl Menu {
         let cursor = Card::first(&entries);
         self.card = Some(Card::new(entries, built, frame, cursor));
         self.fades.closing = None;
+        self.fades.lights = Default::default();
         self.face = face;
         self.identity = identity.to_owned();
         self.work = work;

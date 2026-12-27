@@ -64,6 +64,10 @@ impl Shell {
     }
 
     pub(crate) fn sync_dialog_editor(&mut self) {
+        // A card on its way out takes no text.
+        if self.fades.leaving {
+            return;
+        }
         if self.dialog_showing() {
             if let Some(edit) = &mut self.rename.edit {
                 edit.entry.ime_unmark();

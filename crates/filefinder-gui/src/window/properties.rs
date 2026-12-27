@@ -201,7 +201,7 @@ impl Shell {
                         }
                     }
                 }
-                Effect::Close => self.properties = None,
+                Effect::Close => self.fades.properties.left = self.properties.take(),
                 Effect::Message(text) => self.menu_notice(side, text, cx),
                 Effect::Refresh => {
                     let _ = self.step(side, Step::Reload, window, cx);

@@ -37,12 +37,12 @@
             "type": "pointer",
             "x": 5,
             "y": 300,
-            "dwell_ms": 300
+            "dwell_ms": 400
           }
         ]
       },
       "assertions": [
-        "rail overlay 192 px at x 0 once the 120 ms dwell and the 180 ms slide have passed (300 ms rest)",
+        "rail overlay 192 px at x 0 once the 120 ms dwell and the 240 ms slide have passed (400 ms rest)",
         "both pane rectangles equal to the unrevealed capture, 550 px each",
         "left pane cursor A accent wash and edge, right pane cursor A grey fill",
         "focused cursor mark in foreground",

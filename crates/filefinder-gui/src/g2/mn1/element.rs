@@ -190,19 +190,6 @@ fn paint_row(
         ));
         return;
     }
-    if lit {
-        let height = metrics.row as f32 - 2. * PLATE_INSET_Y;
-        window.paint_quad(
-            fill(
-                Bounds::new(
-                    point(left + px(PLATE_INSET), top + px(PLATE_INSET_Y)),
-                    size((width - px(2. * PLATE_INSET)).max(px(0.)), px(height)),
-                ),
-                ink.wash,
-            )
-            .corner_radii(px((height / 2.).min(16.))),
-        );
-    }
     let dim = if line.disabled { DIM } else { 1. };
     let frame = px(1. - line.frame_inset());
     let (left, right) = (left - frame, right + frame);
@@ -305,9 +292,26 @@ fn paint_row(
     });
 }
 
+/// The one highlight under the rows, wherever its glide has it, at its own share of the wash.
+fn paint_plate(row: i32, wash: Hsla, at: gpui::Point<Pixels>, width: Pixels, window: &mut Window) {
+    let height = row as f32 - 2. * PLATE_INSET_Y;
+    window.paint_quad(
+        fill(
+            Bounds::new(
+                point(at.x + px(PLATE_INSET), at.y + px(PLATE_INSET_Y)),
+                size((width - px(2. * PLATE_INSET)).max(px(0.)), px(height)),
+            ),
+            wash,
+        )
+        .corner_radii(px((height / 2.).min(16.))),
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
 fn paint_card(
     card: &Card,
     lit: Option<usize>,
+    plate: Option<(f32, f32)>,
     radius: Pixels,
     ink: &MenuInk,
     origin: gpui::Point<Pixels>,
@@ -337,6 +341,18 @@ fn paint_card(
             BorderStyle::Solid,
         ));
         window.with_content_mask(Some(ContentMask { bounds: view }), |window| {
+            if let Some((top, alpha)) = plate {
+                paint_plate(
+                    metrics.row,
+                    ink.wash.opacity(alpha),
+                    point(
+                        inner.origin.x,
+                        view.origin.y + px(top - card.content_y as f32),
+                    ),
+                    inner.size.width,
+                    window,
+                );
+            }
             let mut y = 0;
             for (index, line) in card.built.lines.iter().enumerate() {
                 let h = metrics.height(&card.entries[index]);

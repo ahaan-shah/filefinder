@@ -16,6 +16,15 @@ pub struct Card {
 }
 
 impl Card {
+    /// A row's top inside the card's content.
+    pub(in crate::g2::mn1) fn row_top(&self, row: usize) -> f32 {
+        self.entries
+            .iter()
+            .take(row)
+            .map(|entry| self.built.metrics.height(entry))
+            .sum::<i32>() as f32
+    }
+
     pub(super) fn new(
         entries: Vec<Entry>,
         built: Built,

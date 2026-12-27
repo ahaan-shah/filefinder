@@ -1,6 +1,23 @@
 //! The keys and the highest layer the open card or flash view holds.
 use super::*;
+use crate::motion;
 use gpui::px;
+
+/// The card for its fade out: a secret leaves only its count of bullets behind.
+fn without_secrets(card: &super::super::cards::Card) -> super::super::cards::Card {
+    let mut card = card.clone();
+    for block in &mut card.body {
+        if let super::super::cards::Block::Field(field) = block {
+            field.input = None;
+            field.revealed = false;
+            if field.secret {
+                field.held = field.held.max(field.value.chars().count());
+                field.value.clear();
+            }
+        }
+    }
+    card
+}
 
 impl Shell {
     /// The open card or the flash view holds every key; Escape and the card's own keys answer, the rest stop here.
@@ -44,12 +61,46 @@ impl Shell {
         true
     }
 
+    /// The card that closed, as it last stood, for its fade out.
+    fn archive_left(
+        &self,
+        card: &super::super::cards::Card,
+        window: &Window,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let theme = cx
+            .try_global::<crate::palette::Theme>()
+            .copied()
+            .unwrap_or_default();
+        let palette = crate::list::Palette::inherited(&window.text_style(), theme);
+        let room = f32::from(window.viewport_size().width);
+        let drawn =
+            StandIn.present_probed(card, &palette, &self.active_typeface(), room, self.corner, &[]);
+        div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .bg(palette
+                .background
+                .opacity(filefinder::ui_logic_op1::card::scrim_alpha(0)))
+            .child(div().size_full().child(drawn))
+            .into_any_element()
+    }
+
     /// The cards over a scrim, or the flash view over its pane's slot, drawn on the highest layer while showing.
     pub(crate) fn archive_layer(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        let open = self.operations.archive.card_open();
+        let fade = self.fades.archive.step(open, window, cx);
+        if !open {
+            if let Some(card) = self.fades.archive.left.clone() {
+                return Some(motion::veil(self.archive_left(&card, window, cx), fade, true));
+            }
+        }
         if !self.operations.archive.showing() {
             return None;
         }
@@ -82,6 +133,7 @@ impl Shell {
                     }
                 }
             }
+            self.fades.archive.left = Some(without_secrets(&card));
             let eyes = [archive.eye.clone(), archive.confirm_eye.clone()];
             let drawn = StandIn.present_probed(&card, &palette, &typeface, room, radius, &eyes);
             let ground = cx.listener(|shell: &mut Shell, _: &MouseDownEvent, window, cx| {
@@ -129,8 +181,7 @@ impl Shell {
                     cx.notify();
                 })
             };
-            return Some(
-                div()
+            let layer = div()
                     .id("op2-scrim")
                     .debug_selector(|| "op2-scrim".into())
                     .absolute()
@@ -150,9 +201,8 @@ impl Shell {
                             .size_full()
                             .on_mouse_down(MouseButton::Left, eye)
                             .child(drawn),
-                    )
-                    .into_any_element(),
-            );
+                    );
+            return Some(motion::veil(layer, fade, false));
         }
         // FlashHost.qml rides its pane: a flash left on the second pane stays open, unseen, while one pane shows.
         if !covered {

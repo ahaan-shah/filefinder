@@ -174,7 +174,7 @@ impl Model {
                 self.effects.push(Effect::Send(wire::cancel(id)));
             }
             if run.action == Action::Print {
-                self.card = None;
+                self.left = self.card.take();
                 self.focus = None;
                 self.effects.push(Effect::RestoreFocus);
             }

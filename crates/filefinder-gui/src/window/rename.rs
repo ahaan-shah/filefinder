@@ -4,7 +4,7 @@ use filefinder::{json::escape, ui_logic_fb1::status::Hint, ui_logic_op1::lines};
 use gpui::{ClipboardItem, Context, KeyDownEvent, Window};
 
 #[path = "rename_bulk.rs"]
-mod bulk;
+pub(crate) mod bulk;
 #[path = "rename_field.rs"]
 pub(crate) mod field;
 #[path = "rename_input.rs"]

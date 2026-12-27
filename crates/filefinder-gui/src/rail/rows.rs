@@ -224,6 +224,8 @@ pub struct RowsModel {
     pub add_bar: Option<(usize, bool)>,
     /// A Favorites row held by its reorder drag, SidebarRow.qml's DragHandler.
     pub reorder: Option<Reorder>,
+    /// The pointer's plate and the cursor's, each with the row box it last stood on.
+    pub(super) lights: RefCell<[(crate::glide::Light, Rect); 2]>,
 }
 
 /// The held favourite: its rail row, its store index, the press and active heights, and where the bar lands.

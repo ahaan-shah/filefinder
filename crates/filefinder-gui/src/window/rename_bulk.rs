@@ -114,8 +114,9 @@ impl Shell {
                     if self.rename.bulk.as_ref().is_some_and(|open| open.sent) {
                         let open = self.rename.bulk.take().expect("an open card");
                         self.rename.sent[open.side] = true;
+                        self.fades.bulk.left = Some(open);
                     } else {
-                        self.rename.bulk = None;
+                        self.fades.bulk.left = self.rename.bulk.take();
                     }
                 }
                 Effect::EditNames { folder, names } => {

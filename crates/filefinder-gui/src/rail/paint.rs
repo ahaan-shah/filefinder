@@ -14,26 +14,68 @@ pub(super) fn paint_ground(
     if model.menu_open {
         return;
     }
-    if model.hovered == Some(row.index) {
-        let ink = palette.foreground.opacity(crate::list::HOVER);
-        window.paint_quad(pill(row.rect, ink));
+    if highlighted(model) != Some(row.index) && model.lit == Some(row.index) {
+        paint_here(row, palette, window);
     }
-    // One highlight in the window: it stands here only while the sidebar holds the keyboard, else with the files.
-    let highlighted = match (model.focused, model.pointer_focus) {
+}
+
+/// One highlight in the window: it stands here only while the sidebar holds the keyboard, else with the files.
+fn highlighted(model: &RowsModel) -> Option<usize> {
+    match (model.focused, model.pointer_focus) {
         (false, _) => None,
         (true, true) => model.lit,
         (true, false) => model.cursor,
+    }
+}
+
+/// The pointer's plate and the cursor's under every row, each gliding from row to row and fading at its ends.
+pub(super) fn paint_lights(
+    laid: &Laid,
+    model: &RowsModel,
+    grounds: &Palette,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let still = crate::motion::still(cx)
+        || cx
+            .try_global::<crate::palette::Theme>()
+            .is_none_or(|theme| theme.ground.is_none());
+    let now = cx.background_executor().now();
+    // The list cursor's own plate; the row behind a focused eject mark steps back to the softer one.
+    let wash = if model.mark_focused {
+        crate::list::CURSOR_WASH
+    } else {
+        crate::list::SELECT_WASH
     };
-    if highlighted == Some(row.index) {
-        // The list cursor's own plate; the row behind a focused eject mark steps back to the softer one.
-        let wash = if model.mark_focused {
-            crate::list::CURSOR_WASH
-        } else {
-            crate::list::SELECT_WASH
+    let mut moving = false;
+    let mut lights = model.lights.borrow_mut();
+    for ((light, kept), (wanted, ink)) in lights.iter_mut().zip([
+        (model.hovered, grounds.foreground.opacity(crate::list::HOVER)),
+        (highlighted(model), grounds.accent.opacity(wash)),
+    ]) {
+        let row = wanted
+            .filter(|index| !model.menu_open && !is_cue(model, *index))
+            .and_then(|index| laid.row(index));
+        if let Some(row) = row {
+            *kept = row.rect;
+        }
+        // Rows scroll under a fixed rail, so the plate travels in the content's own measure.
+        let top = row.map(|row| row.rect.y + model.scroll);
+        let Some(lit) = light.place(top, f32::MAX, now, still) else {
+            continue;
         };
-        window.paint_quad(pill(row.rect, palette.accent.opacity(wash)));
-    } else if model.lit == Some(row.index) {
-        paint_here(row, palette, window);
+        moving |= lit.moving;
+        let held = row.is_some_and(|row| {
+            model
+                .reorder
+                .is_some_and(|held| held.start_y.is_some() && held.row == row.index)
+        });
+        let rect = Rect::new(kept.x, lit.at - model.scroll, kept.width, kept.height);
+        let share = if held { crate::g2::pv1::look::DISABLED } else { 1. };
+        window.paint_quad(pill(rect, ink.opacity(lit.alpha * share)));
+    }
+    if moving {
+        window.request_animation_frame();
     }
 }
 

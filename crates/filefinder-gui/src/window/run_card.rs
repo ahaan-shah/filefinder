@@ -164,7 +164,7 @@ impl Shell {
         };
         for effect in effects {
             match effect {
-                Effect::Close => self.run_card = None,
+                Effect::Close => self.fades.run.left = self.run_card.take(),
                 Effect::Launch(argv) => {
                     let Some(action) = action else { continue };
                     let Some(open) = self.run_card.as_ref() else {

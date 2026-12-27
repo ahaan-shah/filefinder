@@ -23,6 +23,11 @@ impl Render for PathView {
         }
         let probe = self.probe.clone();
         let root = div().size_full().relative();
+        let shown = self.entry.editing && self.jump.shown();
+        let fade = crate::motion::sample(&mut self.fade, shown, window, cx);
+        if !shown {
+            *self.light.borrow_mut() = Default::default();
+        }
         if self.entry.editing {
             let field = div()
                 .size_full()
@@ -60,6 +65,7 @@ impl Render for PathView {
                 .w(px(popup.width))
                 .h(px(popup.height))
                 .occlude()
+                .opacity(fade.opacity)
                 .on_mouse_down(MouseButton::Left, cx.listener(Self::menu_press))
                 .on_mouse_up(MouseButton::Left, cx.listener(Self::menu_release))
                 .on_mouse_up_out(

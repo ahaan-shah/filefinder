@@ -1,4 +1,4 @@
-//! Reveal.qml's fades on the menu: the card and its flyout fade in over 180 ms and out over 140 ms, a closing card keeps its rows, and the last flyout keeps its rows and geometry during its own close.
+//! Reveal.qml's fades on the menu: the card and its flyout fade in over 160 ms and out over 200 ms, a closing card keeps its rows, and the last flyout keeps its rows and geometry during its own close.
 use super::{Card, Flyout, Menu};
 use crate::reveal::{Frame, Reveal};
 use std::{
@@ -8,7 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub const CLOSE: Duration = Duration::from_millis(140);
+pub const CLOSE: Duration = Duration::from_millis(filefinder::ui_logic_fb1::CLOSE_MS);
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
 pub struct Faded {
@@ -28,6 +28,15 @@ pub struct Fades {
     flyout: Reveal,
     pub(crate) card_frame: Frame,
     pub(crate) flyout_frame: Frame,
+    /// The card's highlight and the flyout's, each gliding from row to row.
+    pub(crate) lights: std::cell::RefCell<[Highlight; 2]>,
+}
+
+/// One card's highlight; a card that opened elsewhere starts a new one.
+#[derive(Default)]
+pub(crate) struct Highlight {
+    pub light: crate::glide::Light,
+    pub frame: Option<(f32, f32)>,
 }
 
 impl Menu {

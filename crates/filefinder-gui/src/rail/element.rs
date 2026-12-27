@@ -95,6 +95,7 @@ impl Element for RailElement {
                     self.listen_add(add, window);
                 }
             }
+            super::paint::paint_lights(&laid, &model, &grounds, window, cx);
             for (at, row) in laid.rows.iter().enumerate() {
                 if row.rect.y + metrics.row <= f32::from(bounds.top())
                     || row.rect.y >= f32::from(bounds.bottom())

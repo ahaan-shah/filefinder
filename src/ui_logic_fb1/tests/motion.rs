@@ -5,8 +5,8 @@ use crate::ui_logic_fb1::{
 };
 
 #[test]
-fn structural_motion_is_out_cubic_180_to_reveal_and_140_to_hide() {
-    assert_eq!((OPEN_MS, CLOSE_MS, DWELL_MS), (180, 140, 120));
+fn structural_motion_is_out_cubic_240_to_reveal_and_200_to_hide() {
+    assert_eq!((OPEN_MS, CLOSE_MS, DWELL_MS), (240, 200, 120));
     assert_eq!(TRANSLATE_UP_PX, 10.);
     assert_eq!(
         (out_cubic(0.), out_cubic(1.), out_cubic(2.), out_cubic(-1.)),

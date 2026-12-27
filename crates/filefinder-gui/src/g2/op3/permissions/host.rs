@@ -40,6 +40,7 @@ pub struct View {
     progress: Progress<Option<Card>>,
     pending: Vec<Effect>,
     beat: Option<(u64, Task<()>)>,
+    fade: crate::reveal::Reveal,
 }
 
 impl EventEmitter<Changed> for View {}
@@ -66,9 +67,15 @@ impl View {
             progress: Progress::default(),
             pending: Vec::new(),
             beat: None,
+            fade: Default::default(),
         };
         view.observe(cx);
         view
+    }
+
+    /// The card is open, or still fading out.
+    pub(crate) fn drawn_now(&self) -> bool {
+        self.opened || self.fade.visible()
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -202,14 +209,21 @@ impl View {
 
 impl Render for View {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if !self.opened {
+        let leaving = !self.opened;
+        let fade = crate::motion::sample(&mut self.fade, !leaving, window, cx);
+        if !fade.visible {
             return div().into_any_element();
         }
-        self.observe(cx);
-        self.sync_editor();
-        let now = self.now(cx);
-        let snapshot = self.progress.commit(now).clone();
-        self.schedule(cx);
+        let snapshot = if leaving {
+            self.painted.clone()
+        } else {
+            self.observe(cx);
+            self.sync_editor();
+            let now = self.now(cx);
+            let snapshot = self.progress.commit(now).clone();
+            self.schedule(cx);
+            snapshot
+        };
         let theme = cx.try_global::<Theme>().copied().unwrap_or_default();
         let palette = Palette::inherited(&window.text_style(), theme);
         let typeface = Typeface::for_window(window, cx);
@@ -231,7 +245,7 @@ impl Render for View {
             Interactive {
                 wire: &wire,
                 surface: theme.surface,
-                mount: self.editor.editing.then_some(&mount as &Mount),
+                mount: (self.editor.editing && !leaving).then_some(&mount as &Mount),
             }
             .present_observed(
                 &snapshot,
@@ -242,7 +256,7 @@ impl Render for View {
                 &self.probe,
             )
         });
-        div()
+        let layer = div()
             .id("permissions-scrim")
             .size_full()
             .occlude()
@@ -260,7 +274,7 @@ impl Render for View {
                 cx.listener(|view, _, _, cx| view.activate(Control::Button(0), cx)),
             )
             .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
-            .children(card)
-            .into_any_element()
+            .children(card);
+        crate::motion::veil(layer, fade, leaving)
     }
 }

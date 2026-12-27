@@ -175,6 +175,8 @@ pub struct ChromeView {
     pub focus: [FocusHandle; 10],
     /// The chosen view's pill, sliding between the segments.
     segment: crate::glide::Glide,
+    /// Each button's disc, fading in under the pointer.
+    phases: crate::motion::Phases,
 }
 
 impl EventEmitter<&'static str> for ChromeView {}
@@ -187,6 +189,7 @@ impl ChromeView {
             frame: Default::default(),
             focus: std::array::from_fn(|_| cx.focus_handle()),
             segment: Default::default(),
+            phases: Default::default(),
         }
     }
 }
@@ -352,6 +355,7 @@ impl Render for ChromeView {
                 control.set_pressed(false, cx.background_executor().now(), cx.reduce_motion());
             }
         }
+        self.phases.settle(window);
         toolbar
             .children((!carded).then(|| {
                 div()

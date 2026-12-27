@@ -88,8 +88,17 @@ impl Element for StripElement {
         }
         window.set_cursor_style(CursorStyle::PointingHand, pointer);
         let palette = *palette;
-        let labels = self.labels.borrow();
         let frame = &self.frame;
+        let plate = self.labels.borrow_mut().plate.place(
+            frame.slots.get(frame.current).map(|slot| *slot as f32),
+            f32::MAX,
+            cx.background_executor().now(),
+            crate::motion::still(cx),
+        );
+        if plate.is_some_and(|plate| plate.moving) {
+            window.request_animation_frame();
+        }
+        let labels = self.labels.borrow();
         let (left, top) = (bounds.origin.x, bounds.origin.y);
         let width = px(frame.tab_width);
         let count = frame.labels.len();
@@ -107,12 +116,21 @@ impl Element for StripElement {
                 // Every tab is a pill; the current one wears the list's own highlight.
                 let tab = pill(point(x, top), width);
                 let radius = tab.size.height / 2.;
-                let plate = if current {
-                    palette.accent.opacity(crate::list::SELECT_WASH)
-                } else {
-                    palette.foreground.opacity(crate::list::TRACK)
-                };
-                window.paint_quad(fill(tab, plate.opacity(fade)).corner_radii(radius));
+                // The highlight slides over the others' plain ground, which gives way under it.
+                let covered = plate.map_or(0., |plate| {
+                    (1. - (plate.at - slot as f32).abs()).clamp(0., 1.) * plate.alpha
+                });
+                if covered < 1. {
+                    let ground = palette.foreground.opacity(crate::list::TRACK * (1. - covered));
+                    window.paint_quad(fill(tab, ground.opacity(fade)).corner_radii(radius));
+                }
+                if let Some(plate) = plate.filter(|_| current) {
+                    let at = left + px(PAD_X) + width * plate.at;
+                    let wash = palette
+                        .accent
+                        .opacity(crate::list::SELECT_WASH * plate.alpha * fade);
+                    window.paint_quad(fill(pill(point(at, top), width), wash).corner_radii(radius));
+                }
                 if frame.focus == Some(index) {
                     frame_box(window, tab, palette.foreground);
                 }

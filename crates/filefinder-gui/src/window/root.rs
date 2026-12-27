@@ -1,4 +1,5 @@
 //! The window root: the shell as one cached view, with each frame's pane probes, loading marks and hero captions painted over it.
+use super::fades;
 use crate::{feedback::spinner::Arm, palette::Theme, pane::states::Kind, state::Shell};
 use gpui::{
     deferred, div, point, prelude::*, relative, size, App, Bounds, ContentMask, Context, Element,
@@ -70,51 +71,64 @@ impl Render for Root {
             .output
             .view
             .clone()
-            .filter(|view| view.read(cx).model.card.is_some())
+            .filter(|view| {
+                let model = &view.read(cx).model;
+                model.card.is_some() || model.left.is_some()
+            })
             .map(|view| {
                 deferred(div().absolute().top_0().left_0().size_full().child(view))
                     .with_priority(usize::MAX)
             });
-        // The bulk rename card takes the same highest layer while it shows.
-        let bulk = self
-            .shell
-            .update(cx, |shell, cx| shell.bulk_rename_layer(window, cx))
-            .map(|layer| {
-                deferred(div().absolute().top_0().left_0().size_full().child(layer))
-                    .with_priority(usize::MAX)
-            });
-        // A plugin action's input card takes the same highest layer while it shows.
-        let plugin_input = self
-            .shell
-            .update(cx, |shell, cx| shell.plugin_input_layer(window, cx))
-            .map(|layer| {
-                deferred(div().absolute().top_0().left_0().size_full().child(layer))
-                    .with_priority(usize::MAX)
-            });
-        // The Properties card takes the same highest layer while it shows.
-        let properties = self
-            .shell
-            .update(cx, |shell, cx| shell.properties_layer(window, cx))
-            .map(|layer| {
-                deferred(div().absolute().top_0().left_0().size_full().child(layer))
-                    .with_priority(usize::MAX)
-            });
-        // The run card takes the same highest layer while it shows.
-        let run = self
-            .shell
-            .update(cx, |shell, cx| shell.run_card_layer(window, cx))
-            .map(|layer| {
-                deferred(div().absolute().top_0().left_0().size_full().child(layer))
-                    .with_priority(usize::MAX)
-            });
-        // The Open With card takes the same highest layer while it shows.
-        let open_with = self
-            .shell
-            .update(cx, |shell, cx| shell.open_with_layer(window, cx))
-            .map(|layer| {
-                deferred(div().absolute().top_0().left_0().size_full().child(layer))
-                    .with_priority(usize::MAX)
-            });
+        // The bulk rename, plugin input, Properties, run and Open With cards take the same highest layer while they show.
+        let on_top = |layer: gpui::AnyElement| {
+            deferred(div().absolute().top_0().left_0().size_full().child(layer))
+                .with_priority(usize::MAX)
+        };
+        let bulk = fades::card(
+            &self.shell,
+            |shell| &mut shell.rename.bulk,
+            |shell| &mut shell.fades.bulk,
+            Shell::bulk_rename_layer,
+            window,
+            cx,
+        )
+        .map(on_top);
+        let plugin_input = fades::card(
+            &self.shell,
+            |shell| &mut shell.plugins.input,
+            |shell| &mut shell.fades.plugin_input,
+            Shell::plugin_input_layer,
+            window,
+            cx,
+        )
+        .map(on_top);
+        let properties = fades::card(
+            &self.shell,
+            |shell| &mut shell.properties,
+            |shell| &mut shell.fades.properties,
+            Shell::properties_layer,
+            window,
+            cx,
+        )
+        .map(on_top);
+        let run = fades::card(
+            &self.shell,
+            |shell| &mut shell.run_card,
+            |shell| &mut shell.fades.run,
+            Shell::run_card_layer,
+            window,
+            cx,
+        )
+        .map(on_top);
+        let open_with = fades::card(
+            &self.shell,
+            |shell| &mut shell.open_with,
+            |shell| &mut shell.fades.open_with,
+            Shell::open_with_layer,
+            window,
+            cx,
+        )
+        .map(on_top);
         // The Permissions card takes the same highest layer while it shows.
         let permissions = self
             .shell
@@ -122,7 +136,7 @@ impl Render for Root {
             .permissions
             .view
             .clone()
-            .filter(|view| view.read(cx).opened)
+            .filter(|view| view.read(cx).drawn_now())
             .map(|view| {
                 view.update(cx, |view, cx| {
                     view.corner = self.shell.read(cx).corner;

@@ -34,7 +34,12 @@ impl Drop for Open {
 
 impl Shell {
     pub(crate) fn cancel_plugin_input(&mut self, cx: &mut Context<Self>) {
-        if self.plugins.input.take().is_some() {
+        if let Some(mut open) = self.plugins.input.take() {
+            // The action hears of it now, not when the card has faded.
+            if let Some(sender) = open.sender.take() {
+                let _ = sender.try_send(None);
+            }
+            self.fades.plugin_input.left = Some(open);
             self.rename.ime.close();
             cx.notify();
         }
@@ -74,6 +79,7 @@ impl Shell {
             if let Some(sender) = open.sender.take() {
                 let _ = sender.try_send(submit.then(|| open.value.clone()));
             }
+            self.fades.plugin_input.left = Some(open);
             self.rename.ime.close();
             window.focus(&self.focus, cx);
             cx.notify();
@@ -136,7 +142,7 @@ impl Shell {
             width: 440.,
             bleed: false,
             body: vec![shell::Block::Field(shell::Field {
-                input: (open.focus == 0).then(|| cx.entity()),
+                input: (open.focus == 0 && !self.fades.leaving).then(|| cx.entity()),
                 label: Some(open.descriptor.label.clone()),
                 value: open.value.clone(),
                 placeholder: open.descriptor.placeholder.clone(),

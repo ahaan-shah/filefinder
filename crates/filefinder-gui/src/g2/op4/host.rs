@@ -43,6 +43,7 @@ pub struct OutputView {
     pub(super) select_all: bool,
     /// The card and title boxes the last paint drew, for convertCardRect and convertTitleCentre.
     pub observed: super::observations::Observations,
+    fade: crate::reveal::Reveal,
 }
 
 impl EventEmitter<OutputEvent> for OutputView {}
@@ -51,6 +52,7 @@ impl OutputView {
     pub fn new(catalog: Arc<I18n>, palette: CardPalette, cx: &mut Context<Self>) -> Self {
         Self {
             model: Model::default(),
+            fade: Default::default(),
             editor: Default::default(),
             catalog,
             palette,
@@ -298,9 +300,19 @@ impl Render for OutputView {
             .size_full()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|view, key, window, cx| view.key(key, window, cx)));
+        let leaving = self.model.card.is_none();
+        let fade = crate::motion::sample(&mut self.fade, !leaving, window, cx);
+        if !leaving || !fade.visible {
+            self.model.left = None;
+        }
+        if leaving {
+            // The card stands in its own place only while it draws, so no key or press ever finds it.
+            self.model.card = self.model.left.take();
+        }
         if self.model.card.is_none() {
             return root;
         }
+        root = root.opacity(fade.opacity);
         root = root.child(
             div()
                 .absolute()
@@ -337,6 +349,10 @@ impl Render for OutputView {
             root = root.child(super::printer_menu::overlay(self, cx));
         } else {
             root = root.children(super::printer_menu::closing(self));
+        }
+        if leaving {
+            self.model.left = self.model.card.take();
+            root = root.child(div().absolute().size_full().occlude());
         }
         root.text_size(px(14.))
     }

@@ -183,6 +183,6 @@ pub(super) fn check(cx: &mut TestAppContext, corner: f32) {
     });
     painted(vcx);
     vcx.executor()
-        .advance_clock(std::time::Duration::from_millis(200));
+        .advance_clock(std::time::Duration::from_millis(filefinder::ui_logic_fb1::OPEN_MS));
     frames("operation-jobs-card", &shell, vcx, corner, &[]);
 }

@@ -89,7 +89,7 @@ fn the_entrance_and_caption_draw_on_frames_then_a_timer_waits_for_the_beat(
     );
 }
 
-/// v0.3.12's Timer fires every 2800 ms from the show; each phrase swaps on the first frame at or after its fade out (140 ms).
+/// v0.3.12's Timer fires every 2800 ms from the show; each phrase swaps on the first frame at or after its fade out (200 ms).
 #[gpui::test]
 fn beats_fire_every_2800_ms_on_the_gpui_clock_and_swap_after_the_fade_out(cx: &mut TestAppContext) {
     let handle = open(cx);
@@ -106,22 +106,22 @@ fn beats_fire_every_2800_ms_on_the_gpui_clock_and_swap_after_the_fade_out(cx: &m
         (1, 0),
         "first beat at 2800 ms, fade out running"
     );
-    run(cx, handle, 128);
+    run(cx, handle, 192);
     assert_eq!(
         phrase(cx),
         (1, 0),
-        "phrase holds until its 140 ms fade out ends"
+        "phrase holds until its 200 ms fade out ends"
     );
     run(cx, handle, FRAME);
-    assert_eq!(phrase(cx), (1, 1), "first swap on the frame at 2944 ms");
-    run(cx, handle, 2640);
+    assert_eq!(phrase(cx), (1, 1), "first swap on the frame at 3008 ms");
+    run(cx, handle, 2576);
     assert_eq!(phrase(cx), (1, 1), "second beat not before 5600 ms");
     run(cx, handle, FRAME);
     assert_eq!(phrase(cx), (2, 1), "second beat at 5600 ms");
-    run(cx, handle, 128);
-    assert_eq!(phrase(cx), (2, 1), "second phrase holds until 5744 ms");
+    run(cx, handle, 192);
+    assert_eq!(phrase(cx), (2, 1), "second phrase holds until 5800 ms");
     run(cx, handle, FRAME);
-    assert_eq!(phrase(cx), (2, 2), "second swap on the frame at 5744 ms");
+    assert_eq!(phrase(cx), (2, 2), "second swap on the frame at 5808 ms");
 }
 
 #[gpui::test]

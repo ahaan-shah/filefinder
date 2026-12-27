@@ -65,6 +65,8 @@ enum ErrorText {
 pub struct Model {
     pub selection: Option<Selection>,
     pub card: Option<Card>,
+    /// The card a close left, drawn while it fades out.
+    pub left: Option<Card>,
     pub focus: Option<Focus>,
     pub busy: bool,
     pub unavailable: bool,
@@ -136,7 +138,7 @@ impl Model {
         if self.busy {
             return false;
         }
-        self.card = None;
+        self.left = self.card.take();
         self.focus = None;
         self.effects.push(Effect::RestoreFocus);
         true

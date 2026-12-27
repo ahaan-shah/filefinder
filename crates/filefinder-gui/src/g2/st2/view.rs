@@ -1,6 +1,6 @@
 //! The Plugins pane as GPUI draws it: Settings rows at the boards' metrics, the Add and Remove cards, keys and clicks.
 use super::mark::{metrics as m, value as row_value, Mark};
-use super::page::{Card, Key, PluginsPage};
+use super::page::{Key, PluginsPage};
 use super::seam::{Effect, PluginsWire, Tokens};
 use crate::g2::st1::input::{Editor, Host};
 use filefinder::i18n::I18n;
@@ -30,6 +30,8 @@ pub struct PluginsPane {
     pub probe: crate::g2::st1::probe::Probe,
     /// How far the rows are scrolled up under the pane.
     pub scroll: f32,
+    /// Every switch and hover on its way from one state to the next.
+    phases: crate::motion::Phases,
 }
 
 impl EventEmitter<Effect> for PluginsPane {}
@@ -59,6 +61,7 @@ impl PluginsPane {
             focus,
             probe: Default::default(),
             scroll: 0.,
+            phases: Default::default(),
         }
     }
 
@@ -124,27 +127,24 @@ impl PluginsPane {
     fn checkbox(&self, on: bool, index: usize, cx: &mut Context<Self>) -> Stateful<Div> {
         let t = &self.tokens;
         // The same pill switch Settings draws: accent track and knob right when on.
-        let height = m::BOX + 2.;
-        let width = height * 1.8;
-        let knob = height - 6.;
-        let _ = self.radius;
-        div()
-            .id(("st2-box", index))
-            .w(px(width))
-            .h(px(height))
-            .flex_none()
-            .relative()
-            .rounded(px(height / 2.))
-            .bg(if on { t.accent } else { t.muted_frame.opacity(0.45) })
-            .child(
-                div()
-                    .absolute()
-                    .top(px(3.))
-                    .left(px(if on { width - knob - 3. } else { 3. }))
-                    .size(px(knob))
-                    .rounded(px(knob / 2.))
-                    .bg(if on { t.surface } else { t.fg.opacity(0.85) }),
-            )
+        let key = format!(
+            "switch:{}:{}",
+            self.page.open_title().unwrap_or_default(),
+            self.page.rows()[index].id()
+        );
+        let share = self
+            .phases
+            .at(&key, if on { 1. } else { 0. }, crate::glide::PILL_MS, cx);
+        crate::motion::switch(
+            m::BOX + 2.,
+            share,
+            [
+                (t.muted_frame.opacity(0.45), t.fg.opacity(0.85)),
+                (t.accent.opacity(0.55), t.surface),
+                (t.accent, t.surface),
+            ],
+        )
+        .id(("st2-box", index))
             .on_click(cx.listener(move |pane, _, _, cx| {
                 cx.stop_propagation();
                 pane.page.toggle(index, pane.wire.as_ref());
@@ -176,7 +176,6 @@ impl PluginsPane {
         switch: Option<bool>,
         action: Option<&str>,
         index: usize,
-        cursor: bool,
         cx: &mut Context<Self>,
     ) -> AnyRow {
         let (t, first) = (&self.tokens, index == 0);
@@ -242,25 +241,21 @@ impl PluginsPane {
                     .child(SharedString::from(action.to_string())),
             );
         }
-        self.interactive(row, index, cursor, live, cx)
+        self.interactive(row, index, live, cx)
     }
 
-    // One highlight for the pointer and the keys: the row under the pointer takes the cursor; a click acts as Enter.
+    // The row under the pointer takes the cursor and a click acts as Enter; no row wears a highlight in Settings.
     fn interactive(
         &self,
         row: Stateful<Div>,
         index: usize,
-        cursor: bool,
         live: bool,
         cx: &mut Context<Self>,
     ) -> AnyRow {
         if !live {
             return row;
         }
-        let plate = self.tokens.plate();
-        row.rounded(px(m::PLATE_RADIUS))
-            .cursor_pointer()
-            .when(cursor, |row| row.bg(plate))
+        row.cursor_pointer()
             .on_mouse_move(cx.listener(move |pane, _: &gpui::MouseMoveEvent, _, cx| {
                 if pane.page.pointer(index) {
                     cx.notify();
@@ -296,14 +291,18 @@ impl PluginsPane {
         index: usize,
         label: &str,
         glyph: &str,
-        cursor: bool,
         cx: &mut Context<Self>,
     ) -> AnyRow {
         let t = &self.tokens;
         let mirrored =
             crate::locale_geometry::Direction::from_locale(self.page.catalog().locale()).is_rtl();
         let glyph = if mirrored { "chevron-right" } else { glyph };
-        let (ground, plate) = (t.hover(), t.plate());
+        let key = format!("back:{index}");
+        let ground = crate::motion::mix(
+            t.hover(),
+            t.fg.opacity(0.16),
+            self.phases.hover(&key, cx),
+        );
         let button = div()
             .id(("st2-back", index))
             .h(px(m::BACK))
@@ -313,8 +312,13 @@ impl PluginsPane {
             .pl(px(8.))
             .pr(px(14.))
             .rounded(px(m::BACK / 2.))
-            .bg(if cursor { plate } else { ground })
+            .bg(ground)
             .cursor_pointer()
+            .on_hover(cx.listener(move |pane, over: &bool, _, cx| {
+                if pane.phases.point(&key, *over) {
+                    cx.notify();
+                }
+            }))
             .text_size(px(m::BODY))
             .text_color(t.fg)
             .children(Mark::named(glyph, 16., t.fg))
@@ -418,7 +422,7 @@ impl PluginsPane {
         )
     }
 
-    fn row(&self, index: usize, row: &Row, cursor: bool, cx: &mut Context<Self>) -> AnyRow {
+    fn row(&self, index: usize, row: &Row, cx: &mut Context<Self>) -> AnyRow {
         let t = self.tokens;
         let note = |text: &str, pad: &[f32]| {
             let mut d = div()
@@ -438,7 +442,7 @@ impl PluginsPane {
                 switch,
                 action,
                 ..
-            } => self.heading(label, *switch, action.as_deref(), index, cursor, cx),
+            } => self.heading(label, *switch, action.as_deref(), index, cx),
             Row::Rule => div()
                 .id(("st2-row", index))
                 .mt(px(m::RULE_ABOVE))
@@ -460,7 +464,7 @@ impl PluginsPane {
                     .children(failure.as_deref().map(|word| row_value(word, t.error)))
                     .child(self.checkbox(*on, index, cx))
                     .children(self.chevron());
-                self.interactive(line, index, cursor, true, cx)
+                self.interactive(line, index, true, cx)
             }
             Row::Check {
                 label,
@@ -474,7 +478,7 @@ impl PluginsPane {
                     .child(self.slot(glyph, m::ROW_GLYPH, ""))
                     .child(Self::label(label, t.fg))
                     .child(self.checkbox(*on, index, cx));
-                self.interactive(line, index, cursor, *available, cx)
+                self.interactive(line, index, *available, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
             Row::Choice {
@@ -491,7 +495,7 @@ impl PluginsPane {
                     .child(self.slot(glyph, m::ROW_GLYPH, ""))
                     .child(Self::label(label, t.fg))
                     .child(self.chips(index, values, labels, selected, cx));
-                self.interactive(line, index, cursor, *available, cx)
+                self.interactive(line, index, *available, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
             Row::Number {
@@ -514,7 +518,7 @@ impl PluginsPane {
                     .child(self.slot("", m::ROW_GLYPH, ""))
                     .child(Self::label(label, t.fg))
                     .child(row_value(&shown, t.fg));
-                self.interactive(line, index, cursor, *available, cx)
+                self.interactive(line, index, *available, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
             Row::Field {
@@ -534,7 +538,7 @@ impl PluginsPane {
                     .child(self.slot("", m::ROW_GLYPH, ""))
                     .child(Self::label(label, t.fg))
                     .child(row_value(shown, ink));
-                self.interactive(line, index, cursor, *available, cx)
+                self.interactive(line, index, *available, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
             Row::Fact { text, value } if value.is_empty() => self.access(index, text),
@@ -549,7 +553,7 @@ impl PluginsPane {
                         .text_ellipsis_middle(),
                 ),
             Row::Action { id, label, glyph, .. } if id == BACK_ID => {
-                self.back_button(index, label, glyph, cursor, cx)
+                self.back_button(index, label, glyph, cx)
             }
             Row::Action {
                 id,
@@ -565,7 +569,7 @@ impl PluginsPane {
                     .child(Self::label(label, t.fg))
                     .when(!value.is_empty(), |line| line.child(row_value(value, ink)))
                     .when(*chevron, |line| line.children(self.chevron()));
-                self.interactive(line, index, cursor, true, cx)
+                self.interactive(line, index, true, cx)
             }
             Row::Favourite {
                 label,
@@ -581,7 +585,7 @@ impl PluginsPane {
                     .when(!error.is_empty(), |line| {
                         line.child(row_value(error, t.error))
                     });
-                self.interactive(line, index, cursor, true, cx)
+                self.interactive(line, index, true, cx)
                     .when(!available, |row| row.opacity(m::DISABLED))
             }
         }
@@ -594,17 +598,13 @@ impl Render for PluginsPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_editor();
         self.laid_out(window, cx);
-        let cursor = if self.focus.is_focused(window) || *self.page.card() != Card::None {
-            self.page.cursor()
-        } else {
-            None
-        };
         let rows: Vec<Row> = self.page.rows().to_vec();
         let drawn: Vec<AnyRow> = rows
             .iter()
             .enumerate()
-            .map(|(index, row)| self.row(index, row, cursor == Some(index), cx))
+            .map(|(index, row)| self.row(index, row, cx))
             .collect();
+        self.phases.settle(window);
         let rows = self.probe.attach(
             div()
                 .absolute()

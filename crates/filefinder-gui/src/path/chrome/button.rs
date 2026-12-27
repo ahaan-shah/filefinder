@@ -28,6 +28,15 @@ impl ChromeView {
             (frame.controls[index].hovered, frame.controls[index].pressed)
         };
         let live = enabled && hoverable;
+        let wash = match (enabled, hovered, pressed) {
+            (true, _, true) => 0.16,
+            (true, true, _) => 0.08,
+            _ => 0.,
+        };
+        let wash = self
+            .phases
+            .at(&index.to_string(), wash, crate::glide::GLOW_MS, cx)
+            .clamp(0., 1.);
         div()
             .id(("chrome-button", index))
             .w(px(sizes.slot))
@@ -45,6 +54,7 @@ impl ChromeView {
                 control.pointer_over = *hovered;
                 control.hovered = control.pointer_over && view.inputs.live;
                 let down = control.pointer_down && control.hovered && control.enabled;
+                cx.notify();
                 if control.pressed != down {
                     control.set_pressed(down, cx.background_executor().now(), cx.reduce_motion());
                     cx.notify();
@@ -117,7 +127,7 @@ impl ChromeView {
                 }),
             )
             // Spotsie's round icon buttons: a soft disc behind the mark on hover, firmer while pressed.
-            .when(enabled && (hovered || pressed), |button| {
+            .when(wash > 0., |button| {
                 let disc = (sizes.ring + 6.).min(sizes.band);
                 button.child(
                     div()
@@ -126,7 +136,7 @@ impl ChromeView {
                         .top(px(((sizes.inner() - disc) / 2.).round()))
                         .size(px(disc))
                         .rounded(px(disc / 2.))
-                        .bg(foreground.opacity(if pressed { 0.16 } else { 0.08 })),
+                        .bg(foreground.opacity(wash)),
                 )
             })
             .child(

@@ -1,4 +1,4 @@
-//! The picker keeps a closed filter menu drawn for its 140 ms fade, drops it once the fade ends, and a reopen inside the fade keeps the same menu.
+//! The picker keeps a closed filter menu drawn for its 200 ms fade, drops it once the fade ends, and a reopen inside the fade keeps the same menu.
 use super::{
     pointer_tests::seed,
     tests::fixture::{fixture, Fixture},
@@ -74,7 +74,7 @@ fn closed_filter_menu_fades_out_then_is_dropped_and_a_reopen_keeps_it(cx: &mut T
     );
     press_trigger(&mut f);
     frames(&mut f);
-    f.cx.executor().advance_clock(Duration::from_millis(140));
+    f.cx.executor().advance_clock(Duration::from_millis(200));
     frames(&mut f);
     assert!(
         f.read(|picker| picker.chrome.menu_closing.is_none()),

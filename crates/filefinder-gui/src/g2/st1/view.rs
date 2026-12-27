@@ -29,7 +29,19 @@ pub struct SettingsView {
     pub typeface: Typeface,
     pub probe: super::probe::Probe,
     pub plugins: Option<gpui::Entity<crate::g2::st2::view::PluginsPane>>,
+    /// Every switch, pill, hover and page of the card on its way from one state to the next.
+    pub(super) phases: crate::motion::Phases,
+    /// The highlight on the section list, gliding to the section that shows.
+    section_light: std::cell::RefCell<crate::glide::Light>,
+    /// The page the pane drew last; a new one fades in.
+    page: String,
+    /// How far the card still has to rise while Settings opens.
+    pub(crate) rise: f32,
 }
+
+/// A page of the pane fades in over this long, rising this far.
+const PAGE_MS: f32 = 340.;
+const PAGE_RISE: f32 = 8.;
 
 impl EventEmitter<Request> for SettingsView {}
 
@@ -42,6 +54,10 @@ impl SettingsView {
             probe: super::probe::Probe::default(),
             focus: cx.focus_handle(),
             typeface: Typeface::omarchy_default(),
+            phases: Default::default(),
+            section_light: Default::default(),
+            page: String::new(),
+            rise: 0.,
         }
     }
 
@@ -76,9 +92,63 @@ impl SettingsView {
         cx.notify();
     }
 
+    /// A control whose hover wash fades in and out, `key` naming it among the card's own.
+    pub(super) fn soft_hover(
+        &self,
+        control: Stateful<Div>,
+        key: String,
+        ink: gpui::Hsla,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let wash = self.phases.hover(&key, cx);
+        control
+            .when(wash > 0., |control| control.bg(ink.opacity(wash)))
+            .on_hover(cx.listener(move |view, over: &bool, _, cx| {
+                if view.phases.point(&key, *over) {
+                    cx.notify();
+                }
+            }))
+    }
+
+    /// Whether a section is the one that shows; Columns is View's own page and Fonts is Display's.
+    fn section_shows(&self, id: &str) -> bool {
+        !self.panel.searching()
+            && (id == self.panel.section
+                || (self.panel.section == "columns" && id == "view")
+                || (self.panel.section == "fonts" && id == "display"))
+    }
+
+    /// The section list's one plate, wherever its glide has it.
+    fn section_plate(&self, ink: &Ink, cx: &mut Context<Self>) -> Option<Div> {
+        let row = self.panel.scale.rail_row;
+        let shown = SECTIONS
+            .iter()
+            .position(|section| self.section_shows(section.id));
+        let lit = self.section_light.borrow_mut().place(
+            shown.map(|at| at as f32),
+            f32::MAX,
+            cx.background_executor().now(),
+            crate::motion::still(cx),
+        )?;
+        if lit.moving {
+            self.phases.stir();
+        }
+        let keys = shown.is_some() && self.panel.side == Side::Rail;
+        Some(
+            div()
+                .absolute()
+                .left_0()
+                .right_0()
+                .top(px(lit.at * (row + 2. * g::RAIL_ROW_GAP) + g::RAIL_ROW_GAP))
+                .h(px(row))
+                .rounded_full()
+                .bg(ink.wash18.opacity(lit.alpha))
+                .when(keys, |plate| plate.border_1().border_color(ink.accent_frame)),
+        )
+    }
+
     fn rail(&self, ink: &Ink, cx: &mut Context<Self>) -> Div {
         let s = self.panel.scale;
-        let searching = self.panel.searching();
         let mut rail = self
             .probe
             .attach(div(), "rail")
@@ -123,15 +193,12 @@ impl SettingsView {
                 .into_any_element()
         };
         rail = rail.child(div().pb(px(s.of(g::RAIL_GAP))).child(field));
-        rail.children(SECTIONS.iter().map(|section| {
+        let rows = SECTIONS.iter().map(|section| {
             // While a query stands no section is current; Columns is View's own page.
-            let current = !searching
-                && (section.id == self.panel.section
-                    || (self.panel.section == "columns" && section.id == "view")
-                    || (self.panel.section == "fonts" && section.id == "display"));
-            let keys = current && self.panel.side == Side::Rail;
+            let current = self.section_shows(section.id);
             let id = section.id;
-            self.probe
+            let row = self
+                .probe
                 .attach(div(), format!("rail:{id}"))
                 .id(SharedString::from(format!("settings-rail-{id}")))
                 .relative()
@@ -144,9 +211,7 @@ impl SettingsView {
                 // Magpie's sidebar: an inset, rounded plate, accent-tinted on the current section.
                 .my(px(g::RAIL_ROW_GAP))
                 .rounded_full()
-                .when(!current, |row| row.hover(|row| row.bg(ink.hover)))
-                .when(current, |row| row.bg(ink.wash18).font_weight(gpui::FontWeight::MEDIUM))
-                .when(keys, |row| row.bg(ink.wash18).border_1().border_color(ink.accent_frame))
+                .when(current, |row| row.font_weight(gpui::FontWeight::MEDIUM))
                 .child(mark(
                     section.glyph,
                     s.of(g::RAIL_MARK),
@@ -166,8 +231,19 @@ impl SettingsView {
                 .on_click(cx.listener(move |view, _, _, cx| {
                     view.panel.choose(id);
                     view.flush(cx);
-                }))
-        }))
+                }));
+            let wash = if current { ink.hover.opacity(0.) } else { ink.hover };
+            self.soft_hover(row, format!("section:{id}"), wash, cx)
+        });
+        let rows: Vec<_> = rows.collect();
+        rail.child(
+            div()
+                .relative()
+                .flex()
+                .flex_col()
+                .children(self.section_plate(ink, cx))
+                .children(rows),
+        )
     }
 
     /// The pane's lines: the section's rows, or while a query stands each result group's heading and hits.
@@ -289,7 +365,28 @@ impl SettingsView {
             .collect()
     }
 
+    /// How far the pane's page has faded in: a section, a plugin's own page or the search's results.
+    fn page_shown(&mut self, cx: &mut Context<Self>) -> f32 {
+        let page = if self.panel.searching() {
+            "search".to_owned()
+        } else {
+            let plugin = self
+                .plugins
+                .as_ref()
+                .filter(|_| self.panel.section == "plugins")
+                .and_then(|plugin| plugin.read(cx).page().open_title())
+                .unwrap_or_default();
+            format!("{}/{plugin}", self.panel.section)
+        };
+        if page != self.page {
+            self.page = page;
+            self.phases.start("page", 0., cx);
+        }
+        self.phases.at("page", 1., PAGE_MS, cx).clamp(0., 1.)
+    }
+
     fn pane(&mut self, ink: &Ink, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
+        let shown = self.page_shown(cx);
         if self.panel.section == "plugins" && !self.panel.searching() {
             if let Some(view) = &self.plugins {
                 return div()
@@ -315,7 +412,14 @@ impl SettingsView {
                             .border_1()
                             .border_color(ink.card_frame)
                             .rounded(px(self.panel.scale.of(g::CARD_RADIUS)))
-                            .child(view.clone()),
+                            .child(
+                                div()
+                                    .relative()
+                                    .top(px((1. - shown) * PAGE_RISE))
+                                    .size_full()
+                                    .opacity(shown)
+                                    .child(view.clone()),
+                            ),
                     );
             }
         }
@@ -381,7 +485,8 @@ impl SettingsView {
                             .absolute()
                             .left_0()
                             .right_0()
-                            .top(px(-scroll))
+                            .top(px((1. - shown) * PAGE_RISE - scroll))
+                            .opacity(shown)
                             .flex()
                             .flex_col()
                             .children(body),
@@ -434,7 +539,7 @@ impl Render for SettingsView {
         let corner = self.panel.facts.corner;
         let left = ((f32::from(viewport.width) - card_w) / 2.).round();
         let top = ((f32::from(viewport.height) - card_h) / 2.).round();
-        marks::ground(
+        let ground = marks::ground(
             div()
                 .on_children_prepainted(self.probe.first_child("card"))
                 .id("settings-ground"),
@@ -469,7 +574,7 @@ impl Render for SettingsView {
                 .id("settings-card")
                 .absolute()
                 .left(px(left))
-                .top(px(top))
+                .top(px(top + self.rise))
                 .w(px(card_w))
                 .h(px(card_h))
                 .flex()
@@ -497,6 +602,8 @@ impl Render for SettingsView {
                 ),
         ))
         .child(self.probe.attach(div().absolute().inset_0(), "ground"))
-        .children(self.plugin_card(cx))
+        .children(self.plugin_card(cx));
+        self.phases.settle(window);
+        ground
     }
 }

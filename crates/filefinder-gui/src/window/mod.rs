@@ -48,6 +48,7 @@ pub(crate) mod recent;
 pub(crate) mod rename;
 mod render;
 pub(crate) mod retry;
+pub(crate) mod fades;
 pub mod root;
 pub(crate) mod run_card;
 pub(crate) mod search;

@@ -141,7 +141,7 @@ fn out_cubic(t: f32) -> f32 {
 fn ey154_tag_rows_paint_distinct_shared_swatches_after_theme_changes(cx: &mut TestAppContext) {
     let (handle, menu) = host(cx);
     open_tags(cx, handle, &menu);
-    // The swatches are judged once the 180 ms open fade has settled.
+    // The swatches are judged once the 160 ms open fade has settled.
     draw(cx, handle);
     cx.executor().advance_clock(Duration::from_millis(200));
     let mut first_inks = Vec::new();
@@ -213,7 +213,7 @@ fn ey154_tag_squares_draw_once_through_the_open_fade(cx: &mut TestAppContext) {
         menu.borrow().opened(),
         "the menu owns the keys from its first frame"
     );
-    cx.executor().advance_clock(Duration::from_millis(45));
+    cx.executor().advance_clock(Duration::from_millis(80));
     let during = squares(cx, handle);
     assert_eq!(during.len(), 7, "one square per tag during the fade");
     for quad in &during {
@@ -223,14 +223,14 @@ fn ey154_tag_squares_draw_once_through_the_open_fade(cx: &mut TestAppContext) {
             alpha(quad)
         );
     }
-    cx.executor().advance_clock(Duration::from_millis(155));
+    cx.executor().advance_clock(Duration::from_millis(120));
     let after = squares(cx, handle);
     assert_eq!(after.len(), 7, "one square per tag after the fade");
     assert!(after.iter().all(|quad| alpha(quad) == 1.));
 }
 
 #[gpui::test]
-fn menu_close_fades_for_140ms_and_a_reopen_continues_from_there(cx: &mut TestAppContext) {
+fn menu_close_fades_for_200ms_and_a_reopen_continues_from_there(cx: &mut TestAppContext) {
     let (handle, menu) = host(cx);
     open_tags(cx, handle, &menu);
     draw(cx, handle);
@@ -239,7 +239,7 @@ fn menu_close_fades_for_140ms_and_a_reopen_continues_from_there(cx: &mut TestApp
     menu.borrow_mut().close();
     assert!(!menu.borrow().opened() && menu.borrow().visible());
     assert_eq!(card_alpha(cx, handle), Some(1.));
-    cx.executor().advance_clock(Duration::from_millis(70));
+    cx.executor().advance_clock(Duration::from_millis(100));
     let stood = 1. - out_cubic(0.5);
     let closing = card_alpha(cx, handle).unwrap();
     assert!((closing - stood).abs() < 1e-3, "{closing}");
@@ -249,7 +249,7 @@ fn menu_close_fades_for_140ms_and_a_reopen_continues_from_there(cx: &mut TestApp
         (reopened - stood).abs() < 1e-3,
         "a reopen starts where the close stood: {reopened}"
     );
-    cx.executor().advance_clock(Duration::from_millis(45));
+    cx.executor().advance_clock(Duration::from_millis(80));
     let rising = card_alpha(cx, handle).unwrap();
     assert!(
         (rising - (stood + (1. - stood) * out_cubic(0.5))).abs() < 1e-3,
@@ -257,11 +257,11 @@ fn menu_close_fades_for_140ms_and_a_reopen_continues_from_there(cx: &mut TestApp
     );
     menu.borrow_mut().close();
     card_alpha(cx, handle);
-    cx.executor().advance_clock(Duration::from_millis(140));
+    cx.executor().advance_clock(Duration::from_millis(200));
     assert_eq!(
         card_alpha(cx, handle),
         None,
-        "a closed card is gone after 140 ms"
+        "a closed card is gone after 200 ms"
     );
     assert!(!menu.borrow().visible());
 }

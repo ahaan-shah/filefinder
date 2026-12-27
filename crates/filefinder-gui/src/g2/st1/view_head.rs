@@ -51,8 +51,8 @@ impl SettingsView {
                     ),
                 ),
             )
-            .child(
-                div()
+            .child({
+                let close = div()
                     .id("settings-close")
                     .size(px(s.of(30.)))
                     .flex()
@@ -60,13 +60,13 @@ impl SettingsView {
                     .justify_center()
                     .rounded_full()
                     .cursor_pointer()
-                    .hover(|close| close.bg(ink.hover))
                     .child(mark("x", s.of(15.), ink.muted))
                     .on_click(cx.listener(|view, _, _, cx| {
                         view.panel.requests.push(Request::Close);
                         view.flush(cx);
-                    })),
-            )
+                    }));
+                self.soft_hover(close, "close".into(), ink.hover, cx)
+            })
     }
 
     /// A heading's letter spacing: the boards' 0.14em, or none in a caseless language, whose tracking would cut its script apart.

@@ -236,18 +236,30 @@ impl Element for MenuElement {
             (inner.size.width - px(scale.pad_x + scale.mark + scale.gap + scale.pad_x)).max(px(0.));
         window.with_content_mask(Some(ContentMask { bounds: inner }), |window| {
             let (first, last) = popup.visible(scroll, view.jump.entries.len());
+            let banded = (0..view.jump.entries.len()).find(|index| {
+                layers(&view.jump.entries[*index], view.jump.cursor == Some(*index)).band
+            });
+            let lit = view.light.borrow_mut().place(
+                banded.map(|index| scale.row_top(index, 0.)),
+                f32::MAX,
+                cx.background_executor().now(),
+                crate::motion::still(cx),
+            );
+            if let Some(lit) = lit {
+                if lit.moving {
+                    window.request_animation_frame();
+                }
+                window.paint_quad(fill(
+                    Bounds::new(
+                        point(inner.origin.x, inner.origin.y + px(lit.at - scroll)),
+                        size(inner.size.width, px(scale.row)),
+                    ),
+                    ink.hover().opacity(lit.alpha),
+                ));
+            }
             for index in first..last {
                 let top = scale.row_top(index, scroll);
                 let layers = layers(&view.jump.entries[index], view.jump.cursor == Some(index));
-                if layers.band {
-                    window.paint_quad(fill(
-                        Bounds::new(
-                            point(inner.origin.x, inner.origin.y + px(top)),
-                            size(inner.size.width, px(scale.row)),
-                        ),
-                        ink.hover(),
-                    ));
-                }
                 let (key, data) = Mark::for_row("folder", S_IFDIR).svg();
                 let _ = window.paint_svg(
                     mark_box(&scale, inner.origin, top),

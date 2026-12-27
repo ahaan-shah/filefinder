@@ -36,6 +36,9 @@ pub struct Overlay {
     pub(super) progress: super::progress::Presentation,
     epoch: Clock,
     beat: Option<(u64, Task<()>)>,
+    /// The dialog's fade, and the dialog as it last stood for the way out.
+    fade: crate::reveal::Reveal,
+    left: Option<super::model::Dialog>,
 }
 
 impl Overlay {
@@ -49,6 +52,8 @@ impl Overlay {
             palette,
             catalog,
             cards_below: 0,
+            fade: Default::default(),
+            left: None,
             pointer: Pointer::default(),
             pressed_review: None,
             pinned: None,
@@ -314,8 +319,16 @@ impl Render for Overlay {
         );
         let wire = self.wire(cx);
         let pinned = self.pinned.or(cx.reduce_motion().then_some(0.));
+        let open = self.progress.dialog.shown().clone();
+        let fade = crate::motion::sample(&mut self.fade, open.is_some(), window, cx);
+        let leaving = open.is_none();
+        if !leaving {
+            self.left = open;
+        } else if !fade.visible {
+            self.left = None;
+        }
         let scene = Scene {
-            copy_field: Some(cx.entity()),
+            copy_field: (!leaving).then(|| cx.entity()),
             frame: Some(&self.frame),
             typeface: &typeface,
             palette: &self.palette,
@@ -348,7 +361,7 @@ impl Render for Overlay {
             );
         }
         if let Some(card) = view::dialog_snapshot(
-            self.progress.dialog.shown().as_ref(),
+            self.left.as_ref(),
             self.model.emptying.running,
             &scene,
             window_size,
@@ -367,7 +380,7 @@ impl Render for Overlay {
                     cx.listener(|this, _, _, cx| this.dismiss(cx)),
                 )
                 .on_scroll_wheel(|_, _, cx| cx.stop_propagation());
-            root = root.child(scrim);
+            root = root.child(crate::motion::veil(scrim, fade, leaving));
         }
         #[cfg(test)]
         let root = root.children(crate::theme_gate::frame::card_probe(self.palette, cx));

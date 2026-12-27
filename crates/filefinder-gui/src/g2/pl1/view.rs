@@ -34,9 +34,17 @@ pub struct UnlockView {
     _readers: Vec<Task<()>>,
     _timer: Option<Task<()>>,
     _corner: gpui::Subscription,
+    fade: crate::reveal::Reveal,
 }
 
 impl EventEmitter<HostEvent> for UnlockView {}
+
+impl UnlockView {
+    /// The card is open, or still fading out.
+    pub(crate) fn drawn_now(&self) -> bool {
+        self.host.opened() || self.fade.visible()
+    }
+}
 
 #[path = "view_reading.rs"]
 mod reading;
@@ -60,6 +68,7 @@ impl UnlockView {
             _readers: Vec::new(),
             _timer: None,
             _corner: cx.observe_global::<crate::compositor::Corner>(|_, cx| cx.notify()),
+            fade: Default::default(),
         }
     }
 
@@ -308,7 +317,9 @@ impl Render for UnlockView {
             .size_full()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key));
-        let Some(state) = self.host.card.as_ref().filter(|c| c.opened) else {
+        let leaving = !self.host.opened();
+        let fade = crate::motion::sample(&mut self.fade, !leaving, window, cx);
+        let Some(state) = self.host.card.as_ref().filter(|_| fade.visible) else {
             self.probes.clear();
             return root;
         };
@@ -324,7 +335,7 @@ impl Render for UnlockView {
             &Palette::inherited(&window.text_style(), theme),
             ink.radius,
         ));
-        let input = (state.phase != super::unlock::Phase::Unlocking)
+        let input = (!leaving && state.phase != super::unlock::Phase::Unlocking)
             .then(|| (cx.entity(), crate::list::Typeface::for_window(window, cx)));
         let cancel = cx.listener(|view: &mut Self, _, _, cx| view.close(cx));
         let unlock = cx.listener(|view: &mut Self, _, _, cx| view.submit(cx));
@@ -334,6 +345,7 @@ impl Render for UnlockView {
         };
         // The board's scrim: the window under the card at half the ground, its pointer held by the card.
         root.occlude()
+            .opacity(fade.opacity)
             .bg(ink.ground.opacity(filefinder::ui_logic_op1::card::scrim_alpha(0)))
             .flex()
             .items_center()
@@ -350,5 +362,8 @@ impl Render for UnlockView {
                     probes: &self.probes,
                 }),
             ))
+            .when(leaving, |root| {
+                root.child(div().absolute().size_full().occlude())
+            })
     }
 }

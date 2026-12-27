@@ -43,7 +43,7 @@ fn pb_network_2_quick_look_rises_and_keeps_its_close_frame(cx: &mut TestAppConte
     };
     let first = top(cx);
     cx.executor()
-        .advance_clock(std::time::Duration::from_millis(180));
+        .advance_clock(std::time::Duration::from_millis(240));
     super::preview_tests::draw(cx);
     let rest = top(cx);
     assert!((first - rest - 10.).abs() < 0.01);
@@ -69,7 +69,7 @@ fn pb_network_2_quick_look_rises_and_keeps_its_close_frame(cx: &mut TestAppConte
         "a closing card accepts no control action"
     );
     cx.executor()
-        .advance_clock(std::time::Duration::from_millis(140));
+        .advance_clock(std::time::Duration::from_millis(200));
     cx.run_until_parked();
     assert!(
         shell.read_with(cx, |shell, cx| shell

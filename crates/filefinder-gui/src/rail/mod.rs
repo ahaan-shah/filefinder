@@ -7,8 +7,8 @@ use geometry::{Placement, Point};
 use std::time::{Duration, Instant};
 
 // ui/js/Motion.js: OutCubic, 180 ms to reveal, 140 ms to hide, a 120 ms rest at the edge.
-pub const OPEN_MS: u64 = 180;
-pub const CLOSE_MS: u64 = 140;
+pub const OPEN_MS: u64 = 240;
+pub const CLOSE_MS: u64 = 200;
 pub const DWELL_MS: u64 = 120;
 // ui/PaneRail.qml settleMs: crossing the edge on the way elsewhere never flashes the rail.
 pub const SETTLE_MS: u64 = 220;

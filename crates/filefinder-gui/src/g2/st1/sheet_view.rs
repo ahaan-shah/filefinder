@@ -47,6 +47,8 @@ pub struct SheetView {
     pub corner: f32,
     /// The scrolled body and its content as the latest frame laid them out.
     pub probe: Probe,
+    /// How far the card still has to rise while the sheet opens.
+    pub(crate) rise: f32,
     // A keyboard group switch while the sheet is open relabels its keys at once.
     _layout: gpui::Subscription,
 }
@@ -60,6 +62,7 @@ impl SheetView {
             _layout: keycaps::follow(cx, |view: &mut Self, caps| view.sheet.set_keycaps(caps)),
             sheet,
             editor: Editor::default(),
+            rise: 0.,
             focus: cx.focus_handle(),
             typeface: Typeface::omarchy_default(),
             corner: super::seams::COMPOSITOR_CORNER_DEFAULT,
@@ -289,7 +292,7 @@ impl Render for SheetView {
             .debug_selector(|| "sheet-card".into())
             .absolute()
             .left(px(left))
-            .top(px(top))
+            .top(px(top + self.rise))
             .w(px(card_w))
             .h(px(card_h))
             .p(px(PAD))

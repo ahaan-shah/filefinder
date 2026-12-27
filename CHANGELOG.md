@@ -4,6 +4,18 @@ All notable changes to filefinder are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-27
+
+### Changed
+- Settings, the key sheet, menus and every popup card fade in and fade out again,
+  their backdrop with them, instead of appearing at once.
+- Highlights glide between rows with a soft start and stop, and fade in and out
+  where they appear and leave: files, sidebar, menus, tabs, address suggestions
+  and the Settings section list.
+- Switches slide, choice pills and hovers fade, and each Settings page eases in.
+- Settings rows no longer light up under the pointer; only the section list shows
+  where you are.
+
 ## [0.4.1] - 2026-12-27
 
 ### Changed

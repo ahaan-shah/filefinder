@@ -19,7 +19,7 @@ pub(super) fn check(cx: &mut TestAppContext, corner: f32) {
     cx.update(|window, cx| card.update(cx, |card, cx| card.open(window, cx)));
     super::painted(cx);
     cx.executor()
-        .advance_clock(std::time::Duration::from_millis(200));
+        .advance_clock(std::time::Duration::from_millis(filefinder::ui_logic_fb1::OPEN_MS));
     frames(
         "network-card-protocols-fields-buttons",
         &shell,

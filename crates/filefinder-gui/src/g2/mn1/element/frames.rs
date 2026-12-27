@@ -83,7 +83,33 @@ fn paint(
         Part::Flyout => (menu.flyout.as_ref().map(|flyout| &flyout.card), None),
         Part::Retired => (menu.faded.as_ref().map(|faded| &faded.flyout.card), None),
     };
-    if let Some(card) = card {
-        paint_card(card, lit, radius, ink, origin, window, cx);
+    let Some(card) = card else { return };
+    let row = card.cursor.or(lit);
+    let still = crate::motion::still(cx);
+    let slot = match part {
+        Part::Card => 0,
+        Part::Flyout => 1,
+        // A retired flyout keeps its last highlight where it stood.
+        Part::Retired => {
+            let plate = row.map(|row| (card.row_top(row), 1.));
+            return paint_card(card, lit, plate, radius, ink, origin, window, cx);
+        }
+    };
+    let mut lights = menu.fades.lights.borrow_mut();
+    let place = (card.frame.x as f32, card.frame.y as f32);
+    if lights[slot].frame != Some(place) {
+        lights[slot] = Default::default();
+        lights[slot].frame = Some(place);
     }
+    let placed = lights[slot].light.place(
+        row.map(|row| card.row_top(row)),
+        f32::MAX,
+        cx.background_executor().now(),
+        still,
+    );
+    if placed.is_some_and(|lit| lit.moving) {
+        window.request_animation_frame();
+    }
+    let plate = placed.map(|lit| (lit.at, lit.alpha));
+    paint_card(card, lit, plate, radius, ink, origin, window, cx);
 }

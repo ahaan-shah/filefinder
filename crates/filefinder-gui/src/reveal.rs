@@ -19,7 +19,7 @@ struct Transition {
 
 #[derive(Default)]
 pub(crate) struct Reveal {
-    /// A menu answers a click, so it opens in half the time a card takes.
+    /// A menu answers a click, so it opens in two thirds of the time a card takes.
     pub quick: bool,
     shown: bool,
     frame: Frame,
@@ -36,7 +36,7 @@ impl Reveal {
             return self.frame;
         };
         let duration = match (t.opening, self.quick) {
-            (true, true) => OPEN_MS / 2,
+            (true, true) => OPEN_MS * 2 / 3,
             (true, false) => OPEN_MS,
             (false, _) => CLOSE_MS,
         };
@@ -102,11 +102,11 @@ mod tests {
         let now = Instant::now();
         let mut reveal = Reveal::default();
         assert_eq!(reveal.sample(true, now, false).rise, 10.);
-        let at = now + Duration::from_millis(90);
+        let at = now + Duration::from_millis(OPEN_MS / 2);
         let middle = reveal.sample(true, at, false);
         assert_eq!((middle.opacity, middle.rise), (0.875, 1.25));
         assert_eq!(reveal.sample(false, at, false).rise, middle.rise);
-        let half_close = at + Duration::from_millis(70);
+        let half_close = at + Duration::from_millis(CLOSE_MS / 2);
         let closing = reveal.sample(false, half_close, false);
         assert_eq!(closing.rise, middle.rise);
         let reopened = reveal.sample(true, half_close, false);
@@ -114,7 +114,7 @@ mod tests {
             (reopened.opacity, reopened.rise),
             (closing.opacity, closing.rise)
         );
-        let rested = reveal.sample(true, half_close + Duration::from_millis(180), false);
+        let rested = reveal.sample(true, half_close + Duration::from_millis(OPEN_MS), false);
         assert_eq!(
             (rested.opacity, rested.rise, rested.animating),
             (1., 0., false)

@@ -372,6 +372,8 @@ pub struct Labels {
     entries: Vec<(SharedString, u32, GlyphRun)>,
     drawn: Vec<usize>,
     pub misses: u64,
+    /// The current tab's plate, gliding from slot to slot.
+    plate: crate::glide::Light,
 }
 
 impl Labels {
@@ -381,6 +383,7 @@ impl Labels {
             entries: Vec::new(),
             drawn: Vec::new(),
             misses: 0,
+            plate: Default::default(),
         }
     }
 

@@ -62,6 +62,9 @@ pub struct PathView {
     pub jump: Jump,
     pub strips: [Strip; 3],
     pub scroll: f32,
+    /// The suggestions' fade, and their highlight gliding from row to row.
+    pub(super) fade: crate::reveal::Reveal,
+    pub(super) light: RefCell<crate::glide::Light>,
     pub(super) wheel: f32,
     pub focus: FocusHandle,
     pub paint: Rc<RefCell<Paint>>,
@@ -92,6 +95,8 @@ impl PathView {
             jump: Jump::default(),
             strips: Default::default(),
             scroll: 0.,
+            fade: Default::default(),
+            light: Default::default(),
             wheel: 0.,
             focus,
             paint: Rc::new(RefCell::new(Paint::new())),

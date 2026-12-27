@@ -46,6 +46,8 @@ pub(crate) struct Host {
     pub panel: Option<Entity<SettingsView>>,
     pub sheet: Option<Entity<SheetView>>,
     pub opened: bool,
+    /// Settings and the key sheet fade in and out as one surface.
+    fader: crate::motion::Fader,
     pub plugins: Option<Entity<crate::g2::st2::view::PluginsPane>>,
     pub plugin_queue: std::rc::Rc<std::cell::RefCell<Vec<String>>>,
     pub plugin_backends: [bool; 2],
@@ -97,17 +99,27 @@ impl Shell {
             .typeface(&self.launch.settings.data)
     }
 
-    pub(crate) fn settings_surface(&self) -> Option<gpui::AnyElement> {
+    pub(crate) fn settings_surface(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::AnyElement> {
         use gpui::{div, prelude::*};
-        let view: gpui::AnyView = if let Some(view) = &self.settings.sheet {
-            view.clone().into()
+        let view: Option<gpui::AnyView> = if let Some(view) = &self.settings.sheet {
+            Some(view.clone().into())
         } else if self.settings.opened {
-            self.settings.panel.as_ref()?.clone().into()
+            self.settings.panel.clone().map(Into::into)
         } else {
-            return None;
+            None
         };
+        let (layer, frame) = self.settings.fader.layer(view, window, cx)?;
+        if let Some(sheet) = &self.settings.sheet {
+            sheet.update(cx, |view, _| view.rise = frame.rise);
+        } else if let Some(panel) = &self.settings.panel {
+            panel.update(cx, |view, _| view.rise = frame.rise);
+        }
         Some(
-            gpui::deferred(div().absolute().inset_0().child(view))
+            gpui::deferred(div().absolute().inset_0().child(layer))
                 .with_priority(2)
                 .into_any_element(),
         )

@@ -73,7 +73,7 @@ impl<'a> Line<'a> {
     }
 }
 
-pub use super::marks::check;
+use super::marks::{check_at, check_share};
 
 fn row_state(row: &Row) -> Master {
     if row.on {
@@ -94,8 +94,15 @@ impl Rows<'_> {
         row.label.resolve(&self.view.panel.catalog)
     }
 
-    fn corner(&self) -> f32 {
-        self.view.panel.facts.corner
+    /// A row's switch, its knob sliding to the state it was set to.
+    fn switch(&self, row: &Row, state: Master, cx: &mut Context<SettingsView>) -> Div {
+        let share = self.view.phases.at(
+            &format!("switch:{}", row.id),
+            check_share(state),
+            crate::glide::PILL_MS,
+            cx,
+        );
+        check_at(share, self.ink, self.s())
     }
 
     /// The text size the pane measures at.
@@ -224,8 +231,8 @@ impl Rows<'_> {
             .flex_none()
             .h(px(inner))
             .rounded(self.px(12.))
-            .when(greyed, |line| line.opacity(0.55))
-            .when(line.lifted && row.kind != Kind::Group, |line| line.bg(self.ink.plate));
+            // No row wears a highlight here: the section list alone says where you are.
+            .when(greyed, |line| line.opacity(0.55));
         let base = self.pointer(base, line, cx);
         match row.kind {
             Kind::Group => self.group(base, line, at == 0, cx),
@@ -267,7 +274,7 @@ impl Rows<'_> {
                     ink.wash14,
                     spacing,
                 ))
-                .child(check(row.state, ink, self.corner(), self.s()));
+                .child(self.switch(row, row.state, cx));
         } else if !row.action.is_empty() {
             end = end.child(
                 div()
@@ -279,7 +286,7 @@ impl Rows<'_> {
                     .child(SharedString::from(row.value.resolve(catalog))),
             );
         }
-        let _ = (cx, first);
+        let _ = first;
         // Spotsie's card title: the section's name in sentence case, semibold, inside the card's top padding.
         base.flex()
             .flex_col()
@@ -618,7 +625,7 @@ impl Rows<'_> {
                 )
             })
             .when(row.kind == Kind::Check && !row.radio, |line| {
-                line.child(check(row_state(row), ink, self.corner(), self.s()))
+                line.child(self.switch(row, row_state(row), cx))
             })
     }
 
@@ -633,9 +640,20 @@ impl Rows<'_> {
         let ink = self.ink;
         let catalog = &self.view.panel.catalog;
         let glyphs = marks(row);
-        let cells = row.labels.iter().enumerate().map(|(stop, label)| {
+        let cells: Vec<_> = row.labels.iter().enumerate().map(|(stop, label)| {
             let current = *label == row.value;
-            let tone = if current { ink.surface } else { ink.muted_frame };
+            // The fill leaves the old value as it comes in under the new one.
+            let chosen = self
+                .view
+                .phases
+                .at(
+                    &format!("choice:{}:{stop}", row.id),
+                    if current { 1. } else { 0. },
+                    crate::glide::PILL_MS,
+                    cx,
+                )
+                .clamp(0., 1.);
+            let tone = crate::motion::mix(ink.muted_frame, ink.surface, chosen);
             let cell = self
                 .view
                 .probe
@@ -649,9 +667,15 @@ impl Rows<'_> {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(self.px((CHIP_H + 4.) / 2.))
-                .when(current, |cell| cell.bg(ink.foreground))
-                .when(!current, |cell| cell.hover(|cell| cell.bg(ink.hover)));
+                .rounded(self.px((CHIP_H + 4.) / 2.));
+            let mut cell =
+                self.view
+                    .soft_hover(cell, format!("choice:{}:{stop}", row.id), ink.hover, cx);
+            if chosen > 0. {
+                let hovered = self.view.phases.hover(&format!("choice:{}:{stop}", row.id), cx);
+                // Never dimmer than the hover it grew out of.
+                cell = cell.bg(ink.foreground.opacity(chosen.max(hovered * 0.08)));
+            }
             let cell = if glyphs {
                 cell.child(mark(
                     row.values
@@ -664,11 +688,12 @@ impl Rows<'_> {
                 cell.px(self.px(g::CHIP_PAD + 5.))
                     .text_size(self.view.typeface.body_small)
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(if current { ink.surface } else { ink.muted })
+                    .text_color(crate::motion::mix(ink.muted, ink.surface, chosen))
                     .child(SharedString::from(label.resolve(catalog)))
             };
             (cell, stop, current)
-        });
+        })
+        .collect();
         let mut out = div()
             .flex()
             .items_center()

@@ -34,38 +34,16 @@ pub(crate) fn paint_pill(row: Bounds<Pixels>, wash: Hsla, window: &mut Window) {
     window.paint_quad(fill(plate, wash).corner_radii(radius));
 }
 
-/// The cursor's and the pointer's highlights, each one pill that glides from row to row.
+/// The cursor's and the pointer's highlights, each one pill that glides from row to row and fades at its ends.
 #[derive(Default)]
 pub(crate) struct Lights {
     listing: usize,
-    cursor: crate::glide::Glide,
-    hover: crate::glide::Glide,
-}
-
-impl Lights {
-    /// The pill's top inside the listing this frame; a jump of more than a screen lands at once.
-    fn place(
-        glide: &mut crate::glide::Glide,
-        top: Option<f32>,
-        reach: f32,
-        still: bool,
-        window: &mut Window,
-        cx: &App,
-    ) -> Option<f32> {
-        let Some(top) = top else {
-            glide.clear();
-            return None;
-        };
-        let now = cx.background_executor().now();
-        let ms = crate::glide::HIGHLIGHT_MS;
-        let far = (glide.at(now, ms).0 - top).abs() > reach;
-        glide.aim(top, now, ms, still || far);
-        let (at, moving) = glide.at(now, ms);
-        if moving {
-            window.request_animation_frame();
-        }
-        Some(at)
-    }
+    cursor: crate::glide::Light,
+    hover: crate::glide::Light,
+    // The last rows' heights, which a pill keeps while it fades out.
+    heights: [f32; 2],
+    // 1 while this pane holds the keyboard, easing to 0 as the cursor's pill turns grey.
+    focus: crate::glide::Glide,
 }
 
 use gpui::{
@@ -468,7 +446,7 @@ impl Element for ListElement {
             }),
             |window| {
                 // The two moving pills sit under every other wash; a card layout alone animates them.
-                let still = theme.ground.is_none() || cx.reduce_motion();
+                let still = theme.ground.is_none() || crate::motion::still(cx);
                 let mut lights = state.lights.borrow_mut();
                 if lights.listing != state.drawn.listing {
                     *lights = Lights {
@@ -487,33 +465,45 @@ impl Element for ListElement {
                 let cursor = lit(&|s| s.cursor && !s.drop_target);
                 let reach = f32::from(bounds.size.height);
                 let hover_ink = palette.foreground.opacity(HOVER);
-                let cursor_ink = if focused {
-                    palette.accent.opacity(crate::list::SELECT_WASH)
-                } else {
-                    palette.foreground.opacity(GREY_CURSOR)
-                };
+                let now = cx.background_executor().now();
+                lights
+                    .focus
+                    .aim(if focused { 1. } else { 0. }, now, crate::glide::GLOW_MS, still);
+                let (keyed, mut moving) = lights.focus.at(now, crate::glide::GLOW_MS);
+                let cursor_ink = crate::motion::mix(
+                    palette.foreground.opacity(GREY_CURSOR),
+                    palette.accent.opacity(crate::list::SELECT_WASH),
+                    keyed,
+                );
                 let Lights {
-                    cursor: cursor_glide,
-                    hover: hover_glide,
+                    cursor: cursor_light,
+                    hover: hover_light,
+                    heights,
                     ..
                 } = &mut *lights;
-                for (glide, target, ink) in [
-                    (hover_glide, hovered, hover_ink),
-                    (cursor_glide, cursor, cursor_ink),
+                for (light, kept, target, ink) in [
+                    (hover_light, 0, hovered, hover_ink),
+                    (cursor_light, 1, cursor, cursor_ink),
                 ] {
+                    if let Some((_, height)) = target {
+                        heights[kept] = height;
+                    }
                     let top = target.map(|(top, _)| top);
-                    let Some(at) = Lights::place(glide, top, reach, still, window, cx) else {
+                    let Some(lit) = light.place(top, reach, now, still) else {
                         continue;
                     };
-                    let height = target.map_or(row, |(_, height)| height);
+                    moving |= lit.moving;
                     paint_pill(
                         Bounds::new(
-                            point(left, bounds.origin.y + px(at - self.scroll_y)),
-                            size(bounds.size.width, px(height)),
+                            point(left, bounds.origin.y + px(lit.at - self.scroll_y)),
+                            size(bounds.size.width, px(heights[kept])),
                         ),
-                        ink,
+                        ink.opacity(lit.alpha),
                         window,
                     );
+                }
+                if moving {
+                    window.request_animation_frame();
                 }
                 drop(lights);
                 for shown in &state.visible {

@@ -24,6 +24,7 @@ pub mod presentation;
 pub(crate) mod preview_quality;
 pub(crate) mod preview_trace;
 pub mod rail;
+mod motion;
 mod reveal;
 pub mod row;
 pub mod state;

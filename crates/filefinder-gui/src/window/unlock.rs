@@ -124,7 +124,7 @@ impl Shell {
     pub(crate) fn unlock_layer(&self, cx: &App) -> Option<AnyElement> {
         let view = self
             .unlock_view()
-            .filter(|_| self.unlock_holds_keyboard(cx))?;
+            .filter(|view| view.read(cx).drawn_now())?;
         Some(
             gpui::deferred(div().absolute().inset_0().child(view))
                 .with_priority(2)

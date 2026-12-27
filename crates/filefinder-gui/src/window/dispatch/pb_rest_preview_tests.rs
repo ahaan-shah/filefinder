@@ -106,7 +106,7 @@ fn pb_rest_closed_flyout_keeps_its_last_card_during_the_fade(cx: &mut TestAppCon
         );
     });
     cx.executor()
-        .advance_clock(std::time::Duration::from_millis(100));
+        .advance_clock(std::time::Duration::from_millis(140));
     super::preview_tests::draw(cx);
     assert!(
         cx.debug_bounds("menu-flyout-fade").is_none(),
